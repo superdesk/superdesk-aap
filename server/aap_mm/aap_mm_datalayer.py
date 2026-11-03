@@ -59,7 +59,6 @@ class AAPMMDatalayer(DataLayer):
                 if r.status >= 400:
                     logger.error(f"__set_auth_cookie failed {r.status}")
                     raise HTTPError(f"HTTP {r.status} returned for {url}")
-
         except Exception as ex:
             logger.exception(ex)
             r = None
