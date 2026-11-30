@@ -13,9 +13,9 @@ import json
 import logging
 import urllib
 from io import BytesIO
-from urllib.error import HTTPError
 
 import urllib3
+from urllib3.exceptions import HTTPError
 from eve.io.base import DataLayer
 from eve_elastic.elastic import ElasticCursor
 from flask import url_for
