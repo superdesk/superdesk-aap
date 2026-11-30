@@ -13,6 +13,7 @@ import json
 import logging
 import urllib
 from io import BytesIO
+from urllib.error import HTTPError
 
 import urllib3
 from eve.io.base import DataLayer
@@ -55,6 +56,10 @@ class AAPMMDatalayer(DataLayer):
             else:
                 url = app.config["AAP_MM_SEARCH_URL"] + "/Users/AnonymousToken"
                 r = self._http.request("GET", url, redirect=False)
+                if r.status >= 400:
+                    logger.error(f"find_one_raw failed {r.status}")
+                    raise HTTPError(f"HTTP {r.status} returned for {url}")
+
         except Exception as ex:
             logger.exception(ex)
             r = None
@@ -457,6 +462,10 @@ class AAPMMDatalayer(DataLayer):
 
         url = self._app.config["AAP_MM_SEARCH_URL"] + "/Assets/{}".format(_id)
         r = self._http.request("GET", url, headers=self._headers)
+        if r.status >= 400:
+            logger.error(f"find_one_raw failed {r.status}")
+            raise HTTPError(f"HTTP {r.status} returned for {url}", url)
+
         doc = json.loads(r.data.decode("UTF-8"))
         self._parse_doc(doc)
         if "fetch_endpoint" in doc:
