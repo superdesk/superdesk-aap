@@ -57,7 +57,7 @@ class AAPMMDatalayer(DataLayer):
                 url = app.config["AAP_MM_SEARCH_URL"] + "/Users/AnonymousToken"
                 r = self._http.request("GET", url, redirect=False)
                 if r.status >= 400:
-                    logger.error(f"find_one_raw failed {r.status}")
+                    logger.error(f"__set_auth_cookie failed {r.status}")
                     raise HTTPError(f"HTTP {r.status} returned for {url}")
 
         except Exception as ex:
