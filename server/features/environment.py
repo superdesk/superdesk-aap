@@ -9,12 +9,6 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 
-from superdesk.tests.environment import (
-    before_feature,
-    before_step,
-    after_scenario,
-    before_all,
-)  # noqa
 from superdesk.tests.environment import setup_before_scenario
 from app import get_app
 from settings import INSTALLED_APPS, MACROS_MODULE
