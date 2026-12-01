@@ -1,711 +1,1252 @@
-[{
-    "_id" : "coverage",
-    "name" : "coverage",
-    "editor" : {
-        "scheduled" : {
-            "enabled" : true
-        },
-        "genre" : {
-            "enabled" : true
-        },
-        "contact_info" : {
-            "enabled" : true
-        },
-        "g2_content_type" : {
-            "enabled" : true
-        },
-        "slugline" : {
-            "enabled" : true
-        },
-        "keyword" : {
-            "enabled" : true
-        },
-        "internal_note" : {
-            "enabled" : true
-        },
-        "ednote" : {
-            "enabled" : true
-        }
-    },
-    "schema" : {
-        "scheduled" : {
-            "required" : true,
-            "type" : "datetime"
-        },
-        "genre" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "contact_info" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "ednote" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "slugline" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "keyword" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "internal_note" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "headline" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "g2_content_type" : {
-            "required" : true,
-            "type" : "list"
-        }
-    }
-},
-{
-    "_id" : "planning",
-    "name" : "planning",
-    "editor" : {
-        "urgency" : {
-            "enabled" : true
-        },
-        "description_text" : {
-            "enabled" : true
-        },
-        "ednote" : {
-            "enabled" : true
-        },
-        "subject" : {
-            "enabled" : true
-        },
-        "anpa_category" : {
-            "enabled" : true
-        },
-        "place" : {
-            "enabled" : true
-        },
-        "slugline" : {
-            "enabled" : true
-        },
-        "agendas" : {
-            "enabled" : true
-        },
-        "flags" : {
-            "enabled" : true
-        },
-        "internal_note" : {
-            "enabled" : true
-        },
-        "headline" : {
-            "enabled" : true
-        },
-        "name" : {
-            "enabled" : false
-        }
-    },
-    "schema" : {
-        "place" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "subject" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "description_text" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "ednote" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "slugline" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "flags" : {
-            "required" : false,
-            "type" : "dict"
-        },
-        "agendas" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "anpa_category" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "internal_note" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "headline" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "urgency" : {
-            "required" : false,
-            "type" : "number"
-        }
-    }
-},
-{
-    "_id" : "event",
-    "list" : {
-        "secondary_fields" : [
-            "state",
-            "actionedState",
-            "calendars",
-            "location",
-            "files"
-        ],
-        "primary_fields" : [
-            "slugline",
-            "internalnote",
-            "name"
-        ]
-    },
-    "editor" : {
-        "definition_long" : {
-            "enabled" : false
-        },
-        "subject" : {
-            "enabled" : true
-        },
-        "occur_status" : {
-            "enabled" : true
-        },
-        "location" : {
-            "enabled" : true
-        },
-        "files" : {
-            "enabled" : true
-        },
-        "links" : {
-            "enabled" : true
-        },
-        "calendars" : {
-            "enabled" : true
-        },
-        "place" : {
-            "enabled" : true
-        },
-        "slugline" : {
-            "enabled" : false
-        },
-        "anpa_category" : {
-            "enabled" : true
-        },
-        "definition_short" : {
-            "enabled" : true
-        },
-        "name" : {
-            "enabled" : true
-        },
-        "internal_note" : {
-            "enabled" : true
-        }
-    },
-    "name" : "event",
-    "schema" : {
-        "definition_long" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "subject" : {
-            "required" : false,
-            "schema" : {
-                "schema" : {
-                    "scheme" : {
-                        "required" : true,
-                        "allowed" : [
-
-                        ],
-                        "nullable" : true,
-                        "type" : "string"
-                    },
-                    "name" : {
-
-                    },
-                    "service" : {
-                        "nullable" : true
-                    },
-                    "qcode" : {
-
-                    },
-                    "parent" : {
-                        "nullable" : true
-                    }
+[
+    {
+        "_id": "advanced_search",
+        "name": "advanced_search",
+        "editor": {
+            "planning": {
+                "full_text": {
+                    "enabled": true,
+                    "index": 1,
+                    "group": "common",
+                    "search_enabled": false,
+                    "filter_enabled": true
                 },
-                "type" : "dict"
-            },
-            "mandatory_in_list" : {
-                "scheme" : {
-
+                "name": {
+                    "enabled": false,
+                    "index": 2,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "slugline": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "g2_content_type": {
+                    "index": 4,
+                    "enabled": true,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "no_coverage": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "featured": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "urgency": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "no_agenda_assigned": {
+                    "enabled": true,
+                    "index": 4,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "agendas": {
+                    "enabled": true,
+                    "index": 5,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "ad_hoc_planning": {
+                    "enabled": true,
+                    "index": 6,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "include_scheduled_updates": {
+                    "enabled": true,
+                    "index": 7,
+                    "group": "planning",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "anpa_category": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "subject": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "place": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "state": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "posted": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "spike_state": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "start_date": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "end_date": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "date_filter": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
                 }
             },
-            "type" : "list"
-        },
-        "occur_status" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "location" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "files" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "links" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "calendars" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "place" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "slugline" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "anpa_category" : {
-            "required" : false,
-            "type" : "list"
-        },
-        "definition_short" : {
-            "required" : false,
-            "type" : "string"
-        },
-        "name" : {
-            "required" : true,
-            "type" : "string"
-        },
-        "internal_note" : {
-            "required" : false,
-            "type" : "string"
+            "event": {
+                "slugline": {
+                    "index": 1,
+                    "enabled": false,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "reference": {
+                    "enabled": true,
+                    "index": 2,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": false
+                },
+                "name": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "anpa_category": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "subject": {
+                    "index": 4,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "place": {
+                    "index": 5,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "location": {
+                    "index": 7,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "source": {
+                    "index": 1,
+                    "enabled": false,
+                    "group": "states",
+                    "search_enabled": false,
+                    "filter_enabled": false
+                },
+                "state": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "posted": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "spike_state": {
+                    "index": 4,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "include_killed": {
+                    "enabled": true,
+                    "index": 5,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "start_date": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "end_date": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "date_filter": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "calendars": {
+                    "enabled": false,
+                    "index": 1,
+                    "group": "events",
+                    "search_enabled": false,
+                    "filter_enabled": true
+                }
+            },
+            "combined": {
+                "name": {
+                    "index": 1,
+                    "enabled": false,
+                    "group": "common",
+                    "search_enabled": false,
+                    "filter_enabled": false
+                },
+                "slugline": {
+                    "index": 1,
+                    "enabled": false,
+                    "group": "common",
+                    "search_enabled": false,
+                    "filter_enabled": true
+                },
+                "reference": {
+                    "enabled": true,
+                    "index": 2,
+                    "group": "common",
+                    "search_enabled": true,
+                    "filter_enabled": false
+                },
+                "anpa_category": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "subject": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "place": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "vocabularies",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "state": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "posted": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "spike_state": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "include_killed": {
+                    "enabled": true,
+                    "index": 4,
+                    "group": "states",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "start_date": {
+                    "index": 1,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "end_date": {
+                    "index": 2,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "date_filter": {
+                    "index": 3,
+                    "enabled": true,
+                    "group": "dates",
+                    "search_enabled": true,
+                    "filter_enabled": true
+                },
+                "calendars": {
+                    "enabled": false,
+                    "index": 1,
+                    "group": "events",
+                    "search_enabled": false,
+                    "filter_enabled": true
+                },
+                "agendas": {
+                    "enabled": false,
+                    "index": 1,
+                    "group": "planning",
+                    "search_enabled": false,
+                    "filter_enabled": false
+                }
+            }
         }
-    }
-},
-{
-    "_id" : "advanced_search",
-    "name" : "advanced_search",
-    "editor" : {
-        "planning" : {
-            "full_text": {
+    },
+    {
+        "_id": "event_cancel",
+        "schema": {
+            "reason": {
+                "required": true
+            }
+        },
+        "name": "event_cancel"
+    },
+    {
+        "_id": "coverage",
+        "schema": {
+            "contact_info": {
+                "type": "list",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line"
+            },
+            "files": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "g2_content_type": {
+                "type": "list",
+                "required": true,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "genre": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "headline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "internal_note": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line",
+                "expandable": true
+            },
+            "keyword": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "language": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "news_coverage_status": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "no_content_linking": {
+                "type": "boolean",
+                "required": false
+            },
+            "scheduled": {
+                "type": "datetime",
+                "required": true
+            },
+            "scheduled_updates": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "xmp_file": {
+                "type": "dict",
+                "required": false
+            }
+        },
+        "editor": {
+            "g2_content_type": {
                 "enabled": true,
-                "index": 1,
-                "group": "common",
-                "search_enabled": false,
-                "filter_enabled": true
+                "index": 0
+            },
+            "genre": {
+                "enabled": true,
+                "index": 2
+            },
+            "slugline": {
+                "enabled": true,
+                "index": 3
+            },
+            "ednote": {
+                "enabled": true,
+                "index": 4
+            },
+            "internal_note": {
+                "enabled": true,
+                "index": 5
+            },
+            "news_coverage_status": {
+                "enabled": true,
+                "index": 6
+            },
+            "scheduled": {
+                "enabled": true,
+                "index": 7
+            },
+            "scheduled_updates": {
+                "enabled": true,
+                "index": 8
+            },
+            "contact_info": {
+                "enabled": true,
+                "index": 9
+            },
+            "language": {
+                "enabled": false
+            },
+            "xmp_file": {
+                "enabled": true,
+                "index": 1
+            },
+            "headline": {
+                "enabled": false
+            },
+            "keyword": {
+                "enabled": true,
+                "index": 10
+            },
+            "files": {
+                "enabled": false
+            },
+            "no_content_linking": {
+                "enabled": false
+            }
+        },
+        "name": "coverage"
+    },
+    {
+        "_id": "planning",
+        "schema": {
+            "agendas": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "anpa_category": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "associated_event": null,
+            "coverages": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "custom_vocabularies": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "description_text": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line"
+            },
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line"
+            },
+            "files": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "headline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "internal_note": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line",
+                "expandable": false
+            },
+            "language": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "marked_for_not_publication": {
+                "type": "boolean",
+                "required": false
+            },
+            "name": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "overide_auto_assign_to_workflow": {
+                "type": "boolean",
+                "required": false
+            },
+            "place": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "planning_date": {
+                "type": "datetime",
+                "required": true
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "subject": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "schema": {
+                    "type": "dict",
+                    "schema": {
+                        "name": {},
+                        "qcode": {},
+                        "scheme": {
+                            "type": "string",
+                            "required": true,
+                            "nullable": true,
+                            "allowed": []
+                        },
+                        "service": {
+                            "nullable": true
+                        },
+                        "parent": {
+                            "nullable": true
+                        }
+                    }
+                }
+            },
+            "urgency": {
+                "type": "number",
+                "required": false
+            }
+        },
+        "editor": {
+            "language": {
+                "enabled": false,
+                "group": "title",
+                "index": 1
+            },
+            "slugline": {
+                "enabled": true,
+                "group": "title",
+                "index": 0
+            },
+            "headline": {
+                "enabled": true,
+                "group": "title",
+                "index": 1
             },
             "name": {
                 "enabled": false,
-                "index": 2,
-                "group": "common",
-                "search_enabled": true,
-                "filter_enabled": true
+                "group": "title",
+                "index": 4
             },
-            "slugline" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "common",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "g2_content_type" : {
-                "index" : 4,
-                "enabled" : true,
-                "group" : "common",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "no_coverage" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "planning",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "featured" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "planning",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "urgency" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "planning",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "no_agenda_assigned": {
+            "planning_date": {
                 "enabled": true,
-                "index": 4,
-                "group": "planning",
-                "search_enabled": true,
-                "filter_enabled": true
+                "group": "schedule",
+                "index": 0
+            },
+            "description_text": {
+                "enabled": true,
+                "group": "description",
+                "index": 0
+            },
+            "internal_note": {
+                "enabled": true,
+                "group": "description",
+                "index": 1
+            },
+            "place": {
+                "enabled": true,
+                "group": "description",
+                "index": 2
             },
             "agendas": {
                 "enabled": true,
-                "index": 5,
-                "group": "planning",
-                "search_enabled": true,
-                "filter_enabled": true
+                "group": "description",
+                "index": 3
             },
-            "ad_hoc_planning": {
+            "ednote": {
                 "enabled": true,
+                "group": "details",
+                "index": 0
+            },
+            "anpa_category": {
+                "enabled": true,
+                "group": "details",
+                "index": 1
+            },
+            "subject": {
+                "enabled": true,
+                "group": "details",
+                "index": 2
+            },
+            "custom_vocabularies": {
+                "enabled": false,
+                "group": "details",
+                "index": 4
+            },
+            "urgency": {
+                "enabled": true,
+                "group": "details",
+                "index": 3
+            },
+            "marked_for_not_publication": {
+                "enabled": true,
+                "group": "details",
+                "index": 4
+            },
+            "overide_auto_assign_to_workflow": {
+                "enabled": true,
+                "group": "details",
+                "index": 5
+            },
+            "files": {
+                "enabled": false,
+                "group": "attachments",
+                "index": 1
+            },
+            "associated_event": {
+                "enabled": true,
+                "group": "associated_event",
+                "index": 0
+            },
+            "coverages": {
+                "enabled": true,
+                "group": "coverages",
+                "index": 0
+            }
+        },
+        "name": "planning",
+        "groups": {
+            "title": {
+                "_id": "title",
+                "name": "Title",
+                "index": 1,
+                "showBookmark": true,
+                "icon": "align-left",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
+            },
+            "schedule": {
+                "_id": "schedule",
+                "name": "Schedule",
+                "index": 2,
+                "showBookmark": true,
+                "icon": "time",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
+            },
+            "description": {
+                "_id": "description",
+                "name": "Description",
+                "index": 3,
+                "showBookmark": true,
+                "icon": "align-left",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
+            },
+            "details": {
+                "_id": "details",
+                "name": "Details",
+                "index": 4,
+                "showBookmark": true,
+                "icon": "info-sign",
+                "useToggleBox": true,
+                "translations": {
+                    "name": {}
+                }
+            },
+            "attachments": {
+                "_id": "attachments",
+                "name": "Attachments",
+                "index": 5,
+                "showBookmark": true,
+                "icon": "attachment",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
+            },
+            "associated_event": {
+                "_id": "associated_event",
+                "name": "Associated Event",
                 "index": 6,
-                "group": "planning",
-                "search_enabled": true,
-                "filter_enabled": true
+                "showBookmark": true,
+                "icon": "calendar",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
             },
-            "include_scheduled_updates": {
-                "enabled": true,
+            "coverages": {
+                "_id": "coverages",
+                "name": "Coverages",
                 "index": 7,
-                "group": "planning",
-                "search_enabled": true,
-                "filter_enabled": true
-            },
-            "anpa_category" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "subject" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "place" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "state" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "posted" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "spike_state" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "start_date" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "end_date" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "date_filter" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
+                "showBookmark": true,
+                "icon": "calendar-list",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
+            }
+        }
+    },
+    {
+        "_id": "coverage_cancel_coverage",
+        "name": "coverage_cancel_coverage",
+        "schema": {
+            "reason": {
+                "required": true
+            }
+        }
+    },
+    {
+        "_id": "event_reschedule",
+        "schema": {
+            "reason": {
+                "required": true
             }
         },
-        "event" : {
-            "slugline" : {
-                "index" : 1,
-                "enabled" : false,
-                "group" : "common",
-                "search_enabled" : true,
-                "filter_enabled" : true
+        "name": "event_reschedule"
+    },
+    {
+        "_id": "event_postpone",
+        "schema": {
+            "reason": {
+                "required": true
+            }
+        },
+        "name": "event_postpone"
+    },
+    {
+        "_id": "planning_cancel_all_coverage",
+        "schema": {
+            "reason": {
+                "required": true
+            }
+        },
+        "name": "planning_cancel_all_coverage"
+    },
+    {
+        "_id": "planning_planning_cancel",
+        "schema": {
+            "reason": {
+                "required": true
+            }
+        },
+        "name": "planning_planning_cancel"
+    },
+    {
+        "_id": "event",
+        "list": {
+            "secondary_fields": [
+                "state",
+                "actionedState",
+                "calendars",
+                "location",
+                "files"
+            ],
+            "primary_fields": [
+                "slugline",
+                "internalnote",
+                "name",
+                "reference"
+            ]
+        },
+        "editor": {
+            "recurring_rules": {
+                "enabled": true,
+                "group": "schedule",
+                "index": 0
+            },
+            "dates": {
+                "enabled": true,
+                "group": "schedule",
+                "index": 1,
+                "default_duration_on_change": 1.0,
+                "all_day": {
+                    "enabled": false
+                }
+            },
+            "language": {
+                "enabled": false,
+                "group": "description",
+                "index": 1
+            },
+            "slugline": {
+                "enabled": false,
+                "group": "description",
+                "index": 2
+            },
+            "name": {
+                "enabled": true,
+                "group": "description",
+                "index": 0
+            },
+            "definition_short": {
+                "enabled": true,
+                "group": "description",
+                "index": 1
             },
             "reference": {
                 "enabled": true,
-                "index": 2,
-                "group": "common",
-                "search_enabled": true,
-                "filter_enabled": false
-            },
-            "name" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "common",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "anpa_category" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "subject" : {
-                "index" : 4,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "place" : {
-                "index" : 5,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "location" : {
-                "index" : 7,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "source" : {
-                "index" : 1,
-                "enabled" : false,
-                "group" : "states",
-                "search_enabled" : false,
-                "filter_enabled" : false
-            },
-            "state" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "posted" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "spike_state" : {
-                "index" : 4,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "include_killed": {
-                "enabled": true,
-                "index": 5,
-                "group": "states",
-                "search_enabled": true,
-                "filter_enabled": true
-            },
-            "start_date" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "end_date" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "date_filter" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
+                "group": "description",
+                "index": 2
             },
             "calendars": {
+                "enabled": true,
+                "group": "description",
+                "index": 3
+            },
+            "place": {
+                "enabled": true,
+                "group": "description",
+                "index": 4
+            },
+            "occur_status": {
+                "enabled": true,
+                "group": "description",
+                "index": 5
+            },
+            "location": {
+                "enabled": true,
+                "group": "location",
+                "index": 0
+            },
+            "event_contact_info": {
+                "enabled": true,
+                "group": "location",
+                "index": 1
+            },
+            "anpa_category": {
+                "enabled": true,
+                "group": "details",
+                "index": 0
+            },
+            "subject": {
+                "enabled": true,
+                "group": "details",
+                "index": 1
+            },
+            "definition_long": {
                 "enabled": false,
-                "index": 1,
-                "group": "events",
-                "search_enabled": false,
-                "filter_enabled": true
+                "group": "details",
+                "index": 3
+            },
+            "internal_note": {
+                "enabled": true,
+                "group": "details",
+                "index": 2
+            },
+            "ednote": {
+                "enabled": true,
+                "group": "details",
+                "index": 3
+            },
+            "files": {
+                "enabled": true,
+                "group": "attachments",
+                "index": 0
+            },
+            "links": {
+                "enabled": true,
+                "group": "links",
+                "index": 0
+            },
+            "related_plannings": {
+                "enabled": true,
+                "group": "related_plannings",
+                "index": 0
+            },
+            "custom_vocabularies": {
+                "enabled": false
             }
         },
-        "combined" : {
-            "name" : {
-                "index" : 1,
-                "enabled" : false,
-                "group" : "common",
-                "search_enabled" : false,
-                "filter_enabled" : false
+        "schema": {
+            "anpa_category": {
+                "type": "list",
+                "required": true,
+                "mandatory_in_list": null,
+                "schema": null
             },
-            "slugline" : {
-                "index" : 1,
-                "enabled" : false,
-                "group" : "common",
-                "search_enabled" : false,
-                "filter_enabled" : true
+            "calendars": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "custom_vocabularies": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "dates": {
+                "type": "dict",
+                "required": true
+            },
+            "definition_long": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line"
+            },
+            "definition_short": {
+                "type": "string",
+                "required": true,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line"
+            },
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line"
+            },
+            "event_contact_info": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "files": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "internal_note": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "field_type": "multi_line",
+                "expandable": false
+            },
+            "language": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "links": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "location": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "name": {
+                "type": "string",
+                "required": true,
+                "minlength": null,
+                "maxlength": null
+            },
+            "occur_status": {
+                "type": "list",
+                "required": false,
+                "schema": {
+                    "qcode": {
+                        "type": "string",
+                        "required": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "required": false
+                    },
+                    "label": {
+                        "type": "string",
+                        "required": false
+                    }
+                }
+            },
+            "place": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null
+            },
+            "recurring_rules": {
+                "type": "dict",
+                "required": false
             },
             "reference": {
-                "enabled": true,
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "related_plannings": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null,
+                "read_only": true
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null
+            },
+            "subject": {
+                "type": "list",
+                "required": true,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "schema": {
+                    "schema": {
+                        "scheme": {
+                            "required": true,
+                            "allowed": [],
+                            "nullable": true,
+                            "type": "string"
+                        },
+                        "parent": {
+                            "nullable": true
+                        },
+                        "qcode": {},
+                        "service": {
+                            "nullable": true
+                        },
+                        "name": {}
+                    },
+                    "type": "dict"
+                }
+            }
+        },
+        "name": "event",
+        "groups": {
+            "schedule": {
+                "_id": "schedule",
+                "name": "Schedule",
+                "index": 1,
+                "showBookmark": true,
+                "icon": "time",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
+            },
+            "description": {
+                "_id": "description",
+                "name": "Description",
                 "index": 2,
-                "group": "common",
-                "search_enabled": true,
-                "filter_enabled": false
+                "showBookmark": true,
+                "icon": "align-left",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
             },
-            "anpa_category" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
+            "location": {
+                "_id": "location",
+                "name": "Location",
+                "index": 3,
+                "showBookmark": true,
+                "icon": "map-marker",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
             },
-            "subject" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "place" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "vocabularies",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "state" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "posted" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "spike_state" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "states",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "include_killed": {
-                "enabled": true,
+            "details": {
+                "_id": "details",
+                "name": "Details",
                 "index": 4,
-                "group": "states",
-                "search_enabled": true,
-                "filter_enabled": true
+                "showBookmark": true,
+                "icon": "info-sign",
+                "useToggleBox": true,
+                "translations": {
+                    "name": {}
+                }
             },
-            "start_date" : {
-                "index" : 1,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
+            "attachments": {
+                "_id": "attachments",
+                "name": "Attachments",
+                "index": 5,
+                "showBookmark": true,
+                "icon": "attachment",
+                "useToggleBox": true,
+                "translations": {
+                    "name": {}
+                }
             },
-            "end_date" : {
-                "index" : 2,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
+            "links": {
+                "_id": "links",
+                "name": "Links",
+                "index": 6,
+                "showBookmark": true,
+                "icon": "link",
+                "useToggleBox": true,
+                "translations": {
+                    "name": {}
+                }
             },
-            "date_filter" : {
-                "index" : 3,
-                "enabled" : true,
-                "group" : "dates",
-                "search_enabled" : true,
-                "filter_enabled" : true
-            },
-            "calendars": {
-                "enabled": false,
-                "index": 1,
-                "group": "events",
-                "search_enabled": false,
-                "filter_enabled": true
-            },
-            "agendas": {
-                "enabled": false,
-                "index": 1,
-                "group": "planning",
-                "search_enabled": false,
-                "filter_enabled": false
+            "related_plannings": {
+                "_id": "related_plannings",
+                "name": "Related Plannings",
+                "index": 7,
+                "showBookmark": true,
+                "icon": "calendar-list",
+                "useToggleBox": false,
+                "translations": {
+                    "name": {}
+                }
             }
         }
     }
-},
-{
-    "_id" : "event_postpone",
-    "name" : "event_postpone",
-    "schema" : {
-        "reason" : {"required" : true}
-    }
-},
-{
-    "_id" : "event_reschedule",
-    "name" : "event_reschedule",
-    "schema" : {
-        "reason" : {"required" : true}
-    }
-},
-{
-    "_id" : "event_cancel",
-    "name" : "event_cancel",
-    "schema" : {
-        "reason" : {"required" : true}
-    }
-},
-{
-    "_id" : "planning_planning_cancel",
-    "name" : "planning_planning_cancel",
-    "schema" : {
-        "reason" : {"required" : true}
-    }
-},
-{
-    "_id" : "planning_cancel_all_coverage",
-    "name" : "planning_cancel_all_coverage",
-    "schema" : {
-        "reason" : {"required" : true}
-    }
-},
-{
-    "_id" : "coverage_cancel_coverage",
-    "name" : "coverage_cancel_coverage",
-    "schema" : {
-        "reason" : {"required" : true}
-    }
-}
 ]

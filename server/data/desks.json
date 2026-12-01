@@ -1,0 +1,2474 @@
+[
+    {
+        "_id": "54fe43c210245412e8b8f526",
+        "working_stage": "5a52adeeca6a93a4de8b2c55",
+        "content_expiry": 14400,
+        "desk_type": "authoring",
+        "name": "Adelaide",
+        "description": "Adelaide news bureau",
+        "incoming_stage": "54fe43c210245412e8b8f525",
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "5a52adeeca6a93a4de8b2c55"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "54fe43c210245412e8b8f525"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 25,
+                "_id": "54fe43c210245412e8b8f526:output"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 15,
+                "_id": "54e68fcd1024542de76d6643:output"
+            },
+            {
+                "type": "search",
+                "max_items": 5,
+                "_id": "58b62094ca6a932270a3ff62"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "574bc5ebca6a937b37d6bd31"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5758ba56a5398f421c536603"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "57b0f07ea5398f41862b951d"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 10,
+                "_id": "57b0f07ea5398f41862b951e:output"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "57b23179a5398f460d9489e8",
+        "desk_type": "production",
+        "description": "Desk for stories for major events",
+        "incoming_stage": "5e97aed07e39d7547bfc0ae8",
+        "source": "AAP",
+        "content_expiry": 525600,
+        "desk_metadata": {},
+        "working_stage": "588d5a9aa5398ffc172a8450",
+        "name": "Planning",
+        "monitoring_settings": [
+            {
+                "_id": "588d6b4ca5398fdc4c051ea9",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "57b23179a5398f460d9489e7",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "57b23179a5398f460d9489e6",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "5948a027ca6a93fa56209ebf",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "59266d56a5398f81c0ae5b6b",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "588d5a9aa5398ffc172a8450",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "57b23179a5398f460d9489e8:output",
+                "type": "deskOutput",
+                "max_items": 3
+            },
+            {
+                "_id": "57b23179a5398f460d9489e8:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "59266d6aca6a93a4e58b58e7",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "5af8dcefa5398f494e5f75aa",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5e97aed07e39d7547bfc0ae8",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "58acf5be481fcb2d70733686",
+        "desk_type": "production",
+        "name": "BUDGET",
+        "source": "AAP",
+        "content_expiry": 4320,
+        "working_stage": "58acf5be481fcb2d70733684",
+        "incoming_stage": "58acf5be481fcb2d70733685",
+        "desk_metadata": {},
+        "description": "Federal Budget",
+        "monitoring_settings": [
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "58acf5be481fcb2d70733685"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "58acf5be481fcb2d70733684"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "5901631c481fcb727aecbe25"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "5901633375398a7dc54f48fc"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "5901635375398a7dc67cda12"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "5901638f481fcb72788a3970"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "5901639a75398a7dc43afbc9"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "590162fa75398a7dc7345b6f"
+            },
+            {
+                "max_items": 10,
+                "type": "deskOutput",
+                "_id": "58acf5be481fcb2d70733686:output"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5b288311a5398f7326eaba33",
+        "desk_type": "production",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "incoming_stage": "5b288311a5398f7326eaba32",
+        "desk_metadata": {},
+        "working_stage": "5b288311a5398f7326eaba31",
+        "source": "AAP",
+        "description": "AM Service Desk",
+        "name": "AM Service",
+        "content_expiry": 4320,
+        "default_content_template": "5b2b2c41ca6a93850f54e99f",
+        "content_profiles": {},
+        "slack_channel_name": "",
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "_id": "5b288311a5398f7326eaba31",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5b288311a5398f7326eaba32",
+                "max_items": 10
+            },
+            {
+                "type": "deskOutput",
+                "_id": "5b288311a5398f7326eaba33:output",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "5ba8057cb6aa371d5ad15903",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "592660caca6a930b9a6f84c5",
+                "max_items": 5
+            },
+            {
+                "type": "search",
+                "_id": "59266ba6ca6a93a43a2284b3",
+                "max_items": 5
+            },
+            {
+                "type": "search",
+                "_id": "59266c27a5398f1ce2ccaf15",
+                "max_items": 5
+            },
+            {
+                "type": "search",
+                "_id": "59266cc6ca6a930d0c3d2e34",
+                "max_items": 5
+            },
+            {
+                "type": "stage",
+                "_id": "5bcd3faf18ab37b20de9b8da",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5bcd3fca18ab37b1fc67cf6d",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5bcd3fe418ab37d206c9e85c",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5c09b68d8e64b9184bf47247",
+                "max_items": 10
+            }
+        ],
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe3aee10245412eac572ba",
+        "working_stage": "54fe3aee10245412eac572b9",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Perth",
+        "description": "Perth news bureau.",
+        "incoming_stage": "54fe3aee10245412eac572b9",
+        "monitoring_settings": [
+            {
+                "_id": "54fe3aee10245412eac572b9",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "54fe3aee10245412eac572ba:output",
+                "type": "deskOutput",
+                "max_items": 15
+            },
+            {
+                "_id": "58b621e2a5398fbc07d11043",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "574bc84ea5398f0e4016f16c",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "54e68fcd1024542de76d6643:output",
+                "type": "deskOutput",
+                "max_items": 15
+            },
+            {
+                "_id": "5758bac4a5398f421ab43eff",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "54e691ca1024542de640fef1:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "57b0f07ea5398f41862b951e:output",
+                "type": "deskOutput",
+                "max_items": 5
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe44ac10245489df75a266",
+        "working_stage": "577b05e2ca6a9369e4756f0e",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Canberra",
+        "description": "Canberra news bureau. This handles all parliamentary coverage and most federal political news.",
+        "incoming_stage": "54fe44ac10245489df75a265",
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "_id": "577b05e2ca6a9369e4756f0e",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "54fe44ac10245489df75a265",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "58b4cd95a5398f025187e097",
+                "max_items": 3
+            },
+            {
+                "type": "deskOutput",
+                "_id": "54fe44ac10245489df75a266:output",
+                "max_items": 5
+            },
+            {
+                "type": "deskOutput",
+                "_id": "54e68fcd1024542de76d6643:output",
+                "max_items": 10
+            },
+            {
+                "type": "scheduledDeskOutput",
+                "_id": "54e68fcd1024542de76d6643:scheduled",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "574bc72ea5398f0e42c9bcf9",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "582a816dca6a93c405607dea",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "54e68fcd1024542de76d6642",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe70e310245489e9c69bb5",
+        "working_stage": "54fe70e310245489e9c69bb4",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "name": "Rolling News",
+        "description": "",
+        "incoming_stage": "54fe70e310245489e9c69bb4",
+        "desk_metadata": {},
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "source": "AAP",
+        "monitoring_settings": [
+            {
+                "_id": "54fe70e310245489e9c69bb4",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "54fe70e310245489e9c69bb5:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "54fe70e310245489e9c69bb5:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "66bc1f1a6b5d8b8ed229095d",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe45a910245489df75a26e",
+        "working_stage": "54fe45a910245489df75a26d",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Jakarta",
+        "description": "Jakarta news bureau",
+        "incoming_stage": "54fe45a910245489df75a26d",
+        "monitoring_settings": [
+            {
+                "_id": "54fe45a910245489df75a26d",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "574bcb4da5398f0e4016f16e",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "58b62143ca6a93d663e55578",
+                "type": "search",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": true
+    },
+    {
+        "_id": "577b0b66ca6a936b57353330",
+        "desk_type": "production",
+        "desk_metadata": {},
+        "working_stage": "577b0b66ca6a936b5735332e",
+        "incoming_stage": "577b0b66ca6a936b5735332f",
+        "content_expiry": 4320,
+        "name": "CyberNews",
+        "source": "AAP",
+        "description": "Send  to CyberNews desks",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32"
+    },
+    {
+        "_id": "5728402eca6a9348ef1189e9",
+        "desk_metadata": {},
+        "description": "System Desk",
+        "content_expiry": 4320,
+        "source": "AAP",
+        "desk_type": "production",
+        "working_stage": "57284038ca6a9348ef1189eb",
+        "name": "System",
+        "incoming_stage": "5728402eca6a9348ef1189e8",
+        "monitoring_settings": [
+            {
+                "_id": "5728402eca6a9348ef1189e8",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "57284038ca6a9348ef1189eb",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "6386dcf94222f1cb4bcf86b2",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "5728402eca6a9348ef1189e9:output",
+                "type": "deskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "6386dd4004c5136fc54f20dd",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "572a89a7a5398f52452ee277",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "629d803a0a56104e9db591ce",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "6380150720b60477132a038a",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe457210245489e2d3b564",
+        "working_stage": "577afdfcca6a9369e14cad4d",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Sydney",
+        "description": "Sydney news bureau",
+        "incoming_stage": "54fe457210245489e2d3b563",
+        "monitoring_settings": [
+            {
+                "_id": "577afdfcca6a9369e14cad4d",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "54fe457210245489e2d3b563",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "54fe457210245489e2d3b564:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "58b6220ca5398f4f3e4d3792",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "54e68fcd1024542de76d6643:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "5b288311a5398f7326eaba33:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "57b0f07ea5398f41862b951e:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "574bc879ca6a937b38ba7c8d",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "591a4fddca6a937a062dd49c",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5768ddc2a5398f5efa2cda65",
+        "name": "News Extra",
+        "working_stage": "578c2ee3a5398f1be4b44e75",
+        "incoming_stage": "68a3a8a2935d750476740ac2",
+        "content_expiry": 20160,
+        "source": "AAP",
+        "desk_type": "authoring",
+        "desk_metadata": {},
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "_id": "578c2ee3a5398f1be4b44e75",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5768ddc2a5398f5efa2cda64",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "6181bd2ef1071692d47b022c",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "5768ddc2a5398f5efa2cda63",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5768ddf1a5398f5efa2cda68",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5768ddc2a5398f5efa2cda65:output",
+                "type": "deskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "5768ddc2a5398f5efa2cda65:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "67ca5745c541499df86bdcd8",
+                "type": "search",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5948a177ca6a93fa58e6be62",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "desk_metadata": {},
+        "description": "Picture Editor desk",
+        "source": "AAP",
+        "name": "Picture Desk",
+        "working_stage": "5948a177ca6a93fa58e6be60",
+        "incoming_stage": "5948a177ca6a93fa58e6be61",
+        "monitoring_settings": [
+            {
+                "_id": "5948a177ca6a93fa58e6be60",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5948a177ca6a93fa58e6be61",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5948a177ca6a93fa58e6be62:output",
+                "type": "deskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "5948a8d1ca6a93fa6f95c5cf",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "6aa8d9da9e0fca2812a538bb",
+                "type": "search",
+                "max_items": 10
+            }
+        ],
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "content_profiles": {},
+        "preserve_published_content": false,
+        "default_content_profile": "58b788bd069b7f6953927e9d"
+    },
+    {
+        "_id": "5ba2d4c918ab3715afc0a508",
+        "name": "Video Desk",
+        "content_expiry": 4320,
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "working_stage": "5ba2d4c918ab3715afc0a506",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "description": "Workflow Desk for Video Production",
+        "desk_metadata": {},
+        "incoming_stage": "5ba2d4c918ab3715afc0a507",
+        "monitoring_default_view": "photogrid",
+        "source": "AAP",
+        "desk_type": "production",
+        "slack_channel_name": "",
+        "content_profiles": {},
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5bfc8e7f8e64b92c102f31ac",
+        "source": "AAP",
+        "desk_metadata": {},
+        "name": "FactCheck",
+        "description": "Fact Checking Workspace",
+        "working_stage": "5bfc8e7f8e64b92c102f31aa",
+        "incoming_stage": "5bfc8e7f8e64b92c102f31ab",
+        "default_content_profile": "616e47f525f0d45a868e5b19",
+        "default_content_template": "616e436182f43f95ceee0de7",
+        "desk_type": "authoring",
+        "content_expiry": 25920,
+        "monitoring_settings": [
+            {
+                "_id": "5bfc8e7f8e64b92c102f31aa",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5bfc8e7f8e64b92c102f31ab",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5bfc8e926463b97def84d589",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5bfc8ebf8e64b9034ca5de17",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5bfc8ec86463b97dec98d6c0",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5bfc8e7f8e64b92c102f31ac:output",
+                "type": "deskOutput",
+                "max_items": 25
+            },
+            {
+                "_id": "5bfc9e5e8e64b92c102f3308",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "5bfc9e828e64b9035414bfc3",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "67a16391253c61db57bc7fb1",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {},
+        "preserve_published_content": true
+    },
+    {
+        "_id": "6316c37f4b6cea37f9586277",
+        "content_expiry": 10080,
+        "monitoring_default_view": "list",
+        "preserve_published_content": false,
+        "desk_type": "authoring",
+        "working_stage": "6316c37f4b6cea37f9586275",
+        "source": "AAP",
+        "description": "Stories identified by reporters/producers/editors as worthy of consideration for a social media push",
+        "name": "Socials",
+        "incoming_stage": "6316c37f4b6cea37f9586276",
+        "monitoring_settings": [
+            {
+                "max_items": 10,
+                "type": "search",
+                "_id": "6316c4190d39c1329b3e6b3a"
+            }
+        ]
+    },
+    {
+        "_id": "576ccf97a5398f65cfa55f2e",
+        "content_expiry": 4320,
+        "working_stage": "5779d5c6ca6a93681b0f43e6",
+        "desk_metadata": {},
+        "name": "Training News",
+        "incoming_stage": "576ccf97a5398f65cfa55f2d",
+        "desk_type": "production",
+        "source": "AAP",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "_id": "5779d5c6ca6a93681b0f43e6",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576ccf97a5398f65cfa55f2d",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "5c0ddda16463b90f4927e84d",
+                "max_items": 10,
+                "type": "search"
+            },
+            {
+                "_id": "576ccf97a5398f65cfa55f2c",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576ccfcaca6a935095297967",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576cd017a5398f65d0a8e69e",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576ccf97a5398f65cfa55f2e:output",
+                "max_items": 10,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "576ccfecca6a935095297969",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576ccf97a5398f65cfa55f2e:scheduled",
+                "max_items": 10,
+                "type": "scheduledDeskOutput"
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5b272653ca6a9346ee88b639",
+        "source": "Mediality Racing",
+        "name": "Racing Production",
+        "incoming_stage": "5b272653ca6a9346ee88b638",
+        "desk_metadata": {
+            "anpa_category": [
+                {
+                    "scheme": null,
+                    "subject": "15030001",
+                    "name": "Racing (Turf)",
+                    "qcode": "r"
+                }
+            ]
+        },
+        "desk_type": "production",
+        "description": "Racing Production Desk",
+        "content_expiry": 4320,
+        "default_content_profile": "5b272948a5398f8233db14fc",
+        "working_stage": "5b272653ca6a9346ee88b637",
+        "default_content_template": "5b272a70a5398fd656de3072",
+        "content_profiles": {},
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5b272653ca6a9346ee88b637"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5b272653ca6a9346ee88b638"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5b2726a0ca6a93f8a6848f5d"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5b2726bcca6a93cb4ab1bdc5"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 10,
+                "_id": "5b272653ca6a9346ee88b639:output"
+            },
+            {
+                "type": "search",
+                "max_items": 10,
+                "_id": "5b42d21dca6a937709861a7b"
+            }
+        ],
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "651e0433f8a9bb4c31ce47b2",
+        "desk_metadata": {},
+        "content_expiry": 10080,
+        "desk_type": "production",
+        "source": "AAP",
+        "name": "Multimedia",
+        "description": "Multimedia",
+        "slack_channel_name": "video-desk",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "preserve_published_content": false,
+        "working_stage": "651e0433f8a9bb4c31ce47b0",
+        "incoming_stage": "651e0433f8a9bb4c31ce47b1",
+        "monitoring_settings": [
+            {
+                "_id": "651e0433f8a9bb4c31ce47b0",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "651e0433f8a9bb4c31ce47b1",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "651e0433f8a9bb4c31ce47b2:sent",
+                "type": "sentDeskOutput",
+                "max_items": 10
+            }
+        ]
+    },
+    {
+        "_id": "572a88a4a5398f52495735c6",
+        "incoming_stage": "572a88a4a5398f52495735c5",
+        "desk_type": "production",
+        "working_stage": "572a88a4a5398f52495735c4",
+        "description": "Copytakers Desk",
+        "source": "AAP",
+        "desk_metadata": {},
+        "content_expiry": 10080,
+        "name": "Copytakers",
+        "monitoring_settings": [
+            {
+                "max_items": 25,
+                "type": "stage",
+                "_id": "572a88a4a5398f52495735c4"
+            },
+            {
+                "max_items": 10,
+                "type": "search",
+                "_id": "5d8aa53da7087d1ea78d7689"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "5db8e3d9e365f6febc5fad67"
+            },
+            {
+                "max_items": 25,
+                "type": "stage",
+                "_id": "5dcb1cca51aac1fc010ab470"
+            },
+            {
+                "max_items": 10,
+                "type": "search",
+                "_id": "5dd8ec2e5aabb50927e4fd04"
+            },
+            {
+                "max_items": 25,
+                "type": "stage",
+                "_id": "5dcb1cd7b12b6d388635228d"
+            },
+            {
+                "max_items": 10,
+                "type": "search",
+                "_id": "5dd8f6d2ecc76e6587be9f31"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "5d5e11f2ae0b6ce129eb9a28",
+        "default_content_template": "5d5e11f2ae0b6ce129eb9a2a",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5768dd55a5398f5efb985e19",
+        "name": "World News",
+        "working_stage": "57c353c9ca6a93566922c7df",
+        "incoming_stage": "659ca5909dfb4cadf7984324",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "source": "AAP",
+        "desk_metadata": {},
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "_id": "58eeb6bdca6a93ddad3561d8",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "5768dd55a5398f5efb985e18",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5d8bfc2931f91d1ce0f86744",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "57c353c9ca6a93566922c7df",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "59266cafa5398f81c194f9f3",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "651e091cf925f3a7067aa36e",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "5f73ba5b3ea79892e621a9b6",
+                "type": "search",
+                "max_items": 4
+            },
+            {
+                "_id": "59dd5cb1a5398ff6a0e1a336",
+                "type": "search",
+                "max_items": 4
+            },
+            {
+                "_id": "5768dd55a5398f5efb985e17",
+                "type": "stage",
+                "max_items": 2
+            },
+            {
+                "_id": "5768dd55a5398f5efb985e19:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 2
+            },
+            {
+                "_id": "5d8bfa439ba2099fe0a00f67",
+                "type": "search",
+                "max_items": 6
+            },
+            {
+                "_id": "59266cc6ca6a930d0c3d2e34",
+                "type": "search",
+                "max_items": 2
+            },
+            {
+                "_id": "651e09024d4e846380a08634",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "584a089eca6a930fbd3d9e81",
+                "type": "search",
+                "max_items": 2
+            },
+            {
+                "_id": "5a722830ca6a9325636e00b0",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "5768dd55a5398f5efb985e19:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "5948a043a5398fb537284e03",
+                "type": "stage",
+                "max_items": 4
+            },
+            {
+                "_id": "5d8a9d0d1e08f1f93d890c75",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5768dd55a5398f5efb985e19:sent",
+                "type": "sentDeskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "659ca5909dfb4cadf7984324",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false,
+        "closed_destination": "54fe451210245489e2d3b561"
+    },
+    {
+        "_id": "54fe45f210245489ed5c3a95",
+        "working_stage": "54fe45f210245489ed5c3a94",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "London",
+        "description": "London news bureau",
+        "incoming_stage": "54fe45f210245489ed5c3a94",
+        "monitoring_settings": [
+            {
+                "_id": "54fe45f210245489ed5c3a94",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "574bcb6ca5398f0e3eb6c304",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "574f80cfca6a937d3870d947",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "58b62182a5398fb261f708af",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "54fe45f210245489ed5c3a95:output",
+                "type": "deskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "5760f3f4a5398f421c536647",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe430410245412e8b8f523",
+        "working_stage": "577aee61ca6a936b112379b7",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Melbourne",
+        "description": "Melbourne news bureau",
+        "incoming_stage": "54fe430410245412e8b8f522",
+        "monitoring_settings": [
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "577aee61ca6a936b112379b7"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "54fe430410245412e8b8f522"
+            },
+            {
+                "max_items": 13,
+                "type": "deskOutput",
+                "_id": "54fe430410245412e8b8f523:output"
+            },
+            {
+                "max_items": 5,
+                "type": "deskOutput",
+                "_id": "57b0f07ea5398f41862b951e:output"
+            },
+            {
+                "max_items": 10,
+                "type": "search",
+                "_id": "58b621afca6a9343fea897c6"
+            },
+            {
+                "max_items": 3,
+                "type": "deskOutput",
+                "_id": "5b288311a5398f7326eaba33:output"
+            },
+            {
+                "max_items": 5,
+                "type": "deskOutput",
+                "_id": "54e68fcd1024542de76d6643:output"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "574bc82aca6a937b3597ac8d"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54e68fcd1024542de76d6643",
+        "working_stage": "54e68fcd1024542de76d6642",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "name": "News",
+        "description": "All news that is from overseas, so from anywhere outside of Australia.",
+        "incoming_stage": "54e68fcd1024542de76d6642",
+        "monitoring_settings": [
+            {
+                "_id": "54e68fcd1024542de76d6642",
+                "type": "stage",
+                "max_items": 4
+            },
+            {
+                "_id": "5ba82128b6aa371d33d4e1f4",
+                "type": "search",
+                "max_items": 2
+            },
+            {
+                "_id": "5926610da5398f1cd4577995",
+                "type": "search",
+                "max_items": 4
+            },
+            {
+                "_id": "651e0568f8a9bb4c31ce47db",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "54e6a3a81024542ddeb76b01",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "5768ddc2a5398f5efa2cda64",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "54e68fcd1024542de76d6643:output",
+                "type": "deskOutput",
+                "max_items": 6
+            },
+            {
+                "_id": "602343b2f0cfb161c0d8d7f1",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "5786c830a5398f12510eaa5e",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "54e68fcd1024542de76d6643:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 3
+            },
+            {
+                "_id": "592660caca6a930b9a6f84c5",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "651e05c3f657d4e88d123a52",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "54e6a6791024542ddeb76b06",
+                "type": "stage",
+                "max_items": 2
+            },
+            {
+                "_id": "6369800c046d20dcbaad77a0",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "63c775fbc9c2ebad019bff7f",
+                "type": "search",
+                "max_items": 3
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "572a86e5ca6a9348ef118a18",
+        "desk_metadata": {},
+        "description": "Turf desk",
+        "content_expiry": 4320,
+        "source": "Mediality Racing",
+        "desk_type": "production",
+        "working_stage": "572a86e5ca6a9348ef118a16",
+        "name": "Turf",
+        "incoming_stage": "572a86e5ca6a9348ef118a17",
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "572a86e5ca6a9348ef118a17"
+            },
+            {
+                "type": "search",
+                "max_items": 10,
+                "_id": "594765b3ca6a93fa579e3469"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "572a86e5ca6a9348ef118a16"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 10,
+                "_id": "572a86e5ca6a9348ef118a18:output"
+            },
+            {
+                "type": "search",
+                "max_items": 10,
+                "_id": "596ed89cca6a93b8c0b2b46a"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "574bc8e8ca6a937b38ba7c91"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "572a8700a5398f5248fdb281"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "574f8183ca6a937d3870d951"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "57468c14a5398f7d75ad0926"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "57468c22a5398f7d723c4bfa"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "57468c29a5398f7d723c4bfc"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5761e009a5398f421c536653"
+            },
+            {
+                "type": "search",
+                "max_items": 10,
+                "_id": "594765fbca6a93fa71cbab44"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5779f0fea5398f03377794ed",
+        "content_expiry": 4320,
+        "working_stage": "5779f0fea5398f03377794eb",
+        "desk_metadata": {
+            "anpa_category": [
+                {
+                    "scheme": null,
+                    "qcode": "a",
+                    "name": "Australian General News"
+                }
+            ]
+        },
+        "incoming_stage": "5779f0fea5398f03377794ec",
+        "desk_type": "authoring",
+        "source": "AAP",
+        "name": "Training Cadets",
+        "monitoring_settings": [
+            {
+                "max_items": 10,
+                "_id": "5779f0fea5398f03377794eb",
+                "type": "stage"
+            },
+            {
+                "max_items": 10,
+                "_id": "5779f0fea5398f03377794ec",
+                "type": "stage"
+            },
+            {
+                "max_items": 10,
+                "_id": "5779f0fea5398f03377794ed:output",
+                "type": "deskOutput"
+            },
+            {
+                "max_items": 10,
+                "_id": "633bb87132aeca8566d17931",
+                "type": "stage"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "578d6f8ea5398f06614bee1a",
+        "desk_type": "authoring",
+        "working_stage": "578d6f8ea5398f06614bee18",
+        "incoming_stage": "578d6f8ea5398f06614bee19",
+        "name": "Training Editorial",
+        "description": "Desk for collected training material",
+        "content_expiry": 1440000,
+        "source": "AAP",
+        "desk_metadata": {
+            "anpa_category": [
+                {
+                    "qcode": "a",
+                    "name": "Australian General News",
+                    "scheme": null
+                }
+            ]
+        },
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "_id": "578d6f8ea5398f06614bee18",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "578d6f8ea5398f06614bee19",
+                "max_items": 10
+            },
+            {
+                "type": "deskOutput",
+                "_id": "578d6f8ea5398f06614bee1a:output",
+                "max_items": 10
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe438b10245412e5608d41",
+        "working_stage": "54fe438b10245412e5608d40",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Darwin",
+        "description": "Darwin news bureau",
+        "incoming_stage": "54fe438b10245412e5608d40",
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "54fe438b10245412e5608d40"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 10,
+                "_id": "54fe438b10245412e5608d41:output"
+            },
+            {
+                "type": "search",
+                "max_items": 10,
+                "_id": "58b62328a5398fb261f708c3"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "574ceae0ca6a937d36a0b2d7"
+            },
+            {
+                "type": "stage",
+                "max_items": 10,
+                "_id": "5758ba81ca6a933445627b2f"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 10,
+                "_id": "54e68fcd1024542de76d6643:output"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 10,
+                "_id": "57b0f07ea5398f41862b951e:output"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "572a874ba5398f52495735c0",
+        "incoming_stage": "572a874ba5398f52495735bf",
+        "desk_type": "production",
+        "working_stage": "572a874ba5398f52495735be",
+        "description": "Medianet",
+        "source": "AAP",
+        "desk_metadata": {},
+        "content_expiry": 4320,
+        "name": "Medianet",
+        "monitoring_settings": [
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "572a874ba5398f52495735be"
+            },
+            {
+                "max_items": 10,
+                "type": "stage",
+                "_id": "572a874ba5398f52495735bf"
+            },
+            {
+                "max_items": 10,
+                "type": "deskOutput",
+                "_id": "572a874ba5398f52495735c0:output"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "59f7e34aa5398f3e0903d9cd",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "content_expiry": 1438560,
+        "desk_type": "authoring",
+        "working_stage": "59f7e34aa5398f3e0903d9cb",
+        "name": "Gold Coast Tourism",
+        "description": "Sponsored Gold Coast Tourism Content",
+        "source": "AAP",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "incoming_stage": "59f7e34aa5398f3e0903d9cc",
+        "content_profiles": {}
+    },
+    {
+        "_id": "57870771ca6a9376d6be8ffc",
+        "desk_metadata": {
+            "anpa_category": [
+                {
+                    "name": "Australian General News",
+                    "scheme": null,
+                    "qcode": "a"
+                }
+            ]
+        },
+        "source": "AAP",
+        "desk_type": "production",
+        "working_stage": "57870771ca6a9376d6be8ffa",
+        "incoming_stage": "57870771ca6a9376d6be8ffb",
+        "content_expiry": 43200,
+        "name": "Travel",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "_id": "57870771ca6a9376d6be8ffa",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "57870771ca6a9376d6be8ffb",
+                "max_items": 10
+            },
+            {
+                "type": "deskOutput",
+                "_id": "57870771ca6a9376d6be8ffc:output",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "57bfab4da5398f5be708e4e7",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "592667bea5398f1d5a2b44f9",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "5926686bca6a93ca364a1f05",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54e6930f1024542ddeb76afb",
+        "working_stage": "54e6930f1024542ddeb76afa",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "name": "Features",
+        "description": "Content here is all about lifestyle, culture and entertainment.",
+        "incoming_stage": "54e6930f1024542ddeb76afa",
+        "monitoring_settings": [
+            {
+                "max_items": 10,
+                "_id": "54e6930f1024542ddeb76afa",
+                "type": "stage"
+            },
+            {
+                "max_items": 10,
+                "_id": "54e6a53b1024542de2649bfa",
+                "type": "stage"
+            },
+            {
+                "max_items": 10,
+                "_id": "54e6930f1024542ddeb76afb:output",
+                "type": "deskOutput"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "slack_channel_name": "",
+        "source": "AAP",
+        "monitoring_default_view": "list",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "57b0f07ea5398f41862b951e",
+        "desk_type": "production",
+        "description": "Desk for subbing and production of all AAP court stories",
+        "incoming_stage": "57b0f07ea5398f41862b951d",
+        "source": "AAP",
+        "content_expiry": 7200,
+        "desk_metadata": {},
+        "working_stage": "57b0f07ea5398f41862b951d",
+        "name": "Court Production",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "_id": "57b0f07ea5398f41862b951d",
+                "type": "stage",
+                "max_items": 4
+            },
+            {
+                "_id": "59266197ca6a93a442cb9828",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "651e089f729c612656a3478c",
+                "type": "search",
+                "max_items": 4
+            },
+            {
+                "_id": "57b0f07ea5398f41862b951e:output",
+                "type": "deskOutput",
+                "max_items": 3
+            },
+            {
+                "_id": "57b0f07ea5398f41862b951c",
+                "type": "stage",
+                "max_items": 3
+            },
+            {
+                "_id": "584ddaf1a5398ff7f6c54e25",
+                "type": "search",
+                "max_items": 4
+            },
+            {
+                "_id": "57b0f07ea5398f41862b951e:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 4
+            },
+            {
+                "_id": "592661f0ca6a93a4458fdc42",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "651e08cc04a57a31ed0fc7b7",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "59489f8fca6a93fa8ca2945e",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "57d63f4aa5398f03dee8b8b3",
+                "type": "stage",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe44df10245489ed5c3a8f",
+        "working_stage": "54fe44df10245489ed5c3a8e",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Hobart",
+        "description": "Hobart news bureau",
+        "incoming_stage": "54fe44df10245489ed5c3a8e",
+        "monitoring_settings": [
+            {
+                "max_items": 5,
+                "_id": "54fe44df10245489ed5c3a8e",
+                "type": "stage"
+            },
+            {
+                "max_items": 5,
+                "_id": "54fe44df10245489ed5c3a8f:output",
+                "type": "deskOutput"
+            },
+            {
+                "max_items": 5,
+                "_id": "574bcb89ca6a937b34ebfa98",
+                "type": "stage"
+            },
+            {
+                "max_items": 5,
+                "_id": "58b6210ea5398f642afb3360",
+                "type": "search"
+            },
+            {
+                "max_items": 5,
+                "_id": "54e68fcd1024542de76d6643:output",
+                "type": "deskOutput"
+            },
+            {
+                "max_items": 5,
+                "_id": "5758ba91a5398f421c536605",
+                "type": "stage"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54fe451210245489e2d3b561",
+        "working_stage": "577b061eca6a9369e395a95a",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "Brisbane",
+        "description": "Brisbane news bureau",
+        "incoming_stage": "54fe451210245489e2d3b560",
+        "monitoring_settings": [
+            {
+                "_id": "577b061eca6a9369e395a95a",
+                "max_items": 7,
+                "type": "stage"
+            },
+            {
+                "_id": "54fe451210245489e2d3b560",
+                "max_items": 7,
+                "type": "stage"
+            },
+            {
+                "_id": "54fe451210245489e2d3b561:output",
+                "max_items": 5,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "54e68fcd1024542de76d6643:output",
+                "max_items": 5,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "57b0f07ea5398f41862b951e:output",
+                "max_items": 5,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "5b288311a5398f7326eaba33:output",
+                "max_items": 5,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "58b620ceca6a939afd4b1482",
+                "max_items": 3,
+                "type": "search"
+            },
+            {
+                "_id": "574bc695a5398f0e3d8a248e",
+                "max_items": 5,
+                "type": "stage"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "576b617ca5398f65d22aad91",
+        "content_expiry": 4320,
+        "description": "Training desk for finance users",
+        "desk_type": "production",
+        "working_stage": "576b6306a5398f65d12ad0cf",
+        "desk_metadata": {
+            "anpa_category": [
+                {
+                    "subject": "04000000",
+                    "qcode": "f",
+                    "scheme": null,
+                    "name": "Finance"
+                }
+            ]
+        },
+        "name": "Training Finance",
+        "incoming_stage": "576b617ca5398f65d22aad90",
+        "source": "AAP",
+        "monitoring_settings": [
+            {
+                "_id": "576b6306a5398f65d12ad0cf",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576b617ca5398f65d22aad90",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576b617ca5398f65d22aad91:output",
+                "max_items": 10,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "576b617ca5398f65d22aad8f",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576b6472ca6a9350921de941",
+                "max_items": 10,
+                "type": "stage"
+            },
+            {
+                "_id": "576b7078a5398f65d0a8e5de",
+                "max_items": 10,
+                "type": "stage"
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "576cd04cca6a93509529796d",
+        "name": "Training Sport",
+        "desk_type": "production",
+        "incoming_stage": "576cd04cca6a93509529796c",
+        "working_stage": "577c487dca6a936b44997548",
+        "desk_metadata": {},
+        "content_expiry": 4320,
+        "source": "AAP",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32"
+    },
+    {
+        "_id": "5a1616fca5398ffc94b5b597",
+        "description": "Commonwealth Games content",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "working_stage": "5a1616fca5398ffc94b5b595",
+        "incoming_stage": "60f0cf1f534a08e3cf05e7bf",
+        "desk_metadata": {},
+        "content_expiry": 14398560,
+        "desk_type": "production",
+        "source": "AAP",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "name": "GAMES",
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "5a1616fca5398ffc94b5b596"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "60f0cf1f534a08e3cf05e7bf"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "5a7d1837a5398f7409fee2ff"
+            },
+            {
+                "type": "deskOutput",
+                "max_items": 5,
+                "_id": "5a1616fca5398ffc94b5b597:output"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "5a1616fca5398ffc94b5b595"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "5a1f4e54ca6a9348c9936899"
+            },
+            {
+                "type": "stage",
+                "max_items": 5,
+                "_id": "60ef8f861e1b21d98d66e412"
+            },
+            {
+                "type": "search",
+                "max_items": 6,
+                "_id": "60c03f3794db00faa4f40432"
+            }
+        ],
+        "content_profiles": {},
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54e692311024542ddeb76af8",
+        "working_stage": "54e692311024542ddeb76af7",
+        "content_expiry": 4320,
+        "desk_type": "authoring",
+        "name": "New Zealand",
+        "description": "News from and about New Zealand.",
+        "incoming_stage": "57954e33ca6a930c017fab9b",
+        "monitoring_settings": [
+            {
+                "_id": "54e692311024542ddeb76af7",
+                "max_items": 5,
+                "type": "stage"
+            },
+            {
+                "_id": "57954e33ca6a930c017fab9b",
+                "max_items": 5,
+                "type": "stage"
+            },
+            {
+                "_id": "54e692311024542ddeb76af8:output",
+                "max_items": 5,
+                "type": "deskOutput"
+            },
+            {
+                "_id": "58eb0a1bca6a93ec7ce5bb3d",
+                "max_items": 5,
+                "type": "search"
+            },
+            {
+                "_id": "54e6a3db1024542de76d6650",
+                "max_items": 3,
+                "type": "stage"
+            },
+            {
+                "_id": "57ba554ca5398f50d79b4e0d",
+                "max_items": 5,
+                "type": "stage"
+            }
+        ],
+        "desk_metadata": {
+            "anpa_category": []
+        },
+        "source": "AAP",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54e691ca1024542de640fef1",
+        "working_stage": "5771f991a5398f6eb2d90b8c",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "name": "Finance",
+        "description": "Content automatically routed to the desk, or manually fetched to it, should usually land in this stage. The producer works primarily out of this stage, copytasting and sending content items to the subs.",
+        "incoming_stage": "54e691ca1024542de640fef0",
+        "monitoring_settings": [
+            {
+                "_id": "54e691ca1024542de640fef0",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "59266bfea5398f1d5a2b4515",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "651e093ef657d4e88d123aa8",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "58eb0a40ca6a9333f284d1f8",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "54e691ca1024542de640fef1:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "5771f991a5398f6eb2d90b8c",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "54e6a6c81024542de2649bfc",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "5b4800ccb6aa372b4bb8c5d4",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "574bc7d7ca6a937b3597ac8a",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "59266c27a5398f1ce2ccaf15",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "651e09647e17e3facaf6b205",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "54e68fcd1024542de76d6643:output",
+                "type": "deskOutput",
+                "max_items": 5
+            },
+            {
+                "_id": "5893ba34ca6a93e8308895fb",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5a66a98fca6a936c2566edd0",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5dd6051b5aabb50927e4d871",
+                "type": "stage",
+                "max_items": 1
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "5ae90e4ea5398f74131371dc",
+        "desk_metadata": {},
+        "slack_channel_name": "",
+        "source": "AAP",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "54e6928d1024542de640fef5",
+        "working_stage": "57d62410ca6a937169a5948e",
+        "content_expiry": 4320,
+        "desk_type": "production",
+        "name": "Sport",
+        "description": "Sport news, commentary and results - domestic and international.",
+        "incoming_stage": "54e6928d1024542de640fef4",
+        "monitoring_settings": [
+            {
+                "_id": "54e6928d1024542de640fef4",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "59266b6fa5398f7cf2978c81",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "651e06d375351728821db252",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "54e6928d1024542de640fef5:output",
+                "type": "deskOutput",
+                "max_items": 10
+            },
+            {
+                "_id": "58eb09c9a5398fc1d0601b3e",
+                "type": "search",
+                "max_items": 3
+            },
+            {
+                "_id": "54e6a76a1024542ddeb76b0d",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "57d62410ca6a937169a5948e",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "651e06f4729c612656a3475b",
+                "type": "search",
+                "max_items": 5
+            },
+            {
+                "_id": "59266ba6ca6a93a43a2284b3",
+                "type": "search",
+                "max_items": 2
+            },
+            {
+                "_id": "54e6a7911024542de2649bfe",
+                "type": "stage",
+                "max_items": 5
+            },
+            {
+                "_id": "54e6928d1024542de640fef5:scheduled",
+                "type": "scheduledDeskOutput",
+                "max_items": 5
+            }
+        ],
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "desk_metadata": {},
+        "source": "AAP",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5768e0fea5398f5efdeb36cb",
+        "name": "Obits",
+        "working_stage": "5768e0fea5398f5efdeb36c9",
+        "incoming_stage": "5768e0fea5398f5efdeb36ca",
+        "content_expiry": 14398560,
+        "source": "AAP",
+        "desk_type": "production",
+        "desk_metadata": {},
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "_id": "5768e0fea5398f5efdeb36ca",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5768e0fea5398f5efdeb36c9",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5768e119a5398f5efc7bea40",
+                "max_items": 10
+            },
+            {
+                "type": "deskOutput",
+                "_id": "5768e0fea5398f5efdeb36cb:output",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "595ebf07ca6a93c076544f0d",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "5773265aca6a9357a221cf1b",
+        "source": "Agencies",
+        "incoming_stage": "5773265aca6a9357a221cf1a",
+        "content_expiry": 4320,
+        "desk_metadata": {
+            "anpa_category": []
+        },
+        "working_stage": "5773265aca6a9357a221cf19",
+        "name": "Royal Wedding",
+        "desk_type": "production",
+        "description": "",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32"
+    },
+    {
+        "_id": "5785c6f7a5398f12510ea67f",
+        "desk_metadata": {},
+        "source": "AAP",
+        "desk_type": "authoring",
+        "content_expiry": 43200,
+        "incoming_stage": "5785c6f7a5398f12510ea67e",
+        "working_stage": "5785c6f7a5398f12510ea67d",
+        "name": "COMMISSION",
+        "description": "Commissioned content",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "type": "stage",
+                "_id": "5785c6f7a5398f12510ea67d",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "5785c6f7a5398f12510ea67e",
+                "max_items": 10
+            },
+            {
+                "type": "stage",
+                "_id": "587bfae2a5398f7964cd1870",
+                "max_items": 10
+            },
+            {
+                "type": "deskOutput",
+                "_id": "5785c6f7a5398f12510ea67f:output",
+                "max_items": 10
+            },
+            {
+                "type": "search",
+                "_id": "58e56746a5398f759890b9fe",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "578705b8a5398f0cc4e62afe",
+        "source": "AAP",
+        "content_expiry": 14398560,
+        "incoming_stage": "578705b8a5398f0cc4e62afd",
+        "desk_type": "production",
+        "desk_metadata": {
+            "anpa_category": [
+                {
+                    "name": "General Features",
+                    "scheme": null,
+                    "qcode": "c"
+                }
+            ]
+        },
+        "working_stage": "578705b8a5398f0cc4e62afc",
+        "name": "Lifestyle",
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "monitoring_settings": [
+            {
+                "_id": "578705b8a5398f0cc4e62afc",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "578705b8a5398f0cc4e62afd",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "5787064dca6a9371c935bafc",
+                "type": "stage",
+                "max_items": 25
+            },
+            {
+                "_id": "57870662ca6a9376c35c9469",
+                "type": "stage",
+                "max_items": 25
+            },
+            {
+                "_id": "59266c4ca5398f1d41e1c6e2",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "57bf9b07a5398f5e93ab8e97",
+                "type": "stage",
+                "max_items": 10
+            },
+            {
+                "_id": "59266c63ca6a930d054daedf",
+                "type": "search",
+                "max_items": 10
+            },
+            {
+                "_id": "578705b8a5398f0cc4e62afe:output",
+                "type": "deskOutput",
+                "max_items": 10
+            }
+        ],
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "slack_channel_name": "",
+        "preserve_published_content": false
+    },
+    {
+        "_id": "591507baca6a9379d7e41eb2",
+        "name": "Global Spotlight",
+        "incoming_stage": "591507baca6a9379d7e41eb1",
+        "content_expiry": 143998560,
+        "desk_metadata": {},
+        "source": "AAP",
+        "description": "AAP",
+        "desk_type": "production",
+        "working_stage": "591507baca6a9379d7e41eb0",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "content_profiles": {},
+        "default_content_template": "599e1492a5398f0aab0eae32"
+    },
+    {
+        "_id": "583659aaca6a9329eb6f36e8",
+        "name": "Packaging",
+        "content_expiry": 1440000,
+        "incoming_stage": "583659aaca6a9329eb6f36e7",
+        "source": "AAP",
+        "working_stage": "583659aaca6a9329eb6f36e6",
+        "desk_type": "production",
+        "description": "Holding desk",
+        "desk_metadata": {},
+        "content_profiles": {
+            "58b788bd069b7f6953927e9d": true
+        },
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "default_content_template": "599e1492a5398f0aab0eae32"
+    },
+    {
+        "_id": "6ad048822a3452ac121d4123",
+        "desk_metadata": {},
+        "content_expiry": 4320,
+        "name": "Weather",
+        "source": "AAP",
+        "desk_type": "production",
+        "default_content_template": "599e1492a5398f0aab0eae32",
+        "default_content_profile": "58b788bd069b7f6953927e9d",
+        "preserve_published_content": false,
+        "working_stage": "6ad048822a3452ac121d4121",
+        "incoming_stage": "6ad048822a3452ac121d4122"
+    }
+]
