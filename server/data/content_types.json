@@ -1,0 +1,2151 @@
+[
+    {
+        "_id": "616e47f525f0d45a868e5b19",
+        "description": "FactCheck Profile",
+        "priority": 0,
+        "label": "FactCheck",
+        "enabled": true,
+        "editor": {
+            "claim_appearance": {
+                "section": "content",
+                "order": 19,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "anpa_category": {
+                "order": 7,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "sign_off": {
+                "order": 23,
+                "required": false
+            },
+            "keywords": {
+                "section": "header",
+                "order": 10,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "language": null,
+            "ednote": {
+                "order": 9,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "claim_author": {
+                "section": "header",
+                "order": 11,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "attachments": null,
+            "usageterms": null,
+            "dateline": {
+                "order": 18,
+                "required": false
+            },
+            "claim_short_text": {
+                "section": "header",
+                "order": 12,
+                "formatOptions": [
+                    "bold",
+                    "quote",
+                    "strikethrough"
+                ],
+                "required": true,
+                "sdWidth": "full"
+            },
+            "genre": {
+                "order": 2,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "byline": {
+                "order": 17,
+                "required": false
+            },
+            "subject": {
+                "order": 8,
+                "required": true,
+                "sdWidth": "full"
+            },
+            "feature_media": {
+                "section": "content",
+                "order": 14,
+                "required": false
+            },
+            "footer": null,
+            "company_codes": null,
+            "sms": null,
+            "headline": {
+                "order": 15,
+                "required": false,
+                "formatOptions": []
+            },
+            "anpa_take_key": {
+                "section": "header",
+                "order": 3,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "urgency": {
+                "order": 6,
+                "required": false,
+                "sdWidth": "quarter"
+            },
+            "body_footer": {
+                "section": "content",
+                "order": 22,
+                "required": false
+            },
+            "authors": null,
+            "abstract": {
+                "order": 16,
+                "required": false,
+                "formatOptions": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link"
+                ]
+            },
+            "slugline": {
+                "order": 1,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "claim_date": {
+                "section": "content",
+                "order": 20,
+                "required": false,
+                "sdWidth": "quarter"
+            },
+            "media_description": null,
+            "priority": {
+                "order": 5,
+                "required": false,
+                "sdWidth": "quarter"
+            },
+            "place": {
+                "order": 4,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "claim_verdict": {
+                "section": "header",
+                "order": 13,
+                "formatOptions": [
+                    "bold",
+                    "quote",
+                    "strikethrough"
+                ],
+                "required": true,
+                "sdWidth": "full"
+            },
+            "body_html": {
+                "order": 21,
+                "formatOptions": [
+                    "h2",
+                    "bold",
+                    "italic",
+                    "underline",
+                    "quote",
+                    "link",
+                    "embed",
+                    "media",
+                    "annotation"
+                ],
+                "editor3": true,
+                "required": false,
+                "cleanPastedHTML": false
+            }
+        },
+        "schema": {
+            "claim_appearance": {
+                "enabled": true,
+                "type": "urls",
+                "required": false,
+                "nullable": true
+            },
+            "anpa_category": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "sign_off": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "keywords": {
+                "enabled": true,
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "language": null,
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "claim_author": {
+                "enabled": true,
+                "type": "text",
+                "required": false,
+                "nullable": true
+            },
+            "attachments": null,
+            "usageterms": null,
+            "dateline": {
+                "type": "dict",
+                "required": false,
+                "nullable": true
+            },
+            "claim_short_text": {
+                "enabled": true,
+                "type": "text",
+                "required": true,
+                "nullable": false
+            },
+            "genre": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "byline": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "subject": {
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "type": "list",
+                "required": true,
+                "schema": {},
+                "nullable": false
+            },
+            "feature_media": {
+                "enabled": true,
+                "type": "media",
+                "required": false,
+                "nullable": true
+            },
+            "footer": null,
+            "company_codes": null,
+            "sms": null,
+            "headline": {
+                "type": "string",
+                "required": false,
+                "nullable": true,
+                "maxlength": 100
+            },
+            "anpa_take_key": {
+                "enabled": true,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "urgency": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "body_footer": {
+                "enabled": true,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "authors": null,
+            "abstract": {
+                "type": "string",
+                "required": false,
+                "nullable": true,
+                "maxlength": 200
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "nullable": true,
+                "maxlength": 24
+            },
+            "claim_date": {
+                "enabled": true,
+                "type": "date",
+                "required": false,
+                "nullable": true
+            },
+            "media_description": null,
+            "priority": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "place": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "claim_verdict": {
+                "enabled": true,
+                "type": "text",
+                "required": true,
+                "nullable": false
+            },
+            "body_html": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            }
+        }
+    },
+    {
+        "_id": "5dd5d6ea3b5c607ebbfb51ac",
+        "description": "FactCheck Profile",
+        "priority": 0,
+        "label": "FactCheck Old",
+        "enabled": false,
+        "editor": {
+            "claim_appearance": null,
+            "anpa_category": {
+                "order": 7,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "sign_off": {
+                "order": 17,
+                "required": false
+            },
+            "keywords": {
+                "section": "header",
+                "order": 10,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "language": null,
+            "ednote": {
+                "order": 9,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "claim_author": null,
+            "attachments": null,
+            "usageterms": null,
+            "dateline": {
+                "order": 14,
+                "required": false
+            },
+            "claim_short_text": null,
+            "genre": {
+                "order": 2,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "byline": {
+                "order": 13,
+                "required": false
+            },
+            "subject": {
+                "order": 8,
+                "required": true,
+                "sdWidth": "full"
+            },
+            "feature_media": null,
+            "footer": null,
+            "company_codes": null,
+            "sms": null,
+            "headline": {
+                "order": 11,
+                "required": false,
+                "formatOptions": []
+            },
+            "anpa_take_key": {
+                "section": "header",
+                "order": 3,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "urgency": {
+                "order": 6,
+                "required": false,
+                "sdWidth": "quarter"
+            },
+            "body_footer": {
+                "section": "content",
+                "order": 16,
+                "required": false
+            },
+            "abstract": {
+                "order": 12,
+                "required": false,
+                "formatOptions": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link"
+                ]
+            },
+            "slugline": {
+                "order": 1,
+                "required": false,
+                "sdWidth": "full"
+            },
+            "claim_date": null,
+            "media_description": null,
+            "priority": {
+                "order": 5,
+                "required": false,
+                "sdWidth": "quarter"
+            },
+            "place": {
+                "order": 4,
+                "required": false,
+                "sdWidth": "half"
+            },
+            "authors": null,
+            "claim_verdict": null,
+            "body_html": {
+                "order": 15,
+                "formatOptions": [
+                    "h2",
+                    "bold",
+                    "italic",
+                    "underline",
+                    "quote",
+                    "link",
+                    "embed",
+                    "media",
+                    "annotation"
+                ],
+                "editor3": true,
+                "required": false,
+                "cleanPastedHTML": false
+            }
+        },
+        "schema": {
+            "claim_appearance": null,
+            "anpa_category": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "sign_off": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "keywords": {
+                "enabled": true,
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "language": null,
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "claim_author": null,
+            "attachments": null,
+            "usageterms": null,
+            "dateline": {
+                "type": "dict",
+                "required": false,
+                "nullable": true
+            },
+            "claim_short_text": null,
+            "genre": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "byline": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "subject": {
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "type": "list",
+                "required": true,
+                "schema": {},
+                "nullable": false
+            },
+            "feature_media": null,
+            "footer": null,
+            "company_codes": null,
+            "sms": null,
+            "headline": {
+                "type": "string",
+                "required": false,
+                "nullable": true,
+                "maxlength": 100
+            },
+            "anpa_take_key": {
+                "enabled": true,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "urgency": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "body_footer": {
+                "enabled": true,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "abstract": {
+                "type": "string",
+                "required": false,
+                "nullable": true,
+                "maxlength": 200
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "nullable": true,
+                "maxlength": 24
+            },
+            "claim_date": null,
+            "media_description": null,
+            "priority": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "place": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "authors": null,
+            "claim_verdict": null,
+            "body_html": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            }
+        }
+    },
+    {
+        "_id": "5b272948a5398f8233db14fc",
+        "priority": 0,
+        "description": "Racing Production Content Profile",
+        "label": "Racing Production",
+        "enabled": true,
+        "schema": {
+            "keywords": null,
+            "place": {
+                "nullable": true,
+                "required": false,
+                "type": "list"
+            },
+            "subject": {
+                "nullable": false,
+                "type": "list",
+                "schema": {},
+                "minlength": 1,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "required": true
+            },
+            "headline": {
+                "type": "string",
+                "minlength": 1,
+                "required": true,
+                "maxlength": 64,
+                "nullable": false
+            },
+            "abstract": null,
+            "footer": null,
+            "sms": null,
+            "sign_off": {
+                "nullable": true,
+                "required": false,
+                "type": "string"
+            },
+            "body_html": {
+                "type": "string",
+                "minlength": 1,
+                "required": true,
+                "nullable": false
+            },
+            "byline": null,
+            "anpa_take_key": {
+                "enabled": true,
+                "type": "string",
+                "required": false,
+                "maxlength": 50,
+                "nullable": true
+            },
+            "feature_media": null,
+            "ednote": {
+                "nullable": true,
+                "required": false,
+                "type": "string"
+            },
+            "genre": {
+                "type": "list",
+                "minlength": 1,
+                "required": true,
+                "nullable": false
+            },
+            "dateline": null,
+            "priority": {
+                "type": "integer",
+                "minlength": 1,
+                "required": true,
+                "nullable": false
+            },
+            "media_description": null,
+            "slugline": {
+                "type": "string",
+                "minlength": 1,
+                "required": true,
+                "maxlength": 40,
+                "nullable": false
+            },
+            "anpa_category": {
+                "type": "list",
+                "minlength": 1,
+                "required": true,
+                "nullable": false
+            },
+            "body_footer": null,
+            "urgency": {
+                "type": "integer",
+                "minlength": 1,
+                "required": true,
+                "nullable": false
+            },
+            "company_codes": null
+        },
+        "editor": {
+            "headline": {
+                "required": true,
+                "formatOptions": [],
+                "order": 11
+            },
+            "anpa_take_key": {
+                "required": false,
+                "sdWidth": "half",
+                "order": 3
+            },
+            "abstract": null,
+            "sms": null,
+            "keywords": null,
+            "body_footer": null,
+            "company_codes": null,
+            "feature_media": null,
+            "media_description": null,
+            "subject": {
+                "required": true,
+                "sdWidth": "full",
+                "order": 8
+            },
+            "priority": {
+                "required": true,
+                "sdWidth": "quarter",
+                "order": 5
+            },
+            "place": {
+                "required": false,
+                "sdWidth": "half",
+                "order": 4
+            },
+            "genre": {
+                "required": true,
+                "sdWidth": "half",
+                "order": 2
+            },
+            "bom_products": null,
+            "urgency": {
+                "required": true,
+                "sdWidth": "quarter",
+                "order": 6
+            },
+            "anpa_category": {
+                "required": true,
+                "sdWidth": "full",
+                "order": 7
+            },
+            "body_html": {
+                "required": true,
+                "cleanPastedHTML": false,
+                "formatOptions": [
+                    "h2",
+                    "bold",
+                    "italic",
+                    "underline",
+                    "quote",
+                    "embed",
+                    "media",
+                    "link"
+                ],
+                "order": 16
+            },
+            "footer": null,
+            "ednote": {
+                "required": false,
+                "sdWidth": "full",
+                "order": 10
+            },
+            "byline": null,
+            "dateline": null,
+            "slugline": {
+                "required": true,
+                "sdWidth": "full",
+                "order": 1
+            },
+            "sign_off": {
+                "required": false,
+                "order": 19
+            }
+        }
+    },
+    {
+        "_id": "66b1a7eef7f66f36f61f5cc1",
+        "label": "Broadcast Story",
+        "description": "Content profile for the generated Broadcast Content",
+        "priority": 0,
+        "enabled": true,
+        "editor": {
+            "slugline": {
+                "order": 1,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "keywords": null,
+            "language": null,
+            "usageterms": null,
+            "genre": {
+                "order": 2,
+                "sdWidth": "half",
+                "enabled": true,
+                "required": false
+            },
+            "anpa_take_key": null,
+            "place": {
+                "order": 3,
+                "sdWidth": "half",
+                "enabled": true,
+                "required": false
+            },
+            "priority": {
+                "order": 4,
+                "sdWidth": "quarter",
+                "enabled": true,
+                "required": false
+            },
+            "urgency": {
+                "order": 5,
+                "sdWidth": "quarter",
+                "enabled": true,
+                "required": false
+            },
+            "anpa_category": {
+                "order": 6,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "subject": {
+                "order": 7,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": true
+            },
+            "company_codes": null,
+            "ednote": {
+                "order": 8,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "authors": {
+                "order": 9,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "headline": {
+                "order": 10,
+                "formatOptions": [],
+                "enabled": true,
+                "required": false
+            },
+            "sms": null,
+            "abstract": {
+                "order": 11,
+                "formatOptions": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link"
+                ],
+                "editor3": true,
+                "enabled": true,
+                "required": false
+            },
+            "byline": {
+                "order": 12,
+                "enabled": true,
+                "required": false
+            },
+            "dateline": {
+                "order": 13,
+                "enabled": true,
+                "required": false
+            },
+            "body_html": {
+                "order": 14,
+                "formatOptions": [
+                    "h2",
+                    "bold",
+                    "italic",
+                    "underline",
+                    "quote",
+                    "link",
+                    "embed",
+                    "media"
+                ],
+                "cleanPastedHTML": false,
+                "editor3": false,
+                "enabled": true,
+                "required": false
+            },
+            "footer": null,
+            "body_footer": null,
+            "sign_off": {
+                "order": 15,
+                "enabled": true,
+                "required": false
+            },
+            "feature_media": {
+                "enabled": true,
+                "order": 16,
+                "required": false
+            },
+            "media_description": {
+                "enabled": true,
+                "order": 17,
+                "required": false
+            },
+            "attachments": null,
+            "claim_date": null,
+            "claim_short_text": null,
+            "claim_author": null,
+            "claim_verdict": null,
+            "package_fact_box_description": null,
+            "package_main_description": null,
+            "package_description": null,
+            "package_sidebars_description": null,
+            "package_story_description": null,
+            "claim_appearance": null
+        },
+        "schema": {
+            "abstract": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": 160,
+                "nullable": true
+            },
+            "anpa_category": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null,
+                "nullable": true
+            },
+            "anpa_take_key": null,
+            "attachments": null,
+            "authors": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": {
+                    "type": "dict",
+                    "schema": {
+                        "name": {
+                            "type": "string"
+                        },
+                        "parent": {
+                            "type": "string"
+                        },
+                        "role": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "nullable": true
+            },
+            "body_footer": null,
+            "body_html": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "nullable": true
+            },
+            "byline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "nullable": true
+            },
+            "company_codes": null,
+            "dateline": {
+                "type": "dict",
+                "required": false,
+                "nullable": true
+            },
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "nullable": true
+            },
+            "feature_media": {
+                "type": "media",
+                "required": false,
+                "nullable": true
+            },
+            "footer": null,
+            "genre": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null,
+                "nullable": true
+            },
+            "headline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": 64,
+                "nullable": true
+            },
+            "keywords": null,
+            "language": null,
+            "media_description": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "nullable": true
+            },
+            "place": {
+                "type": "list",
+                "required": false,
+                "mandatory_in_list": null,
+                "schema": null,
+                "nullable": true
+            },
+            "priority": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "sign_off": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": null,
+                "nullable": true
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "minlength": null,
+                "maxlength": 24,
+                "nullable": true
+            },
+            "sms": null,
+            "subject": {
+                "type": "list",
+                "required": true,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "schema": {},
+                "nullable": false
+            },
+            "urgency": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "usageterms": null,
+            "claim_date": null,
+            "claim_short_text": null,
+            "claim_author": null,
+            "claim_verdict": null,
+            "package_fact_box_description": null,
+            "package_main_description": null,
+            "package_description": null,
+            "package_sidebars_description": null,
+            "package_story_description": null,
+            "claim_appearance": null
+        }
+    },
+    {
+        "_id": "6563eb9147647f3218c88d46",
+        "priority": 0,
+        "label": "BOGUS Text with Media",
+        "description": "BOGUS Text with Media",
+        "enabled": false,
+        "schema": {
+            "footer": {
+                "enabled": true,
+                "minlength": 0,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "urgency": {
+                "minlength": 1,
+                "type": "integer",
+                "required": true,
+                "nullable": false
+            },
+            "subject": {
+                "nullable": false,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "minlength": 1,
+                "schema": {},
+                "type": "list",
+                "required": true
+            },
+            "sign_off": {
+                "minlength": 0,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "place": {
+                "minlength": 0,
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "dateline": {
+                "minlength": 1,
+                "type": "dict",
+                "required": true,
+                "nullable": false
+            },
+            "anpa_category": {
+                "minlength": 1,
+                "type": "list",
+                "required": true,
+                "nullable": false
+            },
+            "genre": {
+                "minlength": 1,
+                "type": "list",
+                "required": true,
+                "nullable": false,
+                "default": [
+                    {
+                        "qcode": "Article",
+                        "scheme": null,
+                        "name": "Article (news)"
+                    }
+                ]
+            },
+            "body_footer": {
+                "enabled": true,
+                "minlength": 0,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "ednote": {
+                "minlength": 0,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "headline": {
+                "minlength": 1,
+                "type": "string",
+                "maxlength": 55,
+                "required": true,
+                "nullable": false
+            },
+            "body_html": {
+                "minlength": 1,
+                "type": "string",
+                "required": true,
+                "nullable": false
+            },
+            "keywords": {
+                "enabled": true,
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "anpa_take_key": {
+                "nullable": true,
+                "enabled": true,
+                "minlength": 0,
+                "type": "string",
+                "maxlength": 50,
+                "required": false
+            },
+            "byline": {
+                "minlength": 0,
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "company_codes": {
+                "enabled": true,
+                "minlength": 0,
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "feature_media": {
+                "enabled": true,
+                "nullable": true
+            },
+            "media_description": {
+                "enabled": true,
+                "minlength": 0,
+                "required": false,
+                "nullable": true
+            },
+            "priority": {
+                "minlength": 1,
+                "type": "integer",
+                "required": true,
+                "nullable": false,
+                "default": 6
+            },
+            "abstract": {
+                "minlength": 1,
+                "type": "string",
+                "maxlength": 160,
+                "required": true,
+                "nullable": false
+            },
+            "slugline": {
+                "minlength": 1,
+                "type": "string",
+                "maxlength": 24,
+                "required": true,
+                "nullable": false
+            },
+            "sms": {
+                "nullable": true,
+                "enabled": true,
+                "minlength": 0,
+                "type": "string",
+                "maxlength": 160,
+                "required": false
+            },
+            "language": null,
+            "usageterms": null,
+            "authors": null,
+            "attachments": null,
+            "claim_date": null,
+            "_text-extra": null,
+            "package_description": null,
+            "claim_author": null,
+            "claim_short_text": null,
+            "claim_verdict": null,
+            "package_main_description": null,
+            "package_story_description": null,
+            "package_fact_box_description": null,
+            "package_sidebars_description": null,
+            "claim_appearance": null
+        },
+        "editor": {
+            "footer": {
+                "order": 19,
+                "required": false,
+                "enabled": true
+            },
+            "body_footer": {
+                "order": 20,
+                "required": false,
+                "enabled": true
+            },
+            "urgency": {
+                "sdWidth": "quarter",
+                "required": true,
+                "order": 6,
+                "enabled": true
+            },
+            "subject": {
+                "sdWidth": "full",
+                "required": true,
+                "order": 8,
+                "enabled": true
+            },
+            "sign_off": {
+                "order": 21,
+                "required": false,
+                "enabled": true
+            },
+            "dateline": {
+                "order": 17,
+                "hideDate": false,
+                "required": true,
+                "enabled": true
+            },
+            "anpa_category": {
+                "sdWidth": "full",
+                "required": true,
+                "order": 7,
+                "enabled": true
+            },
+            "genre": {
+                "sdWidth": "half",
+                "required": true,
+                "order": 2,
+                "enabled": true
+            },
+            "place": {
+                "sdWidth": "quarter",
+                "required": false,
+                "order": 4,
+                "enabled": true
+            },
+            "ednote": {
+                "sdWidth": "full",
+                "required": false,
+                "order": 10,
+                "enabled": true
+            },
+            "headline": {
+                "formatOptions": [],
+                "order": 13,
+                "required": true,
+                "enabled": true
+            },
+            "body_html": {
+                "formatOptions": [
+                    "link",
+                    "embed",
+                    "media",
+                    "bold",
+                    "italic"
+                ],
+                "required": true,
+                "order": 18,
+                "cleanPastedHTML": false,
+                "enabled": true
+            },
+            "keywords": {
+                "sdWidth": "full",
+                "required": false,
+                "order": 11,
+                "enabled": true
+            },
+            "anpa_take_key": {
+                "sdWidth": "half",
+                "required": false,
+                "order": 3,
+                "enabled": true
+            },
+            "byline": {
+                "order": 16,
+                "required": false,
+                "enabled": true
+            },
+            "company_codes": {
+                "sdWidth": "full",
+                "required": false,
+                "order": 9,
+                "enabled": true
+            },
+            "feature_media": {
+                "showCrops": true,
+                "order": 12,
+                "required": false,
+                "enabled": true
+            },
+            "media_description": {
+                "required": false,
+                "order": 22,
+                "enabled": true
+            },
+            "priority": {
+                "sdWidth": "quarter",
+                "required": true,
+                "order": 5,
+                "enabled": true
+            },
+            "abstract": {
+                "formatOptions": [],
+                "order": 15,
+                "required": true,
+                "enabled": true
+            },
+            "slugline": {
+                "sdWidth": "full",
+                "order": 1,
+                "required": true,
+                "enabled": true
+            },
+            "sms": {
+                "required": false,
+                "order": 14,
+                "enabled": true
+            },
+            "language": null,
+            "usageterms": null,
+            "authors": null,
+            "attachments": null,
+            "tescv": null,
+            "Foo": null,
+            "package-story-labels": null,
+            "claim_date": null,
+            "_text-extra": null,
+            "package_description": null,
+            "claim_author": null,
+            "claim_short_text": null,
+            "claim_verdict": null,
+            "package_main_description": null,
+            "package_story_description": null,
+            "package_fact_box_description": null,
+            "package_sidebars_description": null,
+            "claim_appearance": null
+        },
+        "widgets_config": [
+            {
+                "widget_id": "translations",
+                "is_displayed": false
+            },
+            {
+                "widget_id": "comments",
+                "is_displayed": true
+            },
+            {
+                "widget_id": "inline-comments",
+                "is_displayed": false
+            },
+            {
+                "widget_id": "suggestions",
+                "is_displayed": false
+            },
+            {
+                "widget_id": "packages",
+                "is_displayed": true
+            }
+        ]
+    },
+    {
+        "_id": "5d5e11f2ae0b6ce129eb9a28",
+        "label": "Copytaker",
+        "enabled": true,
+        "description": "Content Profile for Copytakers",
+        "priority": 0,
+        "widgets_config": [
+            {
+                "is_displayed": false,
+                "widget_id": "related-item"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "planning-details"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "packages"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "suggestions"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "inline-comments"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "comments"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "translations"
+            },
+            {
+                "is_displayed": false,
+                "widget_id": "attachments"
+            }
+        ],
+        "schema": {
+            "company_codes": null,
+            "genre": {
+                "required": true,
+                "nullable": false,
+                "type": "list"
+            },
+            "body_html": {
+                "required": true,
+                "nullable": false,
+                "type": "string"
+            },
+            "priority": {
+                "required": false,
+                "nullable": true,
+                "type": "integer"
+            },
+            "sign_off": {
+                "required": false,
+                "nullable": true,
+                "type": "string"
+            },
+            "abstract": null,
+            "subject": {
+                "nullable": false,
+                "required": true,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "schema": {},
+                "type": "list"
+            },
+            "authors": null,
+            "slugline": {
+                "nullable": false,
+                "required": true,
+                "type": "string",
+                "maxlength": 24
+            },
+            "footer": null,
+            "headline": {
+                "nullable": false,
+                "required": true,
+                "type": "string",
+                "maxlength": 50
+            },
+            "feature_media": null,
+            "urgency": {
+                "required": true,
+                "nullable": false,
+                "type": "integer"
+            },
+            "place": {
+                "required": false,
+                "nullable": true,
+                "type": "list"
+            },
+            "usageterms": null,
+            "language": null,
+            "keywords": {
+                "nullable": true,
+                "required": false,
+                "type": "list",
+                "enabled": true
+            },
+            "ednote": {
+                "required": false,
+                "nullable": true,
+                "type": "string"
+            },
+            "byline": null,
+            "attachments": null,
+            "anpa_category": {
+                "required": true,
+                "nullable": false,
+                "type": "list"
+            },
+            "dateline": null,
+            "sms": null,
+            "media_description": null,
+            "body_footer": null,
+            "anpa_take_key": {
+                "nullable": true,
+                "required": false,
+                "type": "string",
+                "enabled": true
+            }
+        },
+        "editor": {
+            "company_codes": null,
+            "genre": {
+                "required": true,
+                "order": 2,
+                "sdWidth": "half"
+            },
+            "body_html": {
+                "required": true,
+                "formatOptions": [
+                    "h2",
+                    "bold",
+                    "italic",
+                    "underline",
+                    "quote",
+                    "link",
+                    "embed",
+                    "media"
+                ],
+                "order": 12,
+                "cleanPastedHTML": false
+            },
+            "priority": {
+                "order": 5,
+                "sdWidth": "quarter"
+            },
+            "sign_off": {
+                "order": 13
+            },
+            "abstract": null,
+            "subject": {
+                "order": 8,
+                "sdWidth": "full"
+            },
+            "authors": null,
+            "slugline": {
+                "required": true,
+                "order": 1,
+                "sdWidth": "full"
+            },
+            "footer": null,
+            "headline": {
+                "required": true,
+                "formatOptions": [],
+                "order": 11
+            },
+            "feature_media": null,
+            "urgency": {
+                "required": true,
+                "order": 6,
+                "sdWidth": "quarter"
+            },
+            "place": {
+                "required": false,
+                "order": 4,
+                "sdWidth": "half"
+            },
+            "usageterms": null,
+            "language": null,
+            "keywords": {
+                "sdWidth": "full",
+                "order": 10,
+                "section": "header"
+            },
+            "ednote": {
+                "order": 9,
+                "sdWidth": "full"
+            },
+            "byline": null,
+            "attachments": null,
+            "anpa_category": {
+                "required": true,
+                "order": 7,
+                "sdWidth": "full"
+            },
+            "dateline": null,
+            "sms": null,
+            "media_description": null,
+            "body_footer": null,
+            "anpa_take_key": {
+                "section": "header",
+                "order": 3,
+                "sdWidth": "half"
+            }
+        }
+    },
+    {
+        "_id": "651cc465e7bf8bc6f2141cdc",
+        "label": "Test Editor3",
+        "description": "Testing Editor 3",
+        "priority": 0,
+        "enabled": false,
+        "editor": {
+            "slugline": {
+                "order": 1,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "genre": {
+                "order": 2,
+                "sdWidth": "half",
+                "enabled": true,
+                "required": false
+            },
+            "place": {
+                "order": 3,
+                "sdWidth": "half",
+                "enabled": true,
+                "required": false
+            },
+            "priority": {
+                "order": 4,
+                "sdWidth": "quarter",
+                "enabled": true,
+                "required": false
+            },
+            "urgency": {
+                "order": 5,
+                "sdWidth": "quarter",
+                "enabled": true,
+                "required": false
+            },
+            "anpa_category": {
+                "order": 6,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "subject": {
+                "order": 7,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": true
+            },
+            "ednote": {
+                "order": 8,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "authors": {
+                "order": 9,
+                "sdWidth": "full",
+                "enabled": true,
+                "required": false
+            },
+            "headline": {
+                "order": 11,
+                "formatOptions": [],
+                "enabled": true,
+                "required": false
+            },
+            "abstract": {
+                "order": 12,
+                "formatOptions": [],
+                "editor3": true,
+                "enabled": true,
+                "required": false
+            },
+            "byline": {
+                "order": 13,
+                "enabled": true,
+                "required": false
+            },
+            "dateline": {
+                "order": 14,
+                "enabled": true,
+                "required": false
+            },
+            "body_html": {
+                "order": 15,
+                "formatOptions": [
+                    "unordered list",
+                    "ordered list",
+                    "link",
+                    "embed",
+                    "media"
+                ],
+                "cleanPastedHTML": false,
+                "editor3": false,
+                "enabled": true,
+                "required": false
+            },
+            "sign_off": {
+                "order": 16,
+                "enabled": true,
+                "required": false
+            },
+            "feature_media": {
+                "enabled": true,
+                "order": 10,
+                "required": false
+            },
+            "keywords": null,
+            "language": null,
+            "usageterms": null,
+            "anpa_take_key": null,
+            "company_codes": null,
+            "sms": null,
+            "footer": null,
+            "body_footer": null,
+            "media_description": null,
+            "attachments": null,
+            "claim_date": null,
+            "claim_short_text": null,
+            "claim_author": null,
+            "claim_verdict": null,
+            "package_fact_box_description": null,
+            "package_main_description": null,
+            "package_description": null,
+            "package_sidebars_description": null,
+            "package_story_description": null,
+            "claim_appearance": null
+        },
+        "schema": {
+            "abstract": {
+                "type": "string",
+                "required": false,
+                "maxlength": 160,
+                "nullable": true
+            },
+            "anpa_category": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "authors": {
+                "type": "list",
+                "required": false,
+                "schema": {
+                    "type": "dict",
+                    "schema": {
+                        "name": {
+                            "type": "string"
+                        },
+                        "parent": {
+                            "type": "string"
+                        },
+                        "role": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "nullable": true
+            },
+            "body_html": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "byline": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "dateline": {
+                "type": "dict",
+                "required": false,
+                "nullable": true
+            },
+            "ednote": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "feature_media": {
+                "type": "media",
+                "required": false,
+                "nullable": true
+            },
+            "genre": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "headline": {
+                "type": "string",
+                "required": false,
+                "maxlength": 64,
+                "nullable": true
+            },
+            "place": {
+                "type": "list",
+                "required": false,
+                "nullable": true
+            },
+            "priority": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "sign_off": {
+                "type": "string",
+                "required": false,
+                "nullable": true
+            },
+            "slugline": {
+                "type": "string",
+                "required": false,
+                "maxlength": 24,
+                "nullable": true
+            },
+            "subject": {
+                "type": "list",
+                "required": true,
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "schema": {},
+                "nullable": false
+            },
+            "urgency": {
+                "type": "integer",
+                "required": false,
+                "nullable": true
+            },
+            "keywords": null,
+            "language": null,
+            "usageterms": null,
+            "anpa_take_key": null,
+            "company_codes": null,
+            "sms": null,
+            "footer": null,
+            "body_footer": null,
+            "media_description": null,
+            "attachments": null,
+            "claim_date": null,
+            "claim_short_text": null,
+            "claim_author": null,
+            "claim_verdict": null,
+            "package_fact_box_description": null,
+            "package_main_description": null,
+            "package_description": null,
+            "package_sidebars_description": null,
+            "package_story_description": null,
+            "claim_appearance": null
+        }
+    },
+    {
+        "_id": "58b788bd069b7f6953927e9d",
+        "priority": 0,
+        "label": "Text with Media",
+        "description": "Text with Media",
+        "enabled": true,
+        "schema": {
+            "dateline": {
+                "required": true,
+                "minlength": 1,
+                "nullable": false,
+                "type": "dict"
+            },
+            "body_footer": {
+                "required": false,
+                "minlength": 0,
+                "enabled": true,
+                "nullable": true,
+                "type": "string"
+            },
+            "sms": {
+                "enabled": true,
+                "required": false,
+                "nullable": true,
+                "maxlength": 160,
+                "type": "string",
+                "minlength": 0
+            },
+            "slugline": {
+                "required": true,
+                "minlength": 1,
+                "maxlength": 24,
+                "nullable": false,
+                "type": "string"
+            },
+            "anpa_take_key": {
+                "enabled": true,
+                "required": false,
+                "nullable": true,
+                "maxlength": 50,
+                "type": "string",
+                "minlength": 0
+            },
+            "abstract": {
+                "required": true,
+                "minlength": 1,
+                "maxlength": 160,
+                "nullable": false,
+                "type": "string"
+            },
+            "genre": {
+                "required": true,
+                "minlength": 1,
+                "default": [
+                    {
+                        "name": "Article (news)",
+                        "qcode": "Article",
+                        "scheme": null
+                    }
+                ],
+                "nullable": false,
+                "type": "list"
+            },
+            "priority": {
+                "required": true,
+                "minlength": 1,
+                "default": 6,
+                "nullable": false,
+                "type": "integer"
+            },
+            "ednote": {
+                "required": false,
+                "minlength": 0,
+                "nullable": true,
+                "type": "string"
+            },
+            "byline": {
+                "required": false,
+                "minlength": 0,
+                "nullable": true,
+                "type": "string"
+            },
+            "subject": {
+                "mandatory_in_list": {
+                    "scheme": {}
+                },
+                "required": true,
+                "schema": {},
+                "minlength": 1,
+                "type": "list",
+                "nullable": false
+            },
+            "body_html": {
+                "required": true,
+                "minlength": 1,
+                "nullable": false,
+                "type": "string"
+            },
+            "company_codes": {
+                "required": false,
+                "minlength": 0,
+                "enabled": true,
+                "nullable": true,
+                "type": "list"
+            },
+            "media_description": {
+                "required": false,
+                "minlength": 0,
+                "enabled": true,
+                "nullable": true
+            },
+            "urgency": {
+                "required": true,
+                "minlength": 1,
+                "nullable": false,
+                "type": "integer"
+            },
+            "sign_off": {
+                "required": false,
+                "minlength": 0,
+                "nullable": true,
+                "type": "string"
+            },
+            "footer": {
+                "required": false,
+                "minlength": 0,
+                "enabled": true,
+                "nullable": true,
+                "type": "string"
+            },
+            "feature_media": {
+                "enabled": true,
+                "nullable": true
+            },
+            "anpa_category": {
+                "required": true,
+                "minlength": 1,
+                "nullable": false,
+                "type": "list"
+            },
+            "keywords": {
+                "required": false,
+                "enabled": true,
+                "nullable": true,
+                "type": "list"
+            },
+            "headline": {
+                "required": true,
+                "minlength": 1,
+                "maxlength": 55,
+                "nullable": false,
+                "type": "string"
+            },
+            "place": {
+                "required": false,
+                "minlength": 0,
+                "nullable": true,
+                "type": "list"
+            },
+            "language": null,
+            "usageterms": null,
+            "authors": null,
+            "attachments": null,
+            "claim_date": null,
+            "package_main_description": null,
+            "claim_short_text": null,
+            "claim_verdict": null,
+            "package_sidebars_description": null,
+            "claim_author": null,
+            "package_story_description": null,
+            "package_description": null,
+            "package_fact_box_description": null,
+            "claim_appearance": null
+        },
+        "editor": {
+            "dateline": {
+                "required": true,
+                "order": 17,
+                "hideDate": false,
+                "enabled": true
+            },
+            "body_footer": {
+                "required": false,
+                "order": 20,
+                "enabled": true
+            },
+            "sms": {
+                "required": false,
+                "order": 14,
+                "enabled": true
+            },
+            "slugline": {
+                "required": true,
+                "order": 1,
+                "sdWidth": "full",
+                "enabled": true
+            },
+            "anpa_take_key": {
+                "required": false,
+                "sdWidth": "half",
+                "order": 3,
+                "enabled": true
+            },
+            "abstract": {
+                "required": true,
+                "formatOptions": [],
+                "order": 15,
+                "enabled": true
+            },
+            "genre": {
+                "required": true,
+                "sdWidth": "half",
+                "order": 2,
+                "enabled": true
+            },
+            "priority": {
+                "required": true,
+                "sdWidth": "quarter",
+                "order": 5,
+                "enabled": true
+            },
+            "ednote": {
+                "required": false,
+                "order": 10,
+                "sdWidth": "full",
+                "enabled": true
+            },
+            "byline": {
+                "required": false,
+                "order": 16,
+                "enabled": true
+            },
+            "subject": {
+                "required": true,
+                "sdWidth": "full",
+                "order": 8,
+                "enabled": true
+            },
+            "body_html": {
+                "required": true,
+                "cleanPastedHTML": false,
+                "order": 18,
+                "formatOptions": [
+                    "link",
+                    "embed",
+                    "media",
+                    "bold",
+                    "italic",
+                    "annotation"
+                ],
+                "enabled": true,
+                "editor3": true
+            },
+            "company_codes": {
+                "required": false,
+                "sdWidth": "full",
+                "order": 9,
+                "enabled": true
+            },
+            "media_description": {
+                "order": 22,
+                "required": false,
+                "enabled": true
+            },
+            "sign_off": {
+                "required": false,
+                "order": 21,
+                "enabled": true
+            },
+            "urgency": {
+                "required": true,
+                "sdWidth": "quarter",
+                "order": 6,
+                "enabled": true
+            },
+            "footer": {
+                "required": false,
+                "order": 19,
+                "enabled": true
+            },
+            "feature_media": {
+                "showCrops": true,
+                "order": 12,
+                "enabled": true,
+                "required": false
+            },
+            "anpa_category": {
+                "required": true,
+                "sdWidth": "full",
+                "order": 7,
+                "enabled": true
+            },
+            "keywords": {
+                "required": false,
+                "sdWidth": "full",
+                "order": 11,
+                "enabled": true
+            },
+            "headline": {
+                "required": true,
+                "formatOptions": [],
+                "order": 13,
+                "enabled": true
+            },
+            "place": {
+                "required": false,
+                "sdWidth": "quarter",
+                "order": 4,
+                "enabled": true
+            },
+            "language": null,
+            "usageterms": null,
+            "authors": null,
+            "attachments": null,
+            "claim_date": null,
+            "package_main_description": null,
+            "claim_short_text": null,
+            "claim_verdict": null,
+            "package_sidebars_description": null,
+            "claim_author": null,
+            "package_story_description": null,
+            "package_description": null,
+            "package_fact_box_description": null,
+            "claim_appearance": null
+        }
+    }
+]
