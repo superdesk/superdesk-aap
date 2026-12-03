@@ -10,6 +10,6 @@ slackclient==1.0.9
 protobuf3-to-dict==0.1.5
 protobuf>=2.3.0,<=3.20.1
 
-git+https://github.com/superdesk/superdesk-core.git@release/2.11#egg=superdesk-core
-git+https://github.com/superdesk/superdesk-planning.git@release/2.11#egg=superdesk-planning
-git+https://github.com/superdesk/superdesk-analytics.git@release/2.10#egg=superdesk-analytics
+git+https://github.com/superdesk/superdesk-core.git@v2.11.9-rc1#egg=superdesk-core
+git+https://github.com/superdesk/superdesk-planning.git@v2.11.8-rc1#egg=superdesk-planning
+git+https://github.com/superdesk/superdesk-analytics.git@v2.11.0-rc1#egg=superdesk-analytics
