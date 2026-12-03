@@ -152,7 +152,7 @@ class TestRollingBroadcast(AAPTestCase):
     def test_sort_boost(self):
         self.app.data.insert("published", self.published)
         item = rolling_broadcast({"slugline": "fish"})
-        self.assertEquals(item.get("slugline"), "Rolling News Bulletin")
+        self.assertEqual(item.get("slugline"), "Rolling News Bulletin")
         first = item.get("body_html").find("Oly24 Row Aust")
         second = item.get("body_html").find("PNG Aust")
         third = item.get("body_html").find("Palestine Aust")
