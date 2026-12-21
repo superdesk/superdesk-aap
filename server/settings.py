@@ -12,7 +12,7 @@
 
 import os
 import json
-from superdesk.default_settings import strtobool, _MAIL_FROM
+from superdesk.default_settings import strtobool, _MAIL_FROM, MODULES
 
 try:
     from urllib.parse import urlparse
@@ -70,6 +70,8 @@ INSTALLED_APPS = [
     "aap.subscriber_transmit_references",
     "apps.languages",
 ]
+
+MODULES.append("planning")
 
 RENDITIONS = {
     "picture": {

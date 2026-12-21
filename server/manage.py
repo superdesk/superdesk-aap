@@ -11,13 +11,10 @@
 
 """Superdesk Manager"""
 
-from superdesk.factory import patch_argparse_for_py312  # noqa
-import superdesk
-from flask_script import Manager
-from app import get_app
+from quart.cli import main
 
-app = get_app()
-manager = Manager(app)
 
-if __name__ == '__main__':
-    manager.run(superdesk.COMMANDS)
+if __name__ == "__main__":
+    import aap.commands  # noqa
+
+    main()

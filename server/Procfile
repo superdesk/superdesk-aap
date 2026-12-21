@@ -1,4 +1,4 @@
-rest: gunicorn -c gunicorn_config.py wsgi
+rest: hypercorn -c file:hypercorn_config.py wsgi:application
 wamp: python3 -u ws.py
 work: celery -A worker worker -Q default
 expiry: celery -A worker worker -Q expiry
@@ -6,4 +6,4 @@ legal: celery -A worker worker -Q legal
 publish: celery -A worker worker -Q publish
 ingest: celery -A worker worker -Q ingest
 beat: celery -A worker beat
-capi: gunicorn -b 0.0.0.0:5400 -c gunicorn_config.py content_api.wsgi
+capi: hypercorn -c file:hypercorn_config.py -w "${CAPI_WORKERS:-2}" content_api.wsgi:application
