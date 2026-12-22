@@ -4,8 +4,8 @@
     "license": "GPL-3.0",
     "dependencies": {
         "superdesk-analytics": "github:superdesk/superdesk-analytics#v2.11.0-rc1",
-        "superdesk-core": "github:superdesk/superdesk-client-core#v2.11.2-rc1",
-        "superdesk-planning": "github:superdesk/superdesk-planning#v2.11.8-rc1"
+        "superdesk-core": "github:superdesk/superdesk-client-core#hg/SDAAP-2.11-fixes-test",
+        "superdesk-planning": "github:superdesk/superdesk-planning#hg/SDAAP-2.11-fixes-test"
     },
     "devDependencies": {
         "@superdesk/build-tools": "~1.0.19"
