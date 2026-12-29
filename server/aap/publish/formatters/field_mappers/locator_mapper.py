@@ -9,7 +9,6 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 from ..field_mappers import FieldMapper
-from ..aap_formatter_common import set_subject
 
 
 class LocatorMapper(FieldMapper):
@@ -144,7 +143,7 @@ class LocatorMapper(FieldMapper):
 
         # for sports category
         if category in self.sport_categories or self._is_special_sport_event(article, category):
-            subject = set_subject({'qcode': category}, article) or ''
+            subject = article.get('_aap_subject_reference') or ''
             feature = locators.get('{}000'.format(subject[:5])) or locators.get(subject)
             if feature:
                 return feature

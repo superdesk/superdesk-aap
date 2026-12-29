@@ -14,13 +14,23 @@ from apps.publish import init_app
 from .aap_phoenix_ninjs_formatter import PhoenixNINJSFormatter
 
 
+TEST_SUBSCRIBER = {
+    "_id": "65f000000000000000000001",
+    "name": "Test Subscriber",
+    "subscriber_type": "wire",
+    "email": "test@sourcefabric.org",
+    "sequence_num_settings": {"min": 1, "max": 10},
+}
+
+
 class AAPNINJSFormatterTest(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.formatter = PhoenixNINJSFormatter()
         init_app(self.app)
         self.maxDiff = None
 
-    def test_phoenix_composit(self):
+    async def test_phoenix_composit(self):
         article = {
             "_id": "urn:newsml:localhost:2021-09-19T15:11:22.186979:d6231590-a36e-40c0-8826-ea277427eab2",
             "genre": [
@@ -142,7 +152,7 @@ class AAPNINJSFormatterTest(TestCase):
                 }
             ]
         }
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         formatted = json.loads(doc)
         self.assertEqual(formatted['original_item'], 'urn:newsml:localhost:2021-09-19T15:11:22.186979:d6231590'
                                                      '-a36e-40c0-8826-ea277427eab2')
@@ -150,7 +160,7 @@ class AAPNINJSFormatterTest(TestCase):
         self.assertEqual(formatted['sections'][1]['items'][0]['guid'], 'urn:newsml:localhost:2021-09-07T16:34:24.'
                                                                        '155686:c2e98892-04e5-4be6-80bd-4472e6d13a6b')
 
-    def test_phoenix_sms(self):
+    async def test_phoenix_sms(self):
         article = {
             "_id": "urn:newsml:localhost:2021-10-14T10:55:34.438044:e00641f4-a8dc-4a1c-ba19-a8c5f3ec0e85",
             "_current_version": 1,
@@ -211,6 +221,6 @@ class AAPNINJSFormatterTest(TestCase):
             "pubstatus": "usable",
             "sms_message": "test sms message"
         }
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         formatted = json.loads(doc)
         self.assertEqual(formatted['sms_message'], 'test sms message')

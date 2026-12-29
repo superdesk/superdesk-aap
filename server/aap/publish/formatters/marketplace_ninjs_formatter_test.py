@@ -12,6 +12,7 @@ from datetime import datetime
 import json
 from copy import deepcopy
 
+import superdesk
 from superdesk.tests import TestCase
 from apps.publish import init_app
 from .marketplace_ninjs_formatter import MarketplaceNINJSFormatter
@@ -19,6 +20,15 @@ from .marketplace_ninjs_formatter import MarketplaceNINJSFormatter
 
 def ISODate(dt):
     datetime.strptime(dt, "%Y-%m-%dT%H:%M:%S.000+0000")
+
+
+TEST_SUBSCRIBER = {
+    "_id": "65f000000000000000000001",
+    "name": "Test Subscriber",
+    "subscriber_type": "wire",
+    "email": "test@sourcefabric.org",
+    "sequence_num_settings": {"min": 1, "max": 10},
+}
 
 
 class TestMarketplaceNINJS(TestCase):
@@ -465,27 +475,28 @@ class TestMarketplaceNINJS(TestCase):
     }
     ]
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.formatter = MarketplaceNINJSFormatter()
         init_app(self.app)
-        self.app.data.insert('ingest', self.ingest)
+        await superdesk.get_resource_service('ingest').create_async(self.ingest)
 
-    def test_update_reuters_id(self):
-        seq, doc = self.formatter.format(self.articles[0], {'_id': 1, 'name': 'Test Subscriber'})[0]
+    async def test_update_reuters_id(self):
+        seq, doc = (await self.formatter.format(self.articles[0], TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], 'tag:reuters.com,2018:newsml_MT1VRT1203021832')
 
-    def test_update_pa(self):
-        seq, doc = self.formatter.format(self.articles[1], {'_id': 1, 'name': 'Test Subscriber'})[0]
+    async def test_update_pa(self):
+        seq, doc = (await self.formatter.format(self.articles[1], TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], '19f5b765-e160-4661-a8bb-b7f0a86a5107HHH-1')
 
-    def test_spoof_ap(self):
-        seq, doc = self.formatter.format(self.articles[2], {'_id': 1, 'name': 'Test Subscriber'})[0]
+    async def test_spoof_ap(self):
+        seq, doc = (await self.formatter.format(self.articles[2], TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], 'tag:localhost:2018:861146a6-9a01-48bc-8fb4-7757c7f236af')
 
-    def test_missing_takekey(self):
+    async def test_missing_takekey(self):
         bad_article = {
             "_id": "tag:localhost:2018:5514f993-b342-4231-a74c-b686a8205baf",
             "source": "AP",
@@ -495,11 +506,11 @@ class TestMarketplaceNINJS(TestCase):
             "type": "text",
             "guid": "tag:localhost:2018:5514f993-b342-4231-a74c-b686a8205baf"
         }
-        seq, doc = self.formatter.format(bad_article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(bad_article, TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], 'tag:localhost:2018:5514f993-b342-4231-a74c-b686a8205baf')
 
-    def test_fs_path_guid(self):
+    async def test_fs_path_guid(self):
         article = deepcopy(self.articles[3])
         article.update({
             'guid': '/mnt/content-fs/input/ASIANET_FTP/AsiaNet Press Release 80708'
@@ -508,6 +519,6 @@ class TestMarketplaceNINJS(TestCase):
                          '.tst-123-456-789-0abc-defg12345678',
             'auto_publish': True
         })
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], article['family_id'])

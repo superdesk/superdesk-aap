@@ -12,6 +12,7 @@ from unittest import mock
 
 from .reuters_newsml_1_2_formatter import ReutersNewsML12Formatter
 from lxml import etree
+import superdesk
 from superdesk.publish import init_app
 from superdesk.publish.formatters import Formatter
 from superdesk.tests import TestCase
@@ -19,7 +20,18 @@ import datetime
 import os
 
 
-@mock.patch('superdesk.publish.subscribers.SubscribersService.generate_sequence_number', lambda self, subscriber: 1)
+TEST_SUBSCRIBER = {
+    "_id": "65f000000000000000000001",
+    "name": "Test Subscriber",
+    "subscriber_type": "wire",
+    "email": "test@sourcefabric.org",
+    "sequence_num_settings": {"min": 1, "max": 10},
+}
+
+
+@mock.patch(
+    'superdesk.publish.formatters.newsml_1_2_formatter.generate_sequence_number', new=mock.AsyncMock(return_value=1)
+)
 class ReutersNitfFormatterTest(TestCase):
     article = {
         'guid': 'tag:aap.com.au:20150613:12345',
@@ -78,19 +90,20 @@ class ReutersNitfFormatterTest(TestCase):
 
     vocab = [{'_id': 'reuters_iptc_n2000_map', 'items': [{"is_active": True, "name": "BOMB", "qcode": "16005002"}]}]
 
-    def setUp(self):
-        self.app.data.insert('vocabularies', self.vocab)
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await superdesk.get_resource_service('vocabularies').create_async(self.vocab)
         self.formatter = ReutersNewsML12Formatter()
         self.base_formatter = Formatter()
         init_app(self.app)
         self.app.config['INIT_DATA_PATH'] = os.path.abspath(
             os.path.join(os.path.abspath(os.path.dirname(__file__)), '../../../data'))
 
-    def test_company_codes(self):
+    async def test_company_codes(self):
         now = datetime.datetime(2015, 6, 13, 11, 45, 19, 0)
         self.article['firstcreated'] = now
         self.article['versioncreated'] = now
-        seq, doc = self.formatter.format(self.article, {'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(self.article, TEST_SUBSCRIBER))[0]
         utf8_parser = etree.XMLParser(encoding='utf-8')
         newsml = etree.fromstring(doc.encode('utf-8'), parser=utf8_parser)
         self.assertEqual(newsml.find('./NewsItem/NewsComponent/Role').
@@ -114,7 +127,7 @@ class ReutersNitfFormatterTest(TestCase):
                                      '{http://www.w3.org/1999/xhtml}title').
                          text, None)
 
-    def test_preformated(self):
+    async def test_preformated(self):
         now = datetime.datetime(2015, 6, 13, 11, 45, 19, 0)
         self.article['firstcreated'] = now
         self.article['versioncreated'] = now
@@ -123,14 +136,14 @@ class ReutersNitfFormatterTest(TestCase):
             'body_html': '<pre>Test line 1\rTest line 2</pre>',
             'format': 'preserved'})
 
-        seq, doc = self.formatter.format(item, {'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(item, TEST_SUBSCRIBER))[0]
         utf8_parser = etree.XMLParser(encoding='utf-8')
         newsml = etree.fromstring(doc.encode('utf-8'), parser=utf8_parser)
         self.assertEqual(newsml.find('./NewsItem/NewsComponent/NewsComponent/ContentItem/DataContent/'
                                      '{http://www.w3.org/1999/xhtml}html/{http://www.w3.org/1999/xhtml}body/'
                                      '{http://www.w3.org/1999/xhtml}pre').text, 'Test line 1\nTest line 2')
 
-    def test_subjects(self):
+    async def test_subjects(self):
         article = {
             "_id": "tag:localhost:2017:e3b9176f-c20f-49cb-a145-6130ac6496e4",
             "original_creator": "",
@@ -201,13 +214,13 @@ class ReutersNitfFormatterTest(TestCase):
         article['firstcreated'] = now
         article['versioncreated'] = now
 
-        seq, doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         utf8_parser = etree.XMLParser(encoding='utf-8')
         newsml = etree.fromstring(doc.encode('utf-8'), parser=utf8_parser)
         self.assertEqual(newsml.find('./NewsItem/NewsComponent/TopicSet/Topic[@Duid="T0003"]/FormalName').
                          text, 'BOMB')
 
-    def test_embeded(self):
+    async def test_embeded(self):
         now = datetime.datetime(2015, 6, 13, 11, 45, 19, 0)
         self.article['firstcreated'] = now
         self.article['versioncreated'] = now
@@ -233,7 +246,7 @@ class ReutersNitfFormatterTest(TestCase):
             }
         })
 
-        seq, doc = self.formatter.format(item, {'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(item, TEST_SUBSCRIBER))[0]
         utf8_parser = etree.XMLParser(encoding='utf-8')
         newsml = etree.fromstring(doc.encode('utf-8'), parser=utf8_parser)
         self.assertNotIn('Chalmers',

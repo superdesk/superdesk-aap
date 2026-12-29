@@ -125,7 +125,7 @@ class SelectorcodeMapper(FieldMapper):
                                     'ipnews': 'cfi cxi cxx',
                                     'notes': 'cfi cxi cxx'}}
 
-    def map(self, article, category, **kwargs):
+    async def map(self, article, category, **kwargs):
         handlers = {
             'NATIONAL': self._set_ndx_selector_codes,
             'SPORT': self._set_sdx_selector_codes,
@@ -134,26 +134,28 @@ class SelectorcodeMapper(FieldMapper):
 
         desk_id = article.get('task', {}).get('desk', None)
         if desk_id:
-            desk = superdesk.get_resource_service('desks').find_one(req=None, _id=desk_id)
+            desk = await superdesk.get_resource_service('desks').find_one_async(req=None, _id=desk_id)
             subscriber = kwargs['subscriber']
             formatted_item = kwargs['formatted_item']
-            handler = handlers.get(desk['name'].upper(), lambda *args: None)
-            handler(article, subscriber['name'], formatted_item, category)
+            handler = handlers.get(desk['name'].upper())
+            if handler:
+                await handler(article, subscriber['name'], formatted_item, category)
 
-    def _get_geo_abbreviation(self, name):
+    async def _get_geo_abbreviation(self, name):
         """Passed the name that is kept in the article uses it to find the value from the vocabulary
         :param name:
         :return: the abbreviatoin for the geographical restriction
         """
-        geo_resource = superdesk.get_resource_service('vocabularies').find_one(req=None,
-                                                                               _id='geographical_restrictions')
+        geo_resource = await superdesk.get_resource_service('vocabularies').find_one_async(
+            req=None, _id='geographical_restrictions'
+        )
         item = next((i for i in geo_resource.get('items') if i['name'] == name), None)
         if item:
             return item.get('qcode')
         else:
             return ''
 
-    def set_selectors_for_dg(self, article, subscriber_name, *dist_groups):
+    async def set_selectors_for_dg(self, article, subscriber_name, *dist_groups):
         """
         Test if there is a geo block, if there is calculate the required selector codes, if not just join as normal
         :param article:
@@ -169,13 +171,13 @@ class SelectorcodeMapper(FieldMapper):
                 # scan each distribution group
                 for dg in dist_groups:
                     if geo_block.get('allow'):
-                        geo_value = dg + self._get_geo_abbreviation(geo_block.get('name')).lower()
+                        geo_value = dg + (await self._get_geo_abbreviation(geo_block.get('name'))).lower()
                         if geo_value in self.SELECTOR_CODES and subscriber_name.lower() in \
                                 self.SELECTOR_CODES[geo_value]:
                             selector_set = selector_set | \
                                 set(self.SELECTOR_CODES[geo_value][subscriber_name.lower()].split(' '))
                     else:
-                        geo_value = dg + 'not' + self._get_geo_abbreviation(geo_block.get('name')).lower()
+                        geo_value = dg + 'not' + (await self._get_geo_abbreviation(geo_block.get('name'))).lower()
                         if geo_value in self.SELECTOR_CODES and subscriber_name.lower() in \
                                 self.SELECTOR_CODES[geo_value]:
                             if selector_set:
@@ -187,99 +189,102 @@ class SelectorcodeMapper(FieldMapper):
         else:  # normal case just join the distribution groups
             return self._join_selector_codes(subscriber_name, *dist_groups)
 
-    def _set_ndx_selector_codes(self, article, subscriber_name, odbc_item, category):
+    async def _set_ndx_selector_codes(self, article, subscriber_name, odbc_item, category):
         slugline = article['slugline'].upper()
 
         if 'MONITOR' in slugline:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'monitor')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'monitor')
             return
         if 'DIARY' in slugline:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'printsubs', 'cnewsd', 'rnewsd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'printsubs', 'cnewsd', 'rnewsd')
             return
         if 'FRONTERS' in slugline:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'fronters')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'fronters')
             return
         if category == 'A' and article['urgency'] > 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsd')
             return
         if category == 'A' and article['urgency'] <= 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsd', 'cnewsd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsd', 'cnewsd')
             return
         if category == 'I' and article['source'] == 'AAP':
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsd', 'cnewsd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsd', 'cnewsd')
             return
         if category == 'I' and article['source'] != 'AAP' and article['urgency'] <= 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsi', 'cnewsi')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsi', 'cnewsi')
             return
         if category == 'I' and article['source'] != 'AAP' and article['urgency'] > 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsi')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsi')
             return
         if category == 'F' and article['source'] != 'AAP':
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'financei', 'cfinancei', 'sfinancei', 'cnewsi')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(
+                article, subscriber_name, 'financei', 'cfinancei', 'sfinancei', 'cnewsi'
+            )
             return
         if category == 'F' and article['source'] == 'AAP':
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsd', 'cnewsd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsd', 'cnewsd')
             return
         if category == 'E' and article['source'] == 'AAP' \
                 and article['urgency'] < 3 and self._is_in_subject(article, '010'):
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'eprem', 'newsd', 'cnewsd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'eprem', 'newsd', 'cnewsd')
             return
         if category == 'E' and article['source'] != 'AAP' \
                 and article['urgency'] < 3 and self._is_in_subject(article, '010'):
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'eprem', 'newsi', 'cnewsi')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'eprem', 'newsi', 'cnewsi')
             return
         if category == 'E' and article['urgency'] >= 3 and self._is_in_subject(article, '010'):
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'eprem')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'eprem')
             return
         if category == 'N' and article['source'] != 'NZN':
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'newsz')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'newsz')
             return
         odbc_item['selector_codes'] = '   '
         logger.error('No Selector code derived from National desk')
 
-    def _set_sdx_selector_codes(self, article, subscriber_name, odbc_item, category):
+    async def _set_sdx_selector_codes(self, article, subscriber_name, odbc_item, category):
         if 'NEWSLIST' in article['slugline'].upper():
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'sportmedia', 'sportseds')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(
+                article, subscriber_name, 'sportmedia', 'sportseds'
+            )
             return
         if category == 'T' and article['source'] == 'AAP' and article['urgency'] > 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'sportd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'sportd')
             return
         if category == 'T' and article['source'] == 'AAP' and article['urgency'] <= 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'sportd', 'csportd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'sportd', 'csportd')
             return
         if category == 'S' and article['source'] == 'AAP':
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'sporti', 'csporti', 'csportd')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'sporti', 'csporti', 'csportd')
             return
         if category == 'S' and article['source'] != 'AAP' and article['urgency'] <= 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'sporti', 'csporti')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'sporti', 'csporti')
             return
         if category == 'S' and article['source'] != 'AAP' and article['urgency'] > 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'sporti')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'sporti')
             return
         odbc_item['selector_codes'] = '   '
         logger.error('No Selector code derived from sport desk')
 
-    def _set_fdx_selector_codes(self, article, subscriber_name, odbc_item, category):
+    async def _set_fdx_selector_codes(self, article, subscriber_name, odbc_item, category):
         if category == 'F' and article['priority'] in ['N'] and article['urgency'] > 3:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name, 'sfinanced')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name, 'sfinanced')
             return
         if category == 'F' and article['source'] == 'AAP' and article['priority'] in ['N', 'M']:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'financed', 'cfinanced', 'sfinanced')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'financed', 'cfinanced', 'sfinanced')
             return
         if category == 'F' and article['source'] != 'AAP':
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'financei', 'cfinancei', 'sfinancei')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'financei', 'cfinancei', 'sfinancei')
             return
         if category == 'F' and article['source'] == 'AAP' \
                 and article.get('locator', '') not in ['N', 'M']:
-            odbc_item['selector_codes'] = self.set_selectors_for_dg(article, subscriber_name,
-                                                                    'financei', 'cfinancei', 'sfinancei')
+            odbc_item['selector_codes'] = await self.set_selectors_for_dg(article, subscriber_name,
+                                                                          'financei', 'cfinancei', 'sfinancei')
             return
         odbc_item['selector_codes'] = '   '
         logger.error('No Selector code derived from Finance desk')

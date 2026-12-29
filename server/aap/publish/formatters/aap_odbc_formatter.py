@@ -8,16 +8,17 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 from superdesk.io.iptc import subject_codes
-from .aap_formatter_common import set_subject
+from .aap_formatter_common import get_subject_reference
 from .field_mappers.locator_mapper import LocatorMapper
 from .field_mappers.slugline_mapper import SluglineMapper
 import superdesk
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 from .unicodetoascii import to_ascii
 from superdesk.text_utils import get_text
 
 
 class AAPODBCFormatter():
-    def get_odbc_item(self, article, subscriber, category, codes, pass_through=False):
+    async def get_odbc_item(self, article, subscriber, category, codes, pass_through=False):
         """
         Construct an odbc_item with the common key value pairs populated, if pass_through is true then the headline
         original headline is maintained.
@@ -29,16 +30,22 @@ class AAPODBCFormatter():
         :return:
         """
         article['headline'] = get_text(article.get('headline', ''), content='html')
-        pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
-        odbc_item = dict(originator=article.get('source', None), sequence=pub_seq_num,
-                         category=category.get('qcode').lower(),
-                         author=get_text(article.get('byline', '') or '', content='html').replace('\'', '\'\''),
-                         keyword=SluglineMapper().map(article=article,
-                                                      category=category.get('qcode').upper(),
-                                                      truncate=True).replace('\'', '\'\'') if not pass_through else
-                         (article.get('slugline', '') or '').replace('\'', '\'\''),
-                         subject_reference=set_subject(category, article),
-                         take_key=(article.get('anpa_take_key', '') or '').replace('\'', '\'\''))
+        pub_seq_num = await generate_sequence_number(subscriber)
+        subject_reference = await get_subject_reference(category, article)
+        article['_aap_subject_reference'] = subject_reference
+        odbc_item = dict(
+            originator=article.get('source', None), sequence=pub_seq_num,
+            category=category.get('qcode').lower(),
+            author=get_text(article.get('byline', '') or '', content='html').replace('\'', '\'\''),
+            keyword=(
+                SluglineMapper()
+                .map(article=article, category=(category.get('qcode') or '').upper(), truncate=True).replace("'", "''")
+                if not pass_through
+                else (article.get('slugline') or '').replace("'", "''")
+            ),
+            subject_reference=subject_reference,
+            take_key=(article.get('anpa_take_key', '') or '').replace('\'', '\'\''),
+        )
         if 'genre' in article and len(article['genre']) >= 1:
             odbc_item['genre'] = article['genre'][0].get('name', None)
         else:

@@ -11,12 +11,15 @@ import json
 import superdesk
 from copy import deepcopy
 from eve.utils import ParsedRequest
+
+from superdesk.core import get_config
 from superdesk.publish.formatters import Formatter
 from .aap_formatter_common import map_priority
 from superdesk.errors import FormatterError
 from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE, CONTENT_STATE, ITEM_STATE
 from superdesk.text_utils import get_text
 from .unicodetoascii import to_ascii
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 
 
 class AAPSMSFormatter(Formatter):
@@ -25,18 +28,20 @@ class AAPSMSFormatter(Formatter):
 
     type = "AAP SMS"
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         """
         Constructs a dictionary that represents the parameters passed to the SMS InsertAlerts stored procedure
         :return: returns the sequence number of the subscriber and the constructed parameter dictionary
         """
         try:
             formatted_article = deepcopy(article)
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            if await self._already_published(article):
+                return []
+            pub_seq_num = await generate_sequence_number(subscriber)
             sms_message = article.get('sms_message', article.get('abstract', ''))
 
             # category = 1 is used to indicate a test message
-            category = '1' if superdesk.app.config.get('TEST_SMS_OUTPUT', True) is True \
+            category = '1' if get_config(bool, 'TEST_SMS_OUTPUT', True) is True \
                 else article.get('anpa_category', [{}])[0].get('qcode').upper()
 
             odbc_item = {'Sequence': pub_seq_num, 'Category': category,
@@ -56,10 +61,11 @@ class AAPSMSFormatter(Formatter):
             raise FormatterError.AAPSMSFormatterError(ex, subscriber)
 
     def can_format(self, format_type, article):
-        if format_type != 'AAP SMS' or article[ITEM_TYPE] != CONTENT_TYPE.TEXT \
-                or article.get(ITEM_STATE, '') in {CONTENT_STATE.KILLED, CONTENT_STATE.RECALLED} \
-                or not article.get('flags', {}).get('marked_for_sms', False):
-            return False
+        return format_type == 'AAP SMS' and article[ITEM_TYPE] == CONTENT_TYPE.TEXT \
+            and article.get(ITEM_STATE, '') not in {CONTENT_STATE.KILLED, CONTENT_STATE.RECALLED} \
+            and article.get('flags', {}).get('marked_for_sms', False)
+
+    async def _already_published(self, article):
         # need to check that a story with the same sms_message has not been published to SMS before
         query = {"query": {
             "filtered": {
@@ -76,7 +82,5 @@ class AAPSMSFormatter(Formatter):
         }
         req = ParsedRequest()
         req.args = {'source': json.dumps(query)}
-        published = superdesk.get_resource_service('published').get(req=req, lookup=None)
-        if published and published.count():
-            return False
-        return article.get('flags', {}).get('marked_for_sms', False)
+        published = await superdesk.get_resource_service('published').get_async(req=req, lookup=None)
+        return bool(published and await published.count())

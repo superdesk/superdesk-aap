@@ -8,6 +8,7 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
+import superdesk
 from apps.publish import init_app
 from superdesk.tests import TestCase
 
@@ -20,9 +21,10 @@ class SelectorcodeMapperTest(TestCase):
              {'_id': 2, 'name': 'Sport'},
              {'_id': 3, 'name': 'Finance'}]
 
-    def setUp(self):
-        self.app.data.insert('desks', self.desks)
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         init_app(self.app)
+        await superdesk.get_resource_service('desks').create_async(self.desks)
 
     def test_is_in_subject(self):
         article = {
@@ -39,7 +41,7 @@ class SelectorcodeMapperTest(TestCase):
         result_list = result.split()
         self.assertEqual(len(result_list), 12)
 
-    def test_set_selector_codes(self):
+    async def test_set_selector_codes(self):
         article = {
             'task': {'desk': 1},
             'slugline': 'Test',
@@ -48,7 +50,7 @@ class SelectorcodeMapperTest(TestCase):
         subscriber = {'name': 'ipnews'}
         f = SelectorcodeMapper()
         odbc_item = {}
-        with self.app.app_context():
-            f.map(article, 'A', subscriber=subscriber, formatted_item=odbc_item)
+        async with self.app.app_context():
+            await f.map(article, 'A', subscriber=subscriber, formatted_item=odbc_item)
             self.assertSetEqual(set(odbc_item['selector_codes'].split()),
                                 set('and axd pnd cxd 0fh 0ir 0px 0ah 0hw cxx axx cnd 0nl az pxd pxx'.split()))

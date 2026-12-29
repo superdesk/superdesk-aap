@@ -7,7 +7,7 @@
 # For the full copyright and license information, please see the
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
-from unittest import mock
+import superdesk
 from superdesk.tests import TestCase
 from .kvh_newsml_1_2_formatter import KVHNewsML12Formatter
 from lxml import etree
@@ -15,7 +15,6 @@ import datetime
 from superdesk.publish import init_app
 
 
-@mock.patch('superdesk.publish.subscribers.SubscribersService.generate_sequence_number', lambda self, subscriber: 1)
 class KVHNewsML12FormatterTest(TestCase):
     article = {
         '_id': 'urn:localhost.abc',
@@ -73,16 +72,16 @@ class KVHNewsML12FormatterTest(TestCase):
 
     now = datetime.datetime(2019, 7, 13, 11, 45, 19, 0)
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.article['state'] = 'published'
         self._setup_dates([self.article])
         self.newsml = etree.Element("NewsML")
         self.formatter = KVHNewsML12Formatter()
         self.formatter.now = self.now
         self.formatter.string_now = self.now.strftime('%Y%m%dT%H%M%S+0000')
-        with self.app.app_context():
-            init_app(self.app)
-            self.app.data.insert('vocabularies', self.vocab)
+        init_app(self.app)
+        await superdesk.get_resource_service('vocabularies').create_async(self.vocab)
 
     def _setup_dates(self, item_list):
         for item in item_list:

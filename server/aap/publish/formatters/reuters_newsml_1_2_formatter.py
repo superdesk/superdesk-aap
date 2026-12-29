@@ -9,12 +9,14 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 import superdesk
+import aiofiles
 from superdesk.publish.formatters.newsml_1_2_formatter import NewsML12Formatter
 from superdesk.publish.formatters.newsml_g2_formatter import XML_LANG
 from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE, SIGN_OFF, FORMAT, FORMATS
 from lxml import etree
 from lxml.etree import SubElement
 from superdesk.errors import FormatterError
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 from superdesk.metadata.item import EMBARGO
 from apps.archive.common import get_utc_schedule
 from flask import current_app as app
@@ -24,6 +26,7 @@ from superdesk.text_utils import get_text
 from copy import deepcopy
 from superdesk.utc import utcnow
 from superdesk.editor_utils import remove_all_embeds
+from superdesk.core import get_config
 from datetime import date
 from html import escape
 
@@ -36,7 +39,7 @@ class ReutersNewsML12Formatter(NewsML12Formatter):
 
     XML_ROOT = '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE NewsML SYSTEM "NewsML-xhtml.dtd">'
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         """
         Create article in NewsML1.2 format
 
@@ -50,7 +53,13 @@ class ReutersNewsML12Formatter(NewsML12Formatter):
         try:
             formatted_article = deepcopy(article)
             remove_all_embeds(formatted_article)
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            pub_seq_num = await generate_sequence_number(subscriber)
+            formatted_article['_reuters_iptc_n2000_map'] = await superdesk.get_resource_service(
+                'vocabularies'
+            ).find_one_async(req=None, _id='reuters_iptc_n2000_map')
+            topicset_path = get_filepath('topicset-reuters-3rdParty_news2000.xml')
+            async with aiofiles.open(topicset_path, mode='rb') as topicset_file:
+                formatted_article['_reuters_topicset_xml'] = await topicset_file.read()
             self.now = utcnow()
             self.string_now = self.now.strftime('%Y%m%dT%H%M%S+0000')
 
@@ -65,6 +74,8 @@ class ReutersNewsML12Formatter(NewsML12Formatter):
             self._format_news_management(formatted_article, news_item)
             self._format_news_component(formatted_article, news_item)
 
+            formatted_article.pop('_reuters_iptc_n2000_map', None)
+            formatted_article.pop('_reuters_topicset_xml', None)
             return [(pub_seq_num, self.XML_ROOT + etree.tostring(newsml).decode('utf-8'))]
         except Exception as ex:
             raise FormatterError.newml12FormatterError(ex, subscriber)
@@ -131,7 +142,8 @@ class ReutersNewsML12Formatter(NewsML12Formatter):
 
         admin_metadata = SubElement(news_component, 'AdministrativeMetadata')
         admin_metadata_provider = SubElement(admin_metadata, 'Provider')
-        SubElement(admin_metadata_provider, 'Party', attrib={'FormalName': app.config['ORGANIZATION_NAME']})
+        SubElement(admin_metadata_provider, 'Party',
+                   attrib={'FormalName': get_config(str, 'ORGANIZATION_NAME')})
 
         SubElement(SubElement(news_component, 'DescriptiveMetadata'), 'Language',
                    attrib={'FormalName': formatted_article.get('language', 'en')})
@@ -151,7 +163,7 @@ class ReutersNewsML12Formatter(NewsML12Formatter):
 
         admin_metadata = SubElement(main_news_component, 'AdministrativeMetadata')
         admin_metadata_provider = SubElement(admin_metadata, 'Provider')
-        SubElement(admin_metadata_provider, 'Party', attrib={'FormalName': app.config['ORGANIZATION_NAME']})
+        SubElement(admin_metadata_provider, 'Party', attrib={'FormalName': get_config(str, 'ORGANIZATION_NAME')})
 
         self._format_descriptive_metadata(formatted_article, main_news_component, topic_index)
         self._format_body(formatted_article, main_news_component)
@@ -166,9 +178,8 @@ class ReutersNewsML12Formatter(NewsML12Formatter):
         :return:
         """
         # Some AAP IPTC codes are spcificaly mapped to N2000 codes
-        aap_map = superdesk.get_resource_service('vocabularies').find_one(req=None, _id='reuters_iptc_n2000_map')
-        path = get_filepath('topicset-reuters-3rdParty_news2000.xml')
-        tree = etree.parse(str(path))
+        aap_map = formatted_article.get('_reuters_iptc_n2000_map')
+        tree = etree.fromstring(formatted_article['_reuters_topicset_xml'])
         for subject in formatted_article.get('subject', []):
             if aap_map:
                 aap_mapped = [x for x in aap_map.get('items', []) if x.get('qcode', '') == subject.get('qcode', '')]

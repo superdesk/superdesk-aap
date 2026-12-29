@@ -15,6 +15,9 @@ from superdesk.utils import json_serialize_datetime_objectId
 from superdesk.errors import FormatterError
 from superdesk.metadata.item import GUID_FIELD, ITEM_TYPE, CONTENT_TYPE
 from superdesk.metadata.packages import RESIDREF, GROUP_ID, GROUPS, ROOT_GROUP, REFS
+from superdesk.publish_async.publish_cache import PublishCache
+from superdesk.publish_async.utils import test_products_against_item
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 
 
 class PhoenixNINJSFormatter(NINJSFormatter):
@@ -29,22 +32,22 @@ class PhoenixNINJSFormatter(NINJSFormatter):
         self.can_export = False
         self.format_type = 'aap phoenix'
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            pub_seq_num = await generate_sequence_number(subscriber)
 
-            ninjs = self._transform_to_ninjs(article, subscriber)
+            ninjs = await self._transform_to_ninjs(article, subscriber)
             ninjs['original_item'] = article.get('family_id', article.get(GUID_FIELD, article.get('uri')))
 
             if article.get('type') == 'composite':
-                ninjs['sections'] = self._get_sections(article, ninjs)
+                ninjs['sections'] = await self._get_sections(article, ninjs)
 
             return [(pub_seq_num, json.dumps(ninjs, default=json_serialize_datetime_objectId))]
         except Exception as ex:
             raise FormatterError.ninjsFormatterError(ex, subscriber)
 
-    def _transform_to_ninjs(self, article, subscriber, recursive=True):
-        ninjs = super()._transform_to_ninjs(article, subscriber, recursive)
+    async def _transform_to_ninjs(self, article, subscriber, recursive=True):
+        ninjs = await super()._transform_to_ninjs(article, subscriber, recursive)
 
         # if the article has an abstract then the description text has been over written by the abstract
         if article.get('abstract'):
@@ -52,7 +55,8 @@ class PhoenixNINJSFormatter(NINJSFormatter):
             if article.get('type') == 'picture':
                 ninjs['description_text'] = article.get('description_text', '')
 
-        result = superdesk.get_resource_service("product_tests").test_products(article, lookup=None)
+        await PublishCache.init()
+        result = test_products_against_item(article)
         ninjs['products'] = [{"code": p["product_id"], "name": p.get("name")} for p in result if
                              p.get("matched", False)]
 
@@ -60,7 +64,7 @@ class PhoenixNINJSFormatter(NINJSFormatter):
             ninjs['sms_message'] = article.get('sms_message', article.get('abstract', ''))
         return ninjs
 
-    def _get_sections(self, article, ninjs):
+    async def _get_sections(self, article, ninjs):
         """
         Construct a sections entry for Phoenix as per their request
         :param article:
@@ -89,8 +93,10 @@ class PhoenixNINJSFormatter(NINJSFormatter):
                     # Any pictures get promoted to feature media and not presented as part of the package
                     if ref.get(ITEM_TYPE) == 'picture':
                         # find the image published or not
-                        archive_pic = superdesk.get_resource_service('archive').find_one(req=None, _id=ref[RESIDREF])
-                        image_ninjs = self._transform_to_ninjs(archive_pic, None, False)
+                        archive_pic = await superdesk.get_resource_service('archive').find_one_async(
+                            req=None, _id=ref[RESIDREF]
+                        )
+                        image_ninjs = await self._transform_to_ninjs(archive_pic, None, False)
                         if isinstance(ninjs.get('associations'), dict):
                             ninjs['associations']['featuremedia'] = image_ninjs
                     else:

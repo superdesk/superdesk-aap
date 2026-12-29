@@ -50,6 +50,6 @@ def clean_string(str):
 def to_ascii(input_str):
     try:
         return unidecode.unidecode(input_str) if input_str else ''
-    except:
+    except Exception:
         logger.exception('Cannot convert input {} to ascii'.format(input_str))
         return input_str

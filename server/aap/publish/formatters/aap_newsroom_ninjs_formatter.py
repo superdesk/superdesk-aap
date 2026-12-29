@@ -44,8 +44,8 @@ class AAPNewsroomNinjsFormatter(NewsroomNinjsFormatter):
         self.can_export = False
         self.internal_renditions = ['original', 'viewImage', 'baseImage']
 
-    def _transform_to_ninjs(self, article, subscriber, recursive=True):
-        ninjs = super()._transform_to_ninjs(article, subscriber, recursive)
+    async def _transform_to_ninjs(self, article, subscriber, recursive=True):
+        ninjs = await super()._transform_to_ninjs(article, subscriber, recursive)
 
         # If the item was ingested and auto-published, the guid is set to the ingest_id
         # which in FileFeeds will be the path to the file that was ingested

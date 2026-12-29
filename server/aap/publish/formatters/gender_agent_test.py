@@ -1,5 +1,8 @@
 import json
-from httmock import urlmatch, HTTMock
+from unittest.mock import AsyncMock, patch
+
+from aioresponses import aioresponses
+from yarl import URL
 
 from superdesk.tests import TestCase
 from apps.publish import init_app
@@ -7,8 +10,8 @@ from .gender_agent import GenderAgentFormatter
 
 
 class GenderAgentFormatterTest(TestCase):
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.formatter = GenderAgentFormatter()
         init_app(self.app)
 
@@ -39,19 +42,19 @@ class GenderAgentFormatterTest(TestCase):
     def test_can_format(self):
         self.assertTrue(self.formatter.can_format("aap gender", {"type": "text"}))
 
-    def test_format_existing_session_success(self):
-        @urlmatch(scheme="http", netloc="test.com.au", method="GET")
-        def mock_get(url, request):
-            self.assertEqual(
-                url.path, "/apps/SecretApp/users/user_sd/sessions/session_sd"
-            )
-            return {"status_code": 200, "content": "{}"}
-
-        with HTTMock(mock_get):
-            results = self.formatter.format(self.valid_article, self.subscriber)
+    async def test_format_existing_session_success(self):
+        url = "http://test.com.au/apps/SecretApp/users/user_sd/sessions/session_sd"
+        with aioresponses() as mocked, patch(
+            'superdesk.publish.formatters.ninjs_formatter.generate_sequence_number',
+            new_callable=AsyncMock,
+            return_value=1,
+        ):
+            mocked.get(url, status=200, payload={})
+            results = await self.formatter.format(self.valid_article, self.subscriber)
 
         self.assertEqual(len(results), 1)
         seq, raw_doc = results[0]
+        self.assertEqual(len(mocked.requests[('GET', URL(url))]), 1)
         payload = json.loads(raw_doc)
 
         self.assertEqual(payload["app_name"], "SecretApp")
@@ -67,20 +70,17 @@ class GenderAgentFormatterTest(TestCase):
         self.assertIn("First  quoted  paragraph. Second paragraph.", inner_body["body"])
         self.assertEqual(inner_body["byline"], "Jane Doe")
 
-    def test_format_creates_session_when_missing(self):
-        post_called = []
+    async def test_format_creates_session_when_missing(self):
+        url = "http://test.com.au/apps/SecretApp/users/user_sd/sessions/session_sd"
+        with aioresponses() as mocked, patch(
+            'superdesk.publish.formatters.ninjs_formatter.generate_sequence_number',
+            new_callable=AsyncMock,
+            return_value=1,
+        ):
+            mocked.get(url, status=404, body="not found")
+            mocked.post(url, status=200, payload={"created": True})
+            results = await self.formatter.format(self.valid_article, self.subscriber)
 
-        @urlmatch(scheme="http", netloc="test.com.au")
-        def mock_endpoints(url, request):
-            if request.method == "GET":
-                return {"status_code": 404, "content": "not found"}
-            if request.method == "POST":
-                post_called.append(True)
-                return {"status_code": 200, "content": '{"created": true}'}
-            return {"status_code": 500}
-
-        with HTTMock(mock_endpoints):
-            results = self.formatter.format(self.valid_article, self.subscriber)
-
-        self.assertTrue(post_called)
+        self.assertEqual(len(mocked.requests[('GET', URL(url))]), 1)
+        self.assertEqual(len(mocked.requests[('POST', URL(url))]), 1)
         self.assertEqual(len(results), 1)

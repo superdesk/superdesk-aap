@@ -19,12 +19,14 @@ from .aap_formatter_common import get_service_level, get_first_anpa_category, \
     get_first_anpa_category_code, get_copyrights_info
 from lxml import etree as etree
 from lxml.etree import SubElement, strip_elements
-from eve.utils import config
+from superdesk.core import get_config
 from superdesk.text_utils import get_text
 from .field_mappers.locator_mapper import LocatorMapper
 from .field_mappers.slugline_mapper import SluglineMapper
 from aap.publish.formatters.unicodetoascii import to_ascii
 from copy import deepcopy
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
+from .aap_formatter_common import get_subject_reference
 
 
 class IRESSNITFFormatter(NITFFormatter):
@@ -38,12 +40,20 @@ class IRESSNITFFormatter(NITFFormatter):
     line_prefix = '   '
     _message_attrib = {}
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
             formatted_article = deepcopy(article)
             remove_all_embeds(formatted_article)
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            pub_seq_num = await generate_sequence_number(subscriber)
+            formatted_article['_aap_iress_rightsinfo'] = await superdesk.get_resource_service(
+                'vocabularies'
+            ).find_one_async(req=None, _id='rightsinfo')
+            formatted_article['_aap_subject_reference'] = await get_subject_reference(
+                get_first_anpa_category(formatted_article), formatted_article
+            )
             nitf = self.get_nitf(formatted_article, subscriber, pub_seq_num)
+            formatted_article.pop('_aap_iress_rightsinfo', None)
+            formatted_article.pop('_aap_subject_reference', None)
             strip_elements(nitf, 'body.end')
             nitf_string = etree.tostring(nitf, encoding='utf-8').decode()
             headers = ['<?xml version=\"1.0\" encoding=\"UTF-8\"?>',
@@ -173,7 +183,7 @@ class IRESSNITFFormatter(NITFFormatter):
         SubElement(docdata, 'urgency', {'ed-urg': str(article.get('urgency', ''))})
         self._format_docdata_date(article, docdata, 'date.issue', 'versioncreated')
         self._format_docdata_date(article, docdata, 'date.release', 'versioncreated')
-        copyrights = superdesk.get_resource_service('vocabularies').find_one(req=None, _id='rightsinfo')
+        copyrights = article.get('_aap_iress_rightsinfo') or {}
         rights = get_copyrights_info(article, copyrights.get('items') or []) or {}
 
         SubElement(docdata, 'doc.copyright', {
@@ -230,7 +240,7 @@ class IRESSNITFFormatter(NITFFormatter):
         SubElement(docdata, tag, {'norm': self._get_date(article, field).strftime('%Y%m%dT%H%M%S')})
 
     def _get_date(self, article, field):
-        return utc_to_local(config.DEFAULT_TIMEZONE or 'UTC', article.get(field) or utcnow())
+        return utc_to_local(get_config(str, 'DEFAULT_TIMEZONE', 'UTC') or 'UTC', article.get(field) or utcnow())
 
     def _format_date_expire(self, article, head):
         pass

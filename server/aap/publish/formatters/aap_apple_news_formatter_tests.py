@@ -15,7 +15,8 @@ from .aap_apple_news_formatter import AAPAppleNewsFormatter
 
 
 class AAPAppleNewsFormatterTest(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.maxDiff = None
         self.formatter = AAPAppleNewsFormatter()
         self.app.config["DEFAULT_TIMEZONE"] = "Australia/Sydney"

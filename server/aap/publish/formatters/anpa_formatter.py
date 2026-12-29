@@ -9,14 +9,15 @@
 # at https://www.sourcefabric.org/superdesk/license
 from copy import deepcopy
 from superdesk.publish.formatters import Formatter
-from .aap_formatter_common import map_priority, get_service_level
+from .aap_formatter_common import map_priority, get_service_level, get_subject_reference
 import superdesk
 from superdesk.errors import FormatterError
 import datetime
 from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE, BYLINE, FORMAT, FORMATS
 from .field_mappers.locator_mapper import LocatorMapper
 from .field_mappers.slugline_mapper import SluglineMapper
-from eve.utils import config
+from superdesk.core import get_config
+from superdesk.resource_fields import ID_FIELD
 from .unicodetoascii import to_ascii, clean_string
 from .category_list_map import get_aap_category_list
 import re
@@ -24,6 +25,7 @@ from superdesk.etree import parse_html, to_string, etree
 from superdesk.text_utils import get_text
 from superdesk.utc import utc_to_local
 from superdesk.editor_utils import remove_all_embeds
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 
 
 class AAPAnpaFormatter(Formatter):
@@ -31,17 +33,17 @@ class AAPAnpaFormatter(Formatter):
     name = "AAP ANPA Formatter"
     type = "AAP ANPA"
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
             docs = []
             formatted_article = deepcopy(article)
             remove_all_embeds(formatted_article)
 
-            for category in self._get_category_list(formatted_article.get('anpa_category')):
+            for category in await self._get_category_list(formatted_article.get('anpa_category')):
                 mapped_source = self._get_mapped_source(formatted_article)
-                formatted_article[config.ID_FIELD] = formatted_article.get('item_id',
-                                                                           formatted_article.get(config.ID_FIELD))
-                pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+                formatted_article[ID_FIELD] = formatted_article.get('item_id', formatted_article.get(ID_FIELD))
+                pub_seq_num = await generate_sequence_number(subscriber)
+                formatted_article['_aap_subject_reference'] = await get_subject_reference(category, formatted_article)
                 anpa = []
 
                 if codes:
@@ -84,7 +86,8 @@ class AAPAnpaFormatter(Formatter):
                 anpa.append(b'\x20')
 
                 # filing date
-                local_time = utc_to_local(config.DEFAULT_TIMEZONE or 'UTC', formatted_article['_updated'])
+                local_time = utc_to_local(get_config(str, 'DEFAULT_TIMEZONE', 'UTC') or 'UTC',
+                                          formatted_article['_updated'])
                 anpa.append('{}-{}'.format(local_time.strftime('%m'), local_time.strftime('%d')).encode('ascii'))
                 anpa.append(b'\x20')
 
@@ -187,8 +190,8 @@ class AAPAnpaFormatter(Formatter):
             anpa.append(headline.encode('ascii', 'replace'))
         anpa.append(b'\x0D\x0A')
 
-    def _get_category_list(self, category_list):
-        return get_aap_category_list(category_list)
+    async def _get_category_list(self, category_list):
+        return await get_aap_category_list(category_list)
 
     def _get_mapped_source(self, article):
         return article.get('source', '') if article.get('source', '') != 'NZN' else 'AAP'

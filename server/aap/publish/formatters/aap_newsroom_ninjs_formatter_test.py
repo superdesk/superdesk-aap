@@ -11,9 +11,19 @@
 import json
 from copy import deepcopy
 
+import superdesk
 from superdesk.tests import TestCase
 from apps.publish import init_app
 from .aap_newsroom_ninjs_formatter import AAPNewsroomNinjsFormatter
+
+
+TEST_SUBSCRIBER = {
+    "_id": "65f000000000000000000001",
+    "name": "Test Subscriber",
+    "subscriber_type": "wire",
+    "email": "test@sourcefabric.org",
+    "sequence_num_settings": {"min": 1, "max": 10},
+}
 
 
 class AAPNINJSFormatterTest(TestCase):
@@ -104,11 +114,12 @@ class AAPNINJSFormatterTest(TestCase):
         "word_count": 2,
     }
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.formatter = AAPNewsroomNinjsFormatter()
         init_app(self.app)
         self.maxDiff = None
-        self.app.data.insert('vocabularies', [
+        await superdesk.get_resource_service('vocabularies').create_async([
             {
                 "_id": "locators",
                 "display_name": "Locators",
@@ -142,7 +153,7 @@ class AAPNINJSFormatterTest(TestCase):
             }
         ])
 
-    def test_associated_media_formatter(self):
+    async def test_associated_media_formatter(self):
         article = deepcopy(self.base_article)
         article.update({
             "headline": "‘Article Headline’",
@@ -151,7 +162,7 @@ class AAPNINJSFormatterTest(TestCase):
         })
         article['body_html'] = "<p>“Article Body“</p>"
 
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         expected = {"guid": "urn:newsml:localhost:2017-08-31T11:40:29.408059:fd448b37-f35d-4bb2-a565-2433dcf1c338",
                     "headline": "'Article Headline'", "description_text": "\"Article abstract\"", "language": "en",
                     "located": "Milton Keynes", "anpa_take_key": "takekey",
@@ -167,7 +178,7 @@ class AAPNINJSFormatterTest(TestCase):
                     "pubstatus": "usable", "products": []}
         self.assertEqual(expected, json.loads(doc))
 
-    def test_link_expansion(self):
+    async def test_link_expansion(self):
         article = deepcopy(self.base_article)
         article['body_html'] = "<p>Article Body</p><p>Some text http://aap.com.au some more text</p><p>A bit more</p>" \
             "<p>https://a.b.c/sjhfkjhf</p><p>yadda <a href=\"https://a.b.c/existing\">Existing link text" \
@@ -185,7 +196,7 @@ class AAPNINJSFormatterTest(TestCase):
             "zM8WgWXWL9xj-7rCog61nziXpkuqaIM3yrvM%2526s%253DDhXARHgccri7aqVjW4fNJ33toDz3OKMKBPQzLVKKlyM" \
             "%2526e%253D%26a%3DInstagram&amp;a=Instagram )</p>"
 
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         expected = {'body_html': '<p>Article Body</p><p>Some text <a '
                                  'href="http://aap.com.au" target="_blank">http://aap.com.au</a> some more '
                                  'text</p><p>A bit more</p><p><a '
@@ -248,24 +259,24 @@ class AAPNINJSFormatterTest(TestCase):
                     "anpa_take_key": "takekey"}
         self.assertEqual(expected, json.loads(doc))
 
-    def test_fs_path_guid(self):
+    async def test_fs_path_guid(self):
         article = deepcopy(self.base_article)
         article.update({
             'ingest_id': '/mnt/content-fs/input/ASIANET_FTP/AsiaNet Press Release 80708'
                          '.tst-123-456-789-0abc-defg12345678',
             'auto_publish': True
         })
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], article['family_id'])
 
-    def test_dc_id_swap(self):
+    async def test_dc_id_swap(self):
         article = deepcopy(self.base_article)
         article.update({
             'type': 'picture',
             'ingest_id': '20200313001456376045',
             'ingest_provider': '123456789'
         })
-        seq, doc = self.formatter.format(article, {'_id': 1, 'name': 'Test Subscriber'})[0]
+        seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         ninjs = json.loads(doc)
         self.assertEqual(ninjs['guid'], '20200313001456376045')

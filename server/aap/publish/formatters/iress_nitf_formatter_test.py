@@ -12,6 +12,7 @@ import pytz
 from unittest import mock
 from datetime import datetime
 import xml.etree.ElementTree as etree
+import superdesk
 from superdesk.publish import init_app
 from superdesk.publish.formatters import Formatter
 from superdesk.utc import utcnow
@@ -19,19 +20,29 @@ from unittests import AAPTestCase
 from .iress_nitf_formatter import IRESSNITFFormatter
 
 
-@mock.patch('superdesk.publish.subscribers.SubscribersService.generate_sequence_number', lambda self, subscriber: 1)
+TEST_SUBSCRIBER = {
+    "_id": "65f000000000000000000001",
+    "name": "Test Subscriber",
+    "subscriber_type": "wire",
+    "email": "test@sourcefabric.org",
+    "sequence_num_settings": {"min": 1, "max": 10},
+}
+
+
+@mock.patch('superdesk.publish.formatters.nitf_formatter.generate_sequence_number', new=mock.AsyncMock(return_value=1))
 class IRESSNITFFormatterTest(AAPTestCase):
     line_ender = b'\x19\x0D\x0A'.decode()
     line_feed = 'ZZZZYYYY\n'
     line_prefix = '   '
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.formatter = IRESSNITFFormatter()
         self.base_formatter = Formatter()
         init_app(self.app)
-        self.setUpData()
+        await self.asyncSetUpData()
 
-    def setUpData(self):
+    async def asyncSetUpData(self):
         copyrights = [{
             "_id": "rightsinfo",
             "items": [
@@ -61,9 +72,9 @@ class IRESSNITFFormatterTest(AAPTestCase):
             "_etag": "init",
             "display_name": "Copyrights",
         }]
-        self.app.data.insert('vocabularies', copyrights)
+        await superdesk.get_resource_service('vocabularies').create_async(copyrights)
 
-    def test_append_legal(self):
+    async def test_append_legal(self):
         article = {
             'slugline': 'Obama Republican Healthc',
             'flags': {'marked_for_legal': True}
@@ -74,7 +85,7 @@ class IRESSNITFFormatterTest(AAPTestCase):
         slugline = self.base_formatter.append_legal(article, truncate=True)
         self.assertEqual(slugline, 'Legal: Obama Republican ')
 
-    def test_append_legal_when_not_legal(self):
+    async def test_append_legal_when_not_legal(self):
         article = {
             'slugline': 'Obama Republican Healthc',
             'flags': {'marked_for_legal': False}
@@ -83,7 +94,7 @@ class IRESSNITFFormatterTest(AAPTestCase):
         slugline = self.base_formatter.append_legal(article)
         self.assertEqual(slugline, 'Obama Republican Healthc')
 
-    def test_formatter(self):
+    async def test_formatter(self):
         article = {
             'headline': 'test headline',
             'body_html': '<p>test body</p><p>test body</p>',
@@ -105,7 +116,7 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'byline': 'Bar Foo'
         }
 
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('head/title').text, 'FED:test headline')
@@ -126,7 +137,7 @@ class IRESSNITFFormatterTest(AAPTestCase):
         self.assertEqual(nitf_xml.find('head/docdata/date.release').get('norm'), '20180613T214519')
         self.assertEqual(len(nitf_xml.findall('body/body.end')), 0)
 
-    def test_company_codes(self):
+    async def test_company_codes(self):
         article = {
             'guid': 'tag:aap.com.au:20150613:12345',
             '_current_version': 1,
@@ -175,12 +186,12 @@ class IRESSNITFFormatterTest(AAPTestCase):
             ]
         }
 
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('head/meta[@name="asx-codes"]').get('content'), "YAL BHP")
 
-    def testDivContent(self):
+    async def testDivContent(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -206,14 +217,14 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'word_count': '1',
             'priority': 1
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertTrue(nitf_xml.find('body/body.content/pre').text.
                         startswith('   joeZZZZYYYY\n   Kathmandu Holdings'))
         self.assertTrue(nitf_xml.find('body/body.content/pre').text.split('\n'), 7)
 
-    def testLFContent(self):
+    async def testLFContent(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -258,12 +269,12 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'word_count': '1',
             'priority': 1
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertTrue('from 74.41' in nitf_xml.find('body/body.content/pre').text)
 
-    def testStraySpaceContent(self):
+    async def testStraySpaceContent(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -281,13 +292,13 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'word_count': '1',
             'priority': 1
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('body/body.content/pre').text,
                          '\"However   \"The proposedZZZZYYYY\n   AAPZZZZYYYY\n')
 
-    def testSpacesContent(self):
+    async def testSpacesContent(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -303,12 +314,12 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'word_count': '1',
             'priority': 1
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('body/body.content/pre').text, '   a b c d e  f gZZZZYYYY\n   AAPZZZZYYYY\n')
 
-    def testControlCharsContent(self):
+    async def testControlCharsContent(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -326,12 +337,12 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'word_count': '1',
             'priority': 1
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('body/body.content/pre').text, '      AAPZZZZYYYY\n')
 
-    def testNullTakeKeyContent(self):
+    async def testNullTakeKeyContent(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -349,12 +360,12 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'priority': 1,
             'abstract': None
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertIsNone(nitf_xml.find('head/meta[@name="anpa-takekey"]'))
 
-    def testLocator(self):
+    async def testLocator(self):
         article = {
             '_id': '4853',
             'slugline': 'Gangs',
@@ -418,7 +429,7 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'sms_message': ''
         }
 
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('head/title').text, 'VIC:Drop gang campaign, bishop tells Vic Libs')
@@ -427,14 +438,14 @@ class IRESSNITFFormatterTest(AAPTestCase):
 
         article['anpa_category'] = [{'name': 'Domestic Sports', 'qcode': 't'}]
         article['subject'] = [{'name': 'Cricket', 'qcode': '15017000'}]
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('head/title').text, 'CRIK:Drop gang campaign, bishop tells Vic Libs')
         self.assertEqual(nitf_xml.find('body/body.head/hedline/hl1').text,
                          'CRIK:Drop gang campaign, bishop tells Vic Libs')
 
-    def testSmartQuotes(self):
+    async def testSmartQuotes(self):
         article = {
             '_id': '3',
             'source': 'AAP',
@@ -453,13 +464,13 @@ class IRESSNITFFormatterTest(AAPTestCase):
             'priority': 1,
             'abstract': None
         }
-        doc = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         item = doc['formatted_item'].replace(self.line_ender, self.line_feed)
         nitf_xml = etree.fromstring(item)
         self.assertEqual(nitf_xml.find('body/body.content/pre').text, '   "Why is society being so childish." and '
                                                                       'the Yen Y=ZZZZYYYY\n   AAPZZZZYYYY\n')
 
-    def test_embeded(self):
+    async def test_embeded(self):
         article = {
             'source': 'AAP',
             'anpa_category': [{'qcode': 'c'}],
@@ -513,7 +524,7 @@ class IRESSNITFFormatterTest(AAPTestCase):
             }
         }
 
-        resp = self.formatter.format(article, {'name': 'Test Subscriber'})[0]
+        resp = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         nitf_xml = etree.fromstring(resp['formatted_item'].replace(self.line_ender, self.line_feed))
         print(resp['formatted_item'])
         self.assertEqual(nitf_xml.findall("body/body.content/pre")[0].text, "   joeZZZZYYYY\n   pre ambleZZZZYYYY\n   "

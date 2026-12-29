@@ -16,6 +16,7 @@ from superdesk.errors import FormatterError
 from superdesk.metadata.item import GUID_FIELD, FAMILY_ID
 from copy import deepcopy
 from .unicodetoascii import clean_string
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 
 
 class MarketplaceNINJSFormatter(NewsroomNinjsFormatter):
@@ -36,25 +37,25 @@ class MarketplaceNINJSFormatter(NewsroomNinjsFormatter):
         self.can_preview = False
         self.can_export = False
 
-    def _transform_to_ninjs(self, article, subscriber, recursive=True):
-        ninjs = super(NewsroomNinjsFormatter, self)._transform_to_ninjs(article, subscriber, recursive)
+    async def _transform_to_ninjs(self, article, subscriber, recursive=True):
+        ninjs = await super(NewsroomNinjsFormatter, self)._transform_to_ninjs(article, subscriber, recursive)
         for f in self.clean_fields:
             if ninjs.get(f):
                 ninjs[f] = clean_string(ninjs.get(f))
 
         return ninjs
 
-    def _get_ingested(self, article):
+    async def _get_ingested(self, article):
         """
         Passed am article it will try to return the article as ingested.
         :param article:
         :return:
         """
         if 'ingest_id' in article:
-            return superdesk.get_resource_service('ingest').find_one(req=None, _id=article.get('ingest_id'))
+            return await superdesk.get_resource_service('ingest').find_one_async(req=None, _id=article.get('ingest_id'))
         return None
 
-    def _merge_versions(self, article):
+    async def _merge_versions(self, article):
         """
         If possible try to return a version of the article with an updated value in the guid. This value should be
         unique for the story across updates/re-writes and corrections
@@ -63,14 +64,14 @@ class MarketplaceNINJSFormatter(NewsroomNinjsFormatter):
         """
         if article.get('source') == 'Reuters' or article.get('source') == 'REUTERS':
             new_article = deepcopy(article)
-            ingested = self._get_ingested(article)
+            ingested = await self._get_ingested(article)
             if ingested:
                 # Remove the version from the guid
                 new_article['guid'] = ':'.join(ingested.get('guid', '').split(':')[:-1])
                 return new_article
         elif article.get('source') == 'PAA' or article.get('source') == 'PA':
             new_article = deepcopy(article)
-            ingested = self._get_ingested(article)
+            ingested = await self._get_ingested(article)
             if ingested:
                 # Remove the version (send last component from the guid)
                 new_article['guid'] = '-'.join(
@@ -80,30 +81,33 @@ class MarketplaceNINJSFormatter(NewsroomNinjsFormatter):
         elif article.get('source') == 'AP':
             # if the string Writethru is not in the take key we assume the story is unique
             if 'Ld-Writethru' not in article.get('anpa_take_key', ''):
-                ingested = self._get_ingested(article)
+                ingested = await self._get_ingested(article)
                 if ingested:
                     new_article = deepcopy(article)
                     new_article['guid'] = ingested.get('guid')
                     return new_article
                 return article
             # Try to find a the version of the article that is not a Writethru assuming it is the original
-            prev = superdesk.get_resource_service('ingest').find(where={'slugline': article.get('slugline', ''),
-                                                                        'headline': article.get('headline', ''),
-                                                                        'anpa_take_key': {
-                                                                            '$regex': '^((?!Ld-Writethru).)*$',
-                                                                            '$options': 'i'}})
-            if prev.count() == 1:
-                original = prev[0]
+            prev = await superdesk.get_resource_service('ingest').find_async(
+                where={
+                    'slugline': article.get('slugline', ''),
+                    'headline': article.get('headline', ''),
+                    'anpa_take_key': {'$regex': '^((?!Ld-Writethru).)*$', '$options': 'i'},
+                }
+            )
+            prev_docs = await prev.to_list(length=2)
+            if len(prev_docs) == 1:
+                original = prev_docs[0]
                 new_article = deepcopy(article)
                 new_article['guid'] = original.get('guid')
                 return new_article
         return article
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            pub_seq_num = await generate_sequence_number(subscriber)
 
-            ninjs = self._transform_to_ninjs(self._merge_versions(article), subscriber)
+            ninjs = await self._transform_to_ninjs(await self._merge_versions(article), subscriber)
             ninjs['extra'] = {'published_id': article.get('_id')}
 
             # If the item was ingested and auto-published, the guid is set to the ingest_id

@@ -19,6 +19,8 @@ from .unicodetoascii import to_ascii
 from superdesk.etree import parse_html, to_string
 from superdesk.text_utils import get_text
 from superdesk.editor_utils import remove_all_embeds
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
+from .aap_formatter_common import get_subject_reference, get_first_anpa_category
 
 
 class AAPNITFFormatter(NITFFormatter):
@@ -27,12 +29,35 @@ class AAPNITFFormatter(NITFFormatter):
 
     type = "aap_nitf"
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            pub_seq_num = await generate_sequence_number(subscriber)
             formatted_article = deepcopy(article)
             remove_all_embeds(formatted_article)
+            formatted_article['_aap_nitf_metadata'] = {
+                'original_creator': await superdesk.get_resource_service('users').find_one_async(
+                    req=None, _id=article.get('original_creator', '')
+                ),
+                'version_creator': await superdesk.get_resource_service('users').find_one_async(
+                    req=None, _id=article.get('version_creator', '')
+                ),
+                'desk': None,
+                'stage': None,
+            }
+            formatted_article['_aap_subject_reference'] = await get_subject_reference(
+                get_first_anpa_category(formatted_article), formatted_article
+            )
+            if article.get('task', {}).get('desk') is not None:
+                formatted_article['_aap_nitf_metadata']['desk'] = await superdesk.get_resource_service(
+                    'desks'
+                ).find_one_async(req=None, _id=article['task']['desk'])
+            if article.get('task', {}).get('stage') is not None:
+                formatted_article['_aap_nitf_metadata']['stage'] = await superdesk.get_resource_service(
+                    'stages'
+                ).find_one_async(req=None, _id=article['task']['stage'])
             nitf = self.get_nitf(formatted_article, subscriber, pub_seq_num)
+            formatted_article.pop('_aap_nitf_metadata', None)
+            formatted_article.pop('_aap_subject_reference', None)
             return [{'published_seq_num': pub_seq_num,
                      'formatted_item': etree.tostring(nitf, encoding='ascii').decode('ascii'),
                     'item_encoding': 'ascii'}]
@@ -58,21 +83,19 @@ class AAPNITFFormatter(NITFFormatter):
         if article.get('anpa_take_key'):
             SubElement(head, 'meta', {'name': 'anpa-takekey', 'content': article.get('anpa_take_key', '')})
 
-        original_creator = superdesk.get_resource_service('users').find_one(req=None,
-                                                                            _id=article.get('original_creator', ''))
+        metadata = article.get('_aap_nitf_metadata', {})
+        original_creator = metadata.get('original_creator')
         if original_creator:
             SubElement(head, 'meta', {'name': 'aap-original-creator', 'content': original_creator.get('username')})
-        version_creator = superdesk.get_resource_service('users').find_one(req=None,
-                                                                           _id=article.get('version_creator', ''))
+        version_creator = metadata.get('version_creator')
         if version_creator:
             SubElement(head, 'meta', {'name': 'aap-version-creator', 'content': version_creator.get('username')})
 
         if article.get('task', {}).get('desk') is not None:
-            desk = superdesk.get_resource_service('desks').find_one(_id=article.get('task', {}).get('desk'), req=None)
+            desk = metadata.get('desk')
             SubElement(head, 'meta', {'name': 'aap-desk', 'content': desk.get('name', '')})
         if article.get('task', {}).get('stage') is not None:
-            stage = superdesk.get_resource_service('stages').find_one(_id=article.get('task', {}).get('stage'),
-                                                                      req=None)
+            stage = metadata.get('stage')
             if stage is not None:
                 SubElement(head, 'meta', {'name': 'aap-stage', 'content': stage.get('name', '')})
 

@@ -14,16 +14,16 @@ from datetime import datetime
 from pytz import timezone
 from superdesk.utc import get_date
 from copy import deepcopy
-from eve.utils import config
+from superdesk.core import get_config
 import lxml.html as lxml_html
 from draftjs_exporter.dom import DOM
 from textwrap import dedent
 from urllib.parse import urlparse, unquote
 from superdesk.publish.formatters import Formatter
 from superdesk.metadata.item import FORMAT, FORMATS, CONTENT_TYPE, ITEM_TYPE
-from superdesk import get_resource_service
 from superdesk.utils import json_serialize_datetime_objectId
 from superdesk.utc import utc_to_local
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 from superdesk.text_utils import get_text
 from superdesk.editor_utils import (
     get_content_state_fields,
@@ -49,12 +49,10 @@ class AAPAppleNewsFormatter(Formatter):
         self.can_preview = False
         self.can_export = False
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
             formatted_article = deepcopy(article)
-            pub_seq_num = get_resource_service("subscribers").generate_sequence_number(
-                subscriber
-            )
+            pub_seq_num = await generate_sequence_number(subscriber)
             output = self._format(formatted_article)
             return [
                 (
@@ -143,7 +141,7 @@ class AAPAppleNewsFormatter(Formatter):
                 current_timestamp.timestamp(), tz=timezone(located["tz"])
             )
         else:
-            current_timestamp = utc_to_local(config.DEFAULT_TIMEZONE, current_timestamp)
+            current_timestamp = utc_to_local(get_config(str, "DEFAULT_TIMEZONE"), current_timestamp)
         if current_timestamp.month == 9:
             formatted_date = "Sept {}".format(current_timestamp.strftime("%-d, %Y"))
         elif 3 <= current_timestamp.month <= 7:
@@ -234,7 +232,7 @@ class AAPAppleNewsFormatter(Formatter):
             return aware_dt.isoformat(timespec="seconds")
         else:
             return datetime.strftime(
-                utc_to_local(config.DEFAULT_TIMEZONE, article_date), date_format
+                utc_to_local(get_config(str, "DEFAULT_TIMEZONE"), article_date), date_format
             )
 
     def _set_layout(self, apple_news):

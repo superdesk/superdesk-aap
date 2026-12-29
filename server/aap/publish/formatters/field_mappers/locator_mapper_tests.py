@@ -8,17 +8,12 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
-from apps.publish import init_app
-from superdesk.tests import TestCase
+from unittest import TestCase
 
 from .locator_mapper import LocatorMapper
 
 
 class SelectorcodeMapperTest(TestCase):
-
-    desks = [{'_id': 1, 'name': 'National'},
-             {'_id': 2, 'name': 'Sports'},
-             {'_id': 3, 'name': 'Finance'}]
 
     article1 = {
         'subject': [{'qcode': '10006000'}, {'qcode': '15011002'}]
@@ -28,7 +23,8 @@ class SelectorcodeMapperTest(TestCase):
         'subject': [{'qcode': '15011002'}, {'qcode': '10006000'}]
     }
     article3 = {
-        'subject': [{'qcode': '15063000'}, {'qcode': '15067000'}]
+        'subject': [{'qcode': '15063000'}, {'qcode': '15067000'}],
+        '_aap_subject_reference': '15067000'
 
     }
     article4 = {
@@ -36,7 +32,8 @@ class SelectorcodeMapperTest(TestCase):
 
     }
     article5 = {
-        'subject': [{'qcode': '15000000'}, {'qcode': '15063000'}]
+        'subject': [{'qcode': '15000000'}, {'qcode': '15063000'}],
+        '_aap_subject_reference': '15063000'
 
     }
 
@@ -54,6 +51,7 @@ class SelectorcodeMapperTest(TestCase):
 
     article7 = {
         'subject': [{'qcode': '15011002'}, {'qcode': '10006000'}],
+        '_aap_subject_reference': '15011002',
         'place': [{
             'name': 'CHINA',
             'state': '',
@@ -79,19 +77,6 @@ class SelectorcodeMapperTest(TestCase):
     category2 = 'D'
     categoryX = 'X'
     locator_map = LocatorMapper()
-    vocab = [{'_id': 'categories', 'items': [
-        {"is_active": True, "name": "Overseas Sport", "qcode": "S", "subject": "15000000"},
-        {"is_active": True, "name": "Domestic Sport", "qcode": "T", "subject": "15000000"},
-        {'is_active': True, 'name': 'Finance', 'qcode': 'F', 'subject': '04000000'},
-        {'is_active': True, 'name': 'World News', 'qcode': 'I'},
-        {"is_active": True, "name": "Entertainment", "qcode": "e", "subject": "01000000"},
-        {"is_active": True, "name": "Australian General News", "qcode": "a"}
-    ]}]
-
-    def setUp(self):
-        self.app.data.insert('desks', self.desks)
-        self.app.data.insert('vocabularies', self.vocab)
-        init_app(self.app)
 
     def test_locator_code_for_international_domestic_news(self):
         self.assertEqual(self.locator_map.map(self.article2, 'C'), 'TRAVI')
@@ -110,6 +95,7 @@ class SelectorcodeMapperTest(TestCase):
         article = {
             'headline': 'This is test headline',
             'subject': [{'qcode': '15063000'}],
+            '_aap_subject_reference': '15063000',
             'place': [{
                 'name': 'NSW',
                 'state': '',
@@ -202,6 +188,7 @@ class SelectorcodeMapperTest(TestCase):
         article = {
             'headline': 'This is test headline',
             'subject': [{'qcode': '15073000'}],
+            '_aap_subject_reference': '15073000',
             'place': [{
                 'name': 'NSW',
                 'state': '',
