@@ -11,10 +11,11 @@
 import time
 import re
 import json
-from . import macro_replacement_fields
 from decimal import Decimal
+
 from superdesk.core import get_config
 from superdesk.core.web import AsyncHttpClientSessionMixin
+from superdesk.macros import macro_replacement_fields
 
 
 RATE_SERVICE = "http://data.fixer.io/api/latest?access_key={}&symbols={}"

@@ -10,6 +10,7 @@
 
 import os
 from superdesk.macros import *  # noqa
+from superdesk.macros import load_macros
 from superdesk import register_jinja_filter
 
 

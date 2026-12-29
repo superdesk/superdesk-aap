@@ -33,12 +33,17 @@ from superdesk.utc import utcnow
 from titlecase import titlecase
 from superdesk.core import get_config
 from superdesk import get_resource_service
-from typing import Any
+from typing import Any, cast
 
 logger = logging.getLogger(__name__)
 
 
 class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
+    _username: str | None = None
+    _password: str | None = None
+    _headers: dict | None = None
+    _login_tries: int = 0
+
     async def __set_auth_cookie_async(self, app: Any) -> bool:
         try:
             session = await self.http_session()
@@ -69,7 +74,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
         self._login_tries += 1
         return False
 
-    async def set_credentials_async(self, username: str, password: str) -> None:
+    async def set_credentials_async(self, username: str | None, password: str | None) -> None:
         username = username or None
         password = password or None
         if (username, password) == (self._username, self._password):
@@ -279,10 +284,10 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
             width = self._get_dimension(doc.get("OriginalImageWidth"))
 
             new_doc["renditions"] = {
-                "viewImage": {"href": doc.get("Preview", doc.get("Layout"))["Href"]},
-                "thumbnail": {"href": doc.get("Thumbnail", doc.get("Layout"))["Href"]},
-                "original": {"href": doc.get("Preview", doc.get("Layout"))["Href"]},
-                "baseImage": {"href": doc.get("Preview", doc.get("Layout"))["Href"]},
+                "viewImage": {"href": cast(dict[str, str], doc.get("Preview", doc.get("Layout")))["Href"]},
+                "thumbnail": {"href": cast(dict[str, str], doc.get("Thumbnail", doc.get("Layout")))["Href"]},
+                "original": {"href": cast(dict[str, str], doc.get("Preview", doc.get("Layout")))["Href"]},
+                "baseImage": {"href": cast(dict[str, str], doc.get("Preview", doc.get("Layout")))["Href"]},
             }
             new_doc["pubstatus"] = PUB_STATUS.USABLE
             new_doc["state"] = "draft"

@@ -10,8 +10,8 @@
 
 import re
 
-from . import macro_replacement_fields
 from superdesk import get_resource_service
+from superdesk.macros import macro_replacement_fields
 
 
 async def find_and_replace(item, **kwargs):
