@@ -11,13 +11,13 @@
 import datetime
 import json
 import logging
-import urllib
 from io import BytesIO
+from urllib.parse import urlencode
 
-import urllib3
 from eve.io.base import DataLayer
-from eve_elastic.elastic import ElasticCursor
-from flask import url_for
+from superdesk.eve_async.cursors import ElasticAsyncEveCursor
+from superdesk.core.web import AsyncHttpClientSessionMixin
+from quart import url_for
 import pytz
 from PIL import Image, ImageOps
 
@@ -25,62 +25,62 @@ from superdesk.errors import SuperdeskApiError
 from superdesk.io.iptc import subject_codes
 from superdesk.media.media_operations import process_file_from_stream
 from superdesk.media.renditions import (
-    generate_renditions,
-    delete_file_on_error,
-    get_renditions_spec,
+    create_renditions_in_celery,
+    get_renditions_spec_async,
 )
 from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE, PUB_STATUS
 from superdesk.utc import utcnow
 from titlecase import titlecase
+from superdesk.core import get_config
 from superdesk import get_resource_service
 from typing import Any
-
-urllib3.disable_warnings()
 
 logger = logging.getLogger(__name__)
 
 
-class AAPMMDatalayer(DataLayer):
-    def __set_auth_cookie(self, app: Any) -> bool:
+class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
+    async def __set_auth_cookie_async(self, app: Any) -> bool:
         try:
+            session = await self.http_session()
             if self._username is not None and self._password is not None:
-                url = app.config["AAP_MM_SEARCH_URL"] + "/Users/login"
+                url = get_config(str, "AAP_MM_SEARCH_URL") + "/Users/login"
                 values = {"username": self._username, "password": self._password}
-                r = self._http.urlopen(
-                    "POST",
-                    url,
-                    headers={"Content-Type": "application/json"},
-                    body=json.dumps(values),
-                )
+                async with session.post(url, json=values) as response:
+                    if response.status // 100 not in {4, 5}:
+                        self._headers = {
+                            "cookie": response.headers.get("set-cookie"),
+                            "Content-Type": "application/json",
+                        }
+                        self._login_tries = 0
+                        return True
             else:
-                url = app.config["AAP_MM_SEARCH_URL"] + "/Users/AnonymousToken"
-                r = self._http.request("GET", url, redirect=False)
+                url = get_config(str, "AAP_MM_SEARCH_URL") + "/Users/AnonymousToken"
+                async with session.get(url, allow_redirects=False) as response:
+                    if response.status // 100 not in {4, 5}:
+                        self._headers = {
+                            "cookie": response.headers.get("set-cookie"),
+                            "Content-Type": "application/json",
+                        }
+                        self._login_tries = 0
+                        return True
         except Exception as ex:
             logger.exception(ex)
-            r = None
-        finally:
-            # If the login failed then do not set the headers
-            if r and not r.status // 100 in {4, 5}:
-                self._headers = {
-                    "cookie": r.getheader("set-cookie"),
-                    "Content-Type": "application/json",
-                }
-                self._login_tries = 0
-                return True
-            else:
-                self._login_tries += 1
-                return False
+        self._headers = None
+        self._login_tries += 1
+        return False
 
-    def set_credentials(self, username: str, password: str) -> None:
-        if (
-            username
-            and username != self._username
-            and password
-            and password != self._password
-        ):
-            self._username = username
-            self._password = password
-            self.__set_auth_cookie(self._app)
+    async def set_credentials_async(self, username: str, password: str) -> None:
+        username = username or None
+        password = password or None
+        if (username, password) == (self._username, self._password):
+            return
+
+        self._username = username
+        self._password = password
+        self._headers = None
+        self._login_tries = 0
+        if username is not None and password is not None:
+            await self.__set_auth_cookie_async(self._app)
 
     def init_app(self, app: Any) -> None:
         self._app = app
@@ -88,7 +88,6 @@ class AAPMMDatalayer(DataLayer):
         self._login_tries = 0
         self._username = None
         self._password = None
-        self._http = urllib3.PoolManager()
 
     def _set_byline(self, out_doc: dict, in_doc: dict) -> None:
         """
@@ -122,7 +121,7 @@ class AAPMMDatalayer(DataLayer):
         else:
             out_doc["byline"] = in_doc.get("Credit", "").upper() + " PHOTO"
 
-    def find(self, resource, req, lookup):
+    async def find_async(self, resource, req, lookup):
         """
         Called to execute a search against the AAP Mulitmedia API. It attempts to translate the search request
         passed in req to a suitable form for a search request against the API. It parses the response into a
@@ -133,12 +132,12 @@ class AAPMMDatalayer(DataLayer):
         :return:
         """
         if self._headers is None:
-            if not self.__set_auth_cookie(self._app):
+            if not await self.__set_auth_cookie_async(self._app):
                 raise SuperdeskApiError.internalError(
                     "Unable to log into the image archive"
                 )
 
-        url = self._app.config["AAP_MM_SEARCH_URL"] + "/Assets/search"
+        url = get_config(str, "AAP_MM_SEARCH_URL") + "/Assets/search"
         query_keywords = "*"
         if "query" in req.get("query", {}).get("filtered", ""):
             query_keywords = req["query"]["filtered"]["query"]["query_string"]["query"]
@@ -241,40 +240,42 @@ class AAPMMDatalayer(DataLayer):
             "pageSize": str(size),
             "pageNumber": str(int(req.get("from", "0")) // size + 1),
         }
-        try:
-            r = self._http.urlopen(
-                "POST",
-                url + "?" + urllib.parse.urlencode(query),
-                body=json.dumps(fields),
-                headers=self._headers,
+        session = await self.http_session()
+        response_data = None
+        for _ in range(3):
+            if self._headers is None and not await self.__set_auth_cookie_async(self._app):
+                continue
+            try:
+                async with session.post(
+                    url + "?" + urlencode(query),
+                    data=json.dumps(fields),
+                    headers=self._headers,
+                ) as response:
+                    if response.status // 100 not in {4, 5}:
+                        response_data = await response.text()
+                        break
+            except Exception as ex:
+                logger.exception(ex)
+            self._headers = None
+        else:
+            raise SuperdeskApiError.internalError(
+                "Unable to access the image archive"
             )
-        except Exception as ex:
-            logger.exception(ex)
-            r = None
-        finally:
-            # if the response is unathorized or an error or exception try again a few times
-            if not r or r.status // 100 in {4, 5}:
-                if self._login_tries < 3:
-                    self._headers = None
-                    return self.find(resource, req, lookup)
-                else:
-                    SuperdeskApiError.internalError(
-                        "Unable to access the image archive"
-                    )
 
-        hits = self._parse_hits(json.loads(r.data.decode("UTF-8")))
-        return ElasticCursor(
+        hits = await self._parse_hits(json.loads(response_data))
+        aggregations = self._parse_aggregations(hits)
+        return ElasticAsyncEveCursor(
             docs=hits["docs"],
-            hits={"hits": hits, "aggregations": self._parse_aggregations(hits)},
+            hits={"hits": hits, "aggregations": aggregations},
         )
 
     def _get_dimension(self, value):
         try:
             return int(value)
-        except ValueError:
+        except (TypeError, ValueError):
             return None
 
-    def _parse_doc(self, doc: dict):
+    async def _parse_doc(self, doc: dict):
         new_doc = {
             "_id": doc["AssetId"],
             "guid": doc["AssetId"],
@@ -326,7 +327,7 @@ class AAPMMDatalayer(DataLayer):
                 new_doc["renditions"]["original"]["height"] = height
                 new_doc["renditions"]["original"]["width"] = width
                 # The resolution of the image needs to be at least as large as the biggest crop
-                crops = get_resource_service("vocabularies").find_one(
+                crops = await get_resource_service("vocabularies").find_one_async(
                     req=None, _id="crop_sizes"
                 )
                 if crops:
@@ -341,11 +342,11 @@ class AAPMMDatalayer(DataLayer):
         doc.clear()
         doc.update(new_doc)
 
-    def _parse_hits(self, hits):
+    async def _parse_hits(self, hits):
         hits["docs"] = hits.pop("Assets")
         hits["total"] = hits.pop("Total")
         for doc in hits["docs"]:
-            self._parse_doc(doc)
+            await self._parse_doc(doc)
         return hits
 
     def _parse_aggregation(self, aggregations, facet, aggregation, hits):
@@ -433,17 +434,18 @@ class AAPMMDatalayer(DataLayer):
             dt = datetime.datetime.strptime(
                 string[0:19] + string[19:25].replace(":", ""), "%Y-%m-%dT%H:%M:%S%z"
             ).astimezone(pytz.utc)
-        except BaseException:
+        except Exception:
             dt = utcnow()
         return dt
 
-    def _get_resolutions(self, id):
-        url = self._app.config["AAP_MM_SEARCH_URL"] + "/Assets/Resolutions"
+    async def _get_resolutions_async(self, id):
+        url = get_config(str, "AAP_MM_SEARCH_URL") + "/Assets/Resolutions"
         values = [id]
         headers = dict(self._headers)
         headers["Content-Type"] = "application/json"
-        r = self._http.urlopen("POST", url, headers=headers, body=json.dumps(values))
-        return json.loads(r.data.decode("UTF-8"))
+        session = await self.http_session()
+        async with session.post(url, headers=headers, json=values) as response:
+            return json.loads(await response.text())
 
     def find_all(self, resource, max_results=1000):
         raise NotImplementedError
@@ -451,33 +453,34 @@ class AAPMMDatalayer(DataLayer):
     def find_one(self, resource, req, **lookup):
         raise NotImplementedError
 
-    def find_one_raw(self, resource, _id):
+    async def find_one_raw_async(self, resource, _id):
         if self._headers is None:
-            self.__set_auth_cookie(self._app)
+            if not await self.__set_auth_cookie_async(self._app):
+                raise SuperdeskApiError.internalError(
+                    "Unable to log into the image archive"
+                )
 
-        url = self._app.config["AAP_MM_SEARCH_URL"] + "/Assets/{}".format(_id)
-        r = self._http.request("GET", url, headers=self._headers)
-        doc = json.loads(r.data.decode("UTF-8"))
-        self._parse_doc(doc)
+        search_url = get_config(str, "AAP_MM_SEARCH_URL")
+        session = await self.http_session()
+        url = search_url + "/Assets/{}".format(_id)
+        async with session.get(url, headers=self._headers) as response:
+            doc = json.loads(await response.text())
+        await self._parse_doc(doc)
         if "fetch_endpoint" in doc:
             del doc["fetch_endpoint"]
 
         # Only if we have credentials can we download the original if the account has that privilege
         if self._username is not None and self._password is not None:
-            resolutions = self._get_resolutions(_id)
+            resolutions = await self._get_resolutions_async(_id)
             if doc[ITEM_TYPE] == CONTENT_TYPE.PICTURE:
                 if any(i["Name"] == "Original" for i in resolutions["Image"]):
-                    url = self._app.config[
-                        "AAP_MM_SEARCH_URL"
-                    ] + "/Assets/{}/Original/download".format(_id)
+                    url = search_url + "/Assets/{}/Original/download".format(_id)
                     mime_type = "image/jpeg"
                 else:
                     raise FileNotFoundError
             elif doc[ITEM_TYPE] == CONTENT_TYPE.VIDEO:
                 if any(v["Name"] == "Original" for v in resolutions["Video"]):
-                    url = self._app.config[
-                        "AAP_MM_SEARCH_URL"
-                    ] + "/Assets/{}/Original/download".format(_id)
+                    url = search_url + "/Assets/{}/Original/download".format(_id)
                     mime_type = doc.get("renditions").get("original").get("mimetype")
                 else:
                     raise FileNotFoundError
@@ -490,8 +493,8 @@ class AAPMMDatalayer(DataLayer):
                 mime_type = "image/jpeg"
             url = doc["renditions"]["original"]["href"]
 
-        r = self._http.request("GET", url, headers=self._headers)
-        out = BytesIO(r.data)
+        async with session.get(url, headers=self._headers) as response:
+            out = BytesIO(await response.read())
 
         file_name, content_type, metadata = process_file_from_stream(out, mime_type)
 
@@ -503,7 +506,8 @@ class AAPMMDatalayer(DataLayer):
         ]:
             out = self._fixorientation(out, content_type)
 
-        inserted = []
+        file_id = None
+        thumb_id = None
 
         # Save the url of the thubnail for the video
         video_thumbnail_url = (
@@ -515,37 +519,32 @@ class AAPMMDatalayer(DataLayer):
         try:
             logger.debug("Going to save media file with %s " % file_name)
             out.seek(0)
-            file_id = self._app.media.put(
+            file_id = await self._app.media.put_async(
                 out, filename=file_name, content_type=content_type, metadata=None
             )
             doc["mimetype"] = content_type
             # set the version created to now to bring it to the top of the desk, images can be quite old
             doc["versioncreated"] = utcnow()
-            inserted = [file_id]
             file_type = content_type.split("/")[0]
-            rendition_spec = get_renditions_spec(no_custom_crops=True)
-
-            renditions = generate_renditions(
-                out,
+            rendition_spec = await get_renditions_spec_async(no_custom_crops=True)
+            renditions = await create_renditions_in_celery(
                 file_id,
-                inserted,
-                file_type,
-                content_type,
                 rendition_spec,
-                self.url_for_media,
+                file_type,
+                delete_all_on_error=True,
                 insert_metadata=False,
+                content_type=content_type,
             )
             doc["renditions"] = renditions
 
-            thumb_id = None
             if video_thumbnail_url:
-                thumbnail_request = self._http.request("GET", video_thumbnail_url)
-                thumb_out = BytesIO(thumbnail_request.data)
+                async with session.get(video_thumbnail_url) as thumbnail_response:
+                    thumb_out = BytesIO(await thumbnail_response.read())
                 thumb_name, thumb_type, thumb_metadata = process_file_from_stream(
                     thumb_out, "image/jpeg"
                 )
                 thumb_out.seek(0)
-                thumb_id = self._app.media.put(
+                thumb_id = await self._app.media.put_async(
                     thumb_out,
                     filename=thumb_name,
                     content_type=thumb_type,
@@ -564,21 +563,30 @@ class AAPMMDatalayer(DataLayer):
                 )
         except Exception as io:
             logger.exception(io)
-            for file_id in inserted:
-                delete_file_on_error(doc, file_id)
+            if file_id:
+                await self._app.media.delete_async(file_id)
             if thumb_id:
-                self._app.media.delete(thumb_id)
+                await self._app.media.delete_async(thumb_id)
 
             raise SuperdeskApiError.internalError("Generating renditions failed")
 
         return doc
+
+    async def fetch_file_async(self, href):
+        if self._headers is None and not await self.__set_auth_cookie_async(self._app):
+            raise SuperdeskApiError.internalError(
+                "Unable to log into the image archive"
+            )
+        session = await self.http_session()
+        async with session.get(href, headers=self._headers) as response:
+            return BytesIO(await response.read())
 
     def url_for_media(self, media_id, mimetype=None):
         return url_for(
             "upload_raw.get_upload_as_data_uri",
             media_id=media_id,
             _external=True,
-            _scheme=self._app.config["URL_PROTOCOL"],
+            _scheme=get_config(str, "URL_PROTOCOL"),
         )
 
     def _fixorientation(self, file_stream: BytesIO, content_type: str) -> BytesIO:
