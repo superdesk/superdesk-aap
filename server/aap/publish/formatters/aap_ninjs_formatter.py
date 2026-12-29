@@ -18,7 +18,6 @@ from superdesk.publish_async.utils.subscribers import generate_sequence_number
 
 
 class AAPNINJSFormatter(NINJSFormatter):
-
     type = "aap ninjs"
     name = "AAP NINJS"
 
@@ -26,14 +25,14 @@ class AAPNINJSFormatter(NINJSFormatter):
         super().__init__()
         self.can_preview = False
         self.can_export = False
-        self.format_type = 'aap ninjs'
+        self.format_type = "aap ninjs"
 
     async def format(self, article, subscriber, codes=None):
         try:
             pub_seq_num = await generate_sequence_number(subscriber)
 
             ninjs = await self._transform_to_ninjs(article, subscriber)
-            ninjs['original_item'] = article.get('family_id', article.get(GUID_FIELD, article.get('uri')))
+            ninjs["original_item"] = article.get("family_id", article.get(GUID_FIELD, article.get("uri")))
 
             return [(pub_seq_num, json.dumps(ninjs, default=json_serialize_datetime_objectId))]
         except Exception as ex:

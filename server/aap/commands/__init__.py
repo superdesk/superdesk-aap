@@ -21,17 +21,13 @@ logger = logging.getLogger(__name__)
 
 def init_app(app):
     if app.config.get("ENABLE_FULFILL_ASSIGNMENTS", False):
-        if not app.config.get("CELERY_TASK_ROUTES").get(
-            "aap.commands.fulfill_assignments"
-        ):
+        if not app.config.get("CELERY_TASK_ROUTES").get("aap.commands.fulfill_assignments"):
             app.config["CELERY_TASK_ROUTES"]["aap.commands.fulfill_assignments"] = {
                 "queue": celery_queue("expiry"),
                 "routing_key": "expiry.fulfill_assignments",
             }
 
-        if not app.config.get("CELERY_BEAT_SCHEDULE").get(
-            "planning:fulfill_assignments"
-        ):
+        if not app.config.get("CELERY_BEAT_SCHEDULE").get("planning:fulfill_assignments"):
             app.config["CELERY_BEAT_SCHEDULE"]["planning:fulfill_assignments"] = {
                 "task": "aap.commands.fulfill_assignments",
                 "schedule": timedelta(minutes=1),

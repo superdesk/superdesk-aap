@@ -9,7 +9,7 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 
-class FieldMapper():
+class FieldMapper:
     """Base mapper class can be used in all formatters"""
 
     def map(self, article, category, **kwargs):

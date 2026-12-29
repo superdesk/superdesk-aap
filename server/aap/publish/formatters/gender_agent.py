@@ -36,9 +36,7 @@ class GenderAgentFormatter(AsyncHttpClientSessionMixin, NINJSFormatter):
             if dest.get("delivery_type") == "http_push":
                 resource_url = dest.get("config", {}).get("resource_url")
                 # Hack token is used to nominate the application name
-                self.app_name = dest.get("config", {}).get(
-                    "secret_token", self.app_name
-                )
+                self.app_name = dest.get("config", {}).get("secret_token", self.app_name)
                 break
 
         if resource_url:
@@ -94,9 +92,7 @@ class GenderAgentFormatter(AsyncHttpClientSessionMixin, NINJSFormatter):
             "session_id": self.session_id,
             "new_message": {
                 "role": "user",
-                "parts": [
-                    {"text": json.dumps(body, default=json_serialize_datetime_objectId)}
-                ],
+                "parts": [{"text": json.dumps(body, default=json_serialize_datetime_objectId)}],
             },
         }
         return message

@@ -20,21 +20,21 @@ def dpa_derive_dateline(item, **kwargs):
     :param kwargs:
     :return:
     """
-    lines = item['body_html'].splitlines()
+    lines = item["body_html"].splitlines()
     if lines:
         # expect the dateline in the first 5 lines, sometimes there is what appears to be a headline preceeding it.
         for line_num in range(0, min(len(lines), 5)):
-            city, source, the_rest = lines[line_num].partition(' (dpa) - ')
+            city, source, the_rest = lines[line_num].partition(" (dpa) - ")
             # test if we found a candidate and ensure that the city starts the line and is not crazy long
             if source and lines[line_num].find(city) == 0 and len(city) < 20:
-                set_dateline(item, city, 'dpa', text=city)
-                lines[line_num] = lines[line_num].replace(city + source, '')
-                item['body_html'] = '\r\n'.join(lines)
+                set_dateline(item, city, "dpa", text=city)
+                lines[line_num] = lines[line_num].replace(city + source, "")
+                item["body_html"] = "\r\n".join(lines)
                 break
     return item
 
 
-name = 'Derive dateline from article text for DPA'
+name = "Derive dateline from article text for DPA"
 callback = dpa_derive_dateline
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

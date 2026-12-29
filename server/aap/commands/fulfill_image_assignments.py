@@ -72,11 +72,7 @@ class FullfillImageAssignments:
         assignments = await service.get_async(req=req, lookup=None)
         count = await assignments.count()
         if count > 0:
-            logger.warning(
-                "Found {} outstanding assignments in planning".format(
-                    count
-                )
-            )
+            logger.warning("Found {} outstanding assignments in planning".format(count))
         else:
             logger.warning("No outstanding assignments found")
         return await assignments.to_list()
@@ -113,11 +109,7 @@ class FullfillImageAssignments:
                                 }
                             }
                         },
-                        "post_filter": {
-                            "and": [
-                                {"range": {"firstcreated": {"gte": start, "lte": end}}}
-                            ]
-                        },
+                        "post_filter": {"and": [{"range": {"firstcreated": {"gte": start, "lte": end}}}]},
                     }
                 )
             }
@@ -125,14 +117,8 @@ class FullfillImageAssignments:
             # there may be multiple images that make up the assignment, we only need on to mark the
             # assignment as complete
             if await images.count() > 0:
-                complete_assignments.append(
-                    {"assignment": assignment, "image": (await images.to_list(length=1))[0]}
-                )
-        logger.warning(
-            "Found {} completed assignments on the photos system".format(
-                len(complete_assignments)
-            )
-        )
+                complete_assignments.append({"assignment": assignment, "image": (await images.to_list(length=1))[0]})
+        logger.warning("Found {} completed assignments on the photos system".format(len(complete_assignments)))
         return complete_assignments
 
     def _get_image_modifier(self, assignment):
@@ -143,11 +129,7 @@ class FullfillImageAssignments:
         """
         assigned_to = assignment.get("assignment").get("assigned_to")
         # return the assignor user or the assignor desk, if nothing else available
-        return {
-            "proxy_user": assigned_to.get(
-                "assignor_user", assigned_to.get("assignor_desk")
-            )
-        }
+        return {"proxy_user": assigned_to.get("assignor_user", assigned_to.get("assignor_desk"))}
 
     async def _mark_as_complete(self, assignments):
         """
@@ -159,11 +141,7 @@ class FullfillImageAssignments:
         for assignment in assignments:
             user = self._get_image_modifier(assignment)
             try:
-                logger.warning(
-                    "Marking assignment {} as complete".format(
-                        assignment.get("assignment").get("_id")
-                    )
-                )
+                logger.warning("Marking assignment {} as complete".format(assignment.get("assignment").get("_id")))
                 await service.patch_async(ObjectId(assignment.get("assignment").get("_id")), user)
             except Exception as ex:
                 logger.exception(ex)

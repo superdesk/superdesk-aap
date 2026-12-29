@@ -13,29 +13,28 @@ from .dpa_derive_dateline import dpa_derive_dateline
 
 
 class DPADeriveDatelineTests(TestCase):
-
     def simple_case_test(self):
         item = dict()
-        item['body_html'] = 'Madrid (dpa) - Results and standings Spanish Primera Division\r\n(kick-off times in GMT):'
+        item["body_html"] = "Madrid (dpa) - Results and standings Spanish Primera Division\r\n(kick-off times in GMT):"
         dpa_derive_dateline(item)
-        self.assertEqual(item['dateline']['located']['city'], 'Madrid')
+        self.assertEqual(item["dateline"]["located"]["city"], "Madrid")
 
     def text_before_test(self):
         item = dict()
-        item['body_html'] = '\r\nComedian Morales running as outsider in Guatemala =\r\n        \r\n'
-        item['body_html'] += 'Guatemala City (dpa) - Comedian Jimmy Morales has one major asset'
+        item["body_html"] = "\r\nComedian Morales running as outsider in Guatemala =\r\n        \r\n"
+        item["body_html"] += "Guatemala City (dpa) - Comedian Jimmy Morales has one major asset"
         dpa_derive_dateline(item)
-        self.assertEqual(item['dateline']['located']['city'], 'Guatemala City')
+        self.assertEqual(item["dateline"]["located"]["city"], "Guatemala City")
 
     def know_city_test(self):
         item = dict()
-        item['body_html'] = 'Dubbo (dpa) - Where on earth is that'
+        item["body_html"] = "Dubbo (dpa) - Where on earth is that"
         dpa_derive_dateline(item)
-        self.assertEqual(item['dateline']['located']['city'], 'Dubbo')
-        self.assertEqual(item['dateline']['located']['country'], 'Australia')
+        self.assertEqual(item["dateline"]["located"]["city"], "Dubbo")
+        self.assertEqual(item["dateline"]["located"]["country"], "Australia")
 
     def no_match_test(self):
         item = dict()
-        item['body_html'] = 'No dateline here'
+        item["body_html"] = "No dateline here"
         dpa_derive_dateline(item)
-        self.assertNotIn('dateline', item)
+        self.assertNotIn("dateline", item)

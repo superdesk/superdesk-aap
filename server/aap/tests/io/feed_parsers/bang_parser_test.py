@@ -18,9 +18,7 @@ class BangShowbizParserTestCase(TestCase):
         }
         with open(fixture) as f:
             self.xml = f.read()
-            self.item = await BangShowbizParser().parse(
-                etree.fromstring(self.xml.encode("UTF-8")), provider
-            )
+            self.item = await BangShowbizParser().parse(etree.fromstring(self.xml.encode("UTF-8")), provider)
 
     def test_item(self):
         self.assertEqual(self.item[0]["headline"], "Headline text here")

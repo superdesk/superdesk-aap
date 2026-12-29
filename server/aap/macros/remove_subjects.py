@@ -15,14 +15,14 @@ logger = logging.getLogger(__name__)
 
 def remove_subjects(item, **kwargs):
     try:
-        item['subject'] = []
+        item["subject"] = []
         return item
     except Exception:
-        logger.warning('Exception caught in macro: remove_subjects')
+        logger.warning("Exception caught in macro: remove_subjects")
         return item
 
 
-name = 'Remove IPTC subjects from item'
+name = "Remove IPTC subjects from item"
 callback = remove_subjects
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

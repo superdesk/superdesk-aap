@@ -45,7 +45,7 @@ class GenderAgentFormatterTest(TestCase):
     async def test_format_existing_session_success(self):
         url = "http://test.com.au/apps/SecretApp/users/user_sd/sessions/session_sd"
         with aioresponses() as mocked, patch(
-            'superdesk.publish.formatters.ninjs_formatter.generate_sequence_number',
+            "superdesk.publish.formatters.ninjs_formatter.generate_sequence_number",
             new_callable=AsyncMock,
             return_value=1,
         ):
@@ -54,7 +54,7 @@ class GenderAgentFormatterTest(TestCase):
 
         self.assertEqual(len(results), 1)
         seq, raw_doc = results[0]
-        self.assertEqual(len(mocked.requests[('GET', URL(url))]), 1)
+        self.assertEqual(len(mocked.requests[("GET", URL(url))]), 1)
         payload = json.loads(raw_doc)
 
         self.assertEqual(payload["app_name"], "SecretApp")
@@ -64,16 +64,14 @@ class GenderAgentFormatterTest(TestCase):
         # Validate the payload
         inner_body = json.loads(payload["new_message"]["parts"][0]["text"])
         self.assertEqual(inner_body["item_id"], "1234")
-        self.assertEqual(
-            inner_body["title"], "Premier s announcement on local  schools "
-        )
+        self.assertEqual(inner_body["title"], "Premier s announcement on local  schools ")
         self.assertIn("First  quoted  paragraph. Second paragraph.", inner_body["body"])
         self.assertEqual(inner_body["byline"], "Jane Doe")
 
     async def test_format_creates_session_when_missing(self):
         url = "http://test.com.au/apps/SecretApp/users/user_sd/sessions/session_sd"
         with aioresponses() as mocked, patch(
-            'superdesk.publish.formatters.ninjs_formatter.generate_sequence_number',
+            "superdesk.publish.formatters.ninjs_formatter.generate_sequence_number",
             new_callable=AsyncMock,
             return_value=1,
         ):
@@ -81,6 +79,6 @@ class GenderAgentFormatterTest(TestCase):
             mocked.post(url, status=200, payload={"created": True})
             results = await self.formatter.format(self.valid_article, self.subscriber)
 
-        self.assertEqual(len(mocked.requests[('GET', URL(url))]), 1)
-        self.assertEqual(len(mocked.requests[('POST', URL(url))]), 1)
+        self.assertEqual(len(mocked.requests[("GET", URL(url))]), 1)
+        self.assertEqual(len(mocked.requests[("POST", URL(url))]), 1)
         self.assertEqual(len(results), 1)

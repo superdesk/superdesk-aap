@@ -15,55 +15,28 @@ from .slugline_mapper import SluglineMapper
 
 
 class SelectorcodeMapperTest(TestCase):
-
     article1 = {
-        'slugline': 'SLUG1',
-        'genre': [{
-            'name': 'Feature',
-            'qcode': 'Feature'},
-            {
-                'name': 'Another One',
-                'qcode': 'Another'}
-        ]
+        "slugline": "SLUG1",
+        "genre": [{"name": "Feature", "qcode": "Feature"}, {"name": "Another One", "qcode": "Another"}],
     }
 
     article2 = {
-        'slugline': 'SLUG2',
-        'genre': [{
-            'name': 'Explainer',
-            'qcode': 'Explainer'},
-            {
-                'name': 'Another One',
-                'qcode': 'Another'}
-        ]
+        "slugline": "SLUG2",
+        "genre": [{"name": "Explainer", "qcode": "Explainer"}, {"name": "Another One", "qcode": "Another"}],
     }
     article3 = {
-        'slugline': 'SLUG3',
-        'flags': {'marked_for_legal': True},
-        'genre': [{
-            'name': 'Explainer',
-            'qcode': 'Explainer'},
-            {
-                'name': 'Another One',
-                'qcode': 'Another'}
-        ]
+        "slugline": "SLUG3",
+        "flags": {"marked_for_legal": True},
+        "genre": [{"name": "Explainer", "qcode": "Explainer"}, {"name": "Another One", "qcode": "Another"}],
     }
-    article4 = {
-        'genre': [{
-            'name': 'Explainer',
-            'qcode': 'Explainer'},
-            {
-                'name': 'Another One',
-                'qcode': 'Another'}
-        ]
-    }
+    article4 = {"genre": [{"name": "Explainer", "qcode": "Explainer"}, {"name": "Another One", "qcode": "Another"}]}
     slugline_map = SluglineMapper()
 
     def setUp(self):
         init_app(self.app)
 
     def test_finex_explainer_locator(self):
-        self.assertEqual(self.slugline_map.map(self.article1, 'F', truncate=True), 'FINEX: SLUG1')
-        self.assertEqual(self.slugline_map.map(self.article2, 'F', truncate=True), 'EXP: SLUG2')
-        self.assertEqual(self.slugline_map.map(self.article3, 'F', truncate=True), 'Legal: EXP: SLUG3')
-        self.assertEqual(self.slugline_map.map(self.article4, 'F', truncate=True), 'EXP: ')
+        self.assertEqual(self.slugline_map.map(self.article1, "F", truncate=True), "FINEX: SLUG1")
+        self.assertEqual(self.slugline_map.map(self.article2, "F", truncate=True), "EXP: SLUG2")
+        self.assertEqual(self.slugline_map.map(self.article3, "F", truncate=True), "Legal: EXP: SLUG3")
+        self.assertEqual(self.slugline_map.map(self.article4, "F", truncate=True), "EXP: ")

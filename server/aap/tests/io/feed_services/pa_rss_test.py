@@ -37,9 +37,7 @@ class aprssTestCase(AAPTestCase):
         self.assertEqual(len(items), 1)
         target_item = items[0]
 
-        self.assertEqual(
-            target_item.get("body_html"), "<p>England loses the Ashes again.</p>"
-        )
+        self.assertEqual(target_item.get("body_html"), "<p>England loses the Ashes again.</p>")
         self.assertNotIn("abstract", target_item)
 
         subjects = target_item.get("subject", [])

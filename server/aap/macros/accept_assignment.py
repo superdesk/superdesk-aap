@@ -26,19 +26,19 @@ async def accept_assignment(item, **kwargs):
     """
     regex = r"Assignment ([a-f0-9]{24}) has been accepted by (.*) ([a-f0-9]{24})."
 
-    found = re.search(regex, item.get('body_html'))
+    found = re.search(regex, item.get("body_html"))
     if found and len(found.groups()) == 3:
         assignment = found.group(1)
         assignee = found.group(3)
 
-        assignment_service = superdesk.get_resource_service('assignments')
+        assignment_service = superdesk.get_resource_service("assignments")
         await assignment_service.accept_assignment(assignment, assignee)
 
     return item
 
 
-name = 'accept assignment'
-label = 'Accept Assignment'
+name = "accept assignment"
+label = "Accept Assignment"
 callback = accept_assignment
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

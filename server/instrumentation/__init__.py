@@ -25,50 +25,50 @@ def init_app(app):
         app.on_pre_DELETE += on_pre_request_delete_callback
         app.on_post_DELETE += on_post_request_delete_callback
     except Exception:
-        logger.error('Failed to start instrumentation.')
+        logger.error("Failed to start instrumentation.")
 
 
 def on_pre_request_get_callback(resource, request, lookup):
-    newrelic_start_transaction(resource, request, lookup, 'Get')
+    newrelic_start_transaction(resource, request, lookup, "Get")
 
 
 def on_post_request_get_callback(resource, request, lookup):
-    newrelic_end_transaction(resource, request, lookup, 'Get')
+    newrelic_end_transaction(resource, request, lookup, "Get")
 
 
 def on_pre_request_post_callback(resource, request):
-    newrelic_start_transaction(resource, request, None, 'Post')
+    newrelic_start_transaction(resource, request, None, "Post")
 
 
 def on_post_request_post_callback(resource, request, payload):
-    newrelic_end_transaction(resource, request, payload, 'Post')
+    newrelic_end_transaction(resource, request, payload, "Post")
 
 
 def on_pre_request_patch_callback(resource, request, payload):
-    newrelic_start_transaction(resource, request, payload, 'Patch')
+    newrelic_start_transaction(resource, request, payload, "Patch")
 
 
 def on_post_request_patch_callback(resource, request, payload):
-    newrelic_end_transaction(resource, request, payload, 'Patch')
+    newrelic_end_transaction(resource, request, payload, "Patch")
 
 
 def on_pre_request_delete_callback(resource, request, lookup):
-    newrelic_start_transaction(resource, request, lookup, 'Delete')
+    newrelic_start_transaction(resource, request, lookup, "Delete")
 
 
 def on_post_request_delete_callback(resource, request, lookup):
-    newrelic_end_transaction(resource, request, lookup, 'Delete')
+    newrelic_end_transaction(resource, request, lookup, "Delete")
 
 
 def newrelic_start_transaction(resource, request, lookup, method):
     name = resource
-    group = 'Python/eve.endpoints/{}'.format(method)
+    group = "Python/eve.endpoints/{}".format(method)
     if not resource:
         return
     try:
         newrelic.agent.set_transaction_name(name, group=group)
     except Exception:
-        logger.error('failed to start transaction name. {} --- {}'.format(resource, method))
+        logger.error("failed to start transaction name. {} --- {}".format(resource, method))
 
 
 def newrelic_end_transaction(resource, request, lookup, method):
@@ -77,4 +77,4 @@ def newrelic_end_transaction(resource, request, lookup, method):
             return
         newrelic.agent.end_of_transaction()
     except Exception:
-        logger.error('failed to end transaction name. {} --- {}'.format(resource, method))
+        logger.error("failed to end transaction name. {} --- {}".format(resource, method))

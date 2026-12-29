@@ -193,9 +193,7 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
             }
 
             # ignore it if we got it last time
-            if provider.get("config", {}).get("last_release_id") == entry.get(
-                "release_id"
-            ):
+            if provider.get("config", {}).get("last_release_id") == entry.get("release_id"):
                 continue
 
             logger.info("Requesting {}".format(entry.get("url")))
@@ -225,57 +223,42 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
                         )
 
                     # Attach download link for each attachment
-                    attachmentsHTML += (
-                        '<a>Download</a><a href="%s" download> %s</a><br>'
-                        % (attachment.get("href", ""), (attachment.get("name", "")))
+                    attachmentsHTML += '<a>Download</a><a href="%s" download> %s</a><br>' % (
+                        attachment.get("href", ""),
+                        (attachment.get("name", "")),
                     )
             else:
                 # Ensure no attachments heading is added if nothing is attached
                 attachmentsHTML = ""
 
             # Construct a link to the original content source at the bottom of the body using ID
-            publicLink = provider["config"]["releases_public_url"] + (
-                "%s/index.html" % data.get("release_id")
-            )
+            publicLink = provider["config"]["releases_public_url"] + ("%s/index.html" % data.get("release_id"))
 
-            attachmentsHTML += (
-                '<br><p>View the original content: <a href="%s">%s</a></p>'
-                % (publicLink, publicLink)
-            )
+            attachmentsHTML += '<br><p>View the original content: <a href="%s">%s</a></p>' % (publicLink, publicLink)
 
             div_start = "<div>"
             div_end = "</div>"
 
             # Add the body text followed by the "Attachments" heading then the attachments for display and downloading
-            bodyHTML = cleaner.clean_html(
-                div_start + data.get("body") + attachmentsHTML + div_end
-            )[len(div_start): -len(div_end)]
+            bodyHTML = cleaner.clean_html(div_start + data.get("body") + attachmentsHTML + div_end)[
+                len(div_start) : -len(div_end)
+            ]
 
             item["body_html"] = bodyHTML
 
             abstract = entry.get("summary", "")
 
             item["abstract"] = (
-                "<p>"
-                + (
-                    abstract
-                    if len(abstract) <= 450
-                    else textwrap.wrap(abstract, 447)[0] + "..."
-                )
-                + "</p>"
+                "<p>" + (abstract if len(abstract) <= 450 else textwrap.wrap(abstract, 447)[0] + "...") + "</p>"
             )
 
             item["headline"] = html.unescape(data.get("title"))
             item["anpa_category"] = [{"qcode": "j"}]
             item["original_source"] = "AAPR"
 
-            item["firstcreated"] = datetime.strptime(
-                data.get("date"), "%Y%m%dT%H%M%S%z"
-            )
+            item["firstcreated"] = datetime.strptime(data.get("date"), "%Y%m%dT%H%M%S%z")
             item["created"] = datetime.strptime(data.get("date"), "%Y%m%dT%H%M%S%z")
-            item["versioncreated"] = datetime.strptime(
-                data.get("date"), "%Y%m%dT%H%M%S%z"
-            )
+            item["versioncreated"] = datetime.strptime(data.get("date"), "%Y%m%dT%H%M%S%z")
 
             item["place"] = []
 
@@ -319,9 +302,7 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
 
             items.append(item)
 
-        if len(entrys) and provider.get("config", {}).get("last_release_id") != entrys[
-            -1
-        ].get("release_id"):
+        if len(entrys) and provider.get("config", {}).get("last_release_id") != entrys[-1].get("release_id"):
             provider["config"]["last_release_id"] = entrys[-1].get("release_id")
             await superdesk.get_resource_service("ingest_providers").system_update_async(
                 provider[ID_FIELD],

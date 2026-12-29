@@ -14,8 +14,8 @@ from superdesk.tests import TestCase
 
 class AAPTestCase(TestCase):
     app_config = {
-        'INSTALLED_APPS': INSTALLED_APPS,
-        'ELASTICSEARCH_FORCE_REFRESH': True,
-        'DEFAULT_TIMEZONE': 'Australia/Sydney',
-        'MIN_BROADCAST_TEXT_WORD_COUNT': MIN_BROADCAST_TEXT_WORD_COUNT,
+        "INSTALLED_APPS": INSTALLED_APPS,
+        "ELASTICSEARCH_FORCE_REFRESH": True,
+        "DEFAULT_TIMEZONE": "Australia/Sydney",
+        "MIN_BROADCAST_TEXT_WORD_COUNT": MIN_BROADCAST_TEXT_WORD_COUNT,
     }

@@ -22,17 +22,16 @@ async def auto_publish(item, **kwargs):
     :param kwargs:
     :return:
     """
-    body_html = render_template_string(item.get('body_html'),
-                                       year=item.get('versioncreated').year)
-    await get_resource_service('archive_publish').patch_async(
+    body_html = render_template_string(item.get("body_html"), year=item.get("versioncreated").year)
+    await get_resource_service("archive_publish").patch_async(
         id=item[ID_FIELD],
-        updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, 'auto_publish': True, 'body_html': body_html},
+        updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, "auto_publish": True, "body_html": body_html},
     )
-    return await get_resource_service('archive').find_one_async(req=None, _id=item[ID_FIELD])
+    return await get_resource_service("archive").find_one_async(req=None, _id=item[ID_FIELD])
 
 
-name = 'Copyright Auto Publish'
-label = 'Copyright Auto Publish'
+name = "Copyright Auto Publish"
+label = "Copyright Auto Publish"
 callback = auto_publish
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

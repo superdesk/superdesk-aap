@@ -14,6 +14,6 @@ from .service import SubscriberTransmitReferenceService
 
 
 def init_app(app):
-    endpoint_name = 'subscriber_transmit_references'
+    endpoint_name = "subscriber_transmit_references"
     refs_service = SubscriberTransmitReferenceService(endpoint_name, backend=superdesk.get_backend())
     SubscriberTransmitReferenceResource(endpoint_name, app=app, service=refs_service)

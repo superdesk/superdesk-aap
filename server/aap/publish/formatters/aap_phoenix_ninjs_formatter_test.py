@@ -33,12 +33,7 @@ class AAPNINJSFormatterTest(TestCase):
     async def test_phoenix_composit(self):
         article = {
             "_id": "urn:newsml:localhost:2021-09-19T15:11:22.186979:d6231590-a36e-40c0-8826-ea277427eab2",
-            "genre": [
-                {
-                    "qcode": "Article",
-                    "name": "Article"
-                }
-            ],
+            "genre": [{"qcode": "Article", "name": "Article"}],
             "place": [
                 {
                     "state": "New South Wales",
@@ -46,7 +41,7 @@ class AAPNINJSFormatterTest(TestCase):
                     "qcode": "NSW",
                     "name": "NSW",
                     "world_region": "Oceania",
-                    "group": "Australia"
+                    "group": "Australia",
                 }
             ],
             "format": "HTML",
@@ -58,69 +53,58 @@ class AAPNINJSFormatterTest(TestCase):
             "guid": "urn:newsml:localhost:2021-09-19T15:11:22.186979:d6231590-a36e-40c0-8826-ea277427eab2",
             "priority": 6,
             "groups": [
-                {
-                    "refs": [
-                        {
-                            "idRef": "main"
-                        },
-                        {
-                            "idRef": "fact box"
-                        }
-                    ],
-                    "id": "root",
-                    "role": "grpRole:NEP"
-                },
+                {"refs": [{"idRef": "main"}, {"idRef": "fact box"}], "id": "root", "role": "grpRole:NEP"},
                 {
                     "refs": [
                         {
                             "_current_version": 2,
                             "residRef": "urn:newsml:localhost:2021-09-07T16:34:24.155686:c2e98892-04e5-4be6-80bd-"
-                                        "4472e6d13a6b",
+                            "4472e6d13a6b",
                             "guid": "urn:newsml:localhost:2021-09-07T16:34:24.155686:c2e98892-04e5-4be6-80bd-"
-                                    "4472e6d13a6b",
+                            "4472e6d13a6b",
                             "itemClass": "icls:text",
                             "location": "archive",
                             "headline": "TEST 5",
                             "type": "text",
                             "slugline": "TEST 5",
-                            "renditions": {}
+                            "renditions": {},
                         },
                         {
                             "_current_version": 2,
                             "residRef": "urn:newsml:localhost:2021-09-07T18:08:16.007933:a69f6efd-2376-4dcd-9bff-"
-                                        "16c434b07a52",
+                            "16c434b07a52",
                             "guid": "urn:newsml:localhost:2021-09-07T18:08:16.007933:a69f6efd-2376-4dcd-9bff-"
-                                    "16c434b07a52",
+                            "16c434b07a52",
                             "itemClass": "icls:text",
                             "location": "archive",
                             "headline": "TEST 6",
                             "type": "text",
                             "slugline": "TEST 6",
-                            "renditions": {}
-                        }
+                            "renditions": {},
+                        },
                     ],
                     "role": "grpRole:main",
-                    "id": "main"
+                    "id": "main",
                 },
                 {
                     "refs": [
                         {
                             "_current_version": 2,
                             "residRef": "urn:newsml:localhost:2021-09-07T16:28:56.706126:d0036019-a485-4dd2-82fb-"
-                                        "2a2236502f80",
+                            "2a2236502f80",
                             "guid": "urn:newsml:localhost:2021-09-07T16:28:56.706126:d0036019-a485-4dd2-82fb-"
-                                    "2a2236502f80",
+                            "2a2236502f80",
                             "itemClass": "icls:text",
                             "location": "archive",
                             "headline": "TEST 4",
                             "type": "text",
                             "slugline": "TEST 4",
-                            "renditions": {}
+                            "renditions": {},
                         }
                     ],
                     "role": "grpRole:fact box",
-                    "id": "fact box"
-                }
+                    "id": "fact box",
+                },
             ],
             "language": "en",
             "unique_id": 41204,
@@ -131,7 +115,7 @@ class AAPNINJSFormatterTest(TestCase):
             "slugline": "Package 2",
             "extra": {
                 "package_description": "<p>This is a package decription</p>",
-                "package_fact_box_description": "<p>Main section blurb</p>"
+                "package_fact_box_description": "<p>Main section blurb</p>",
             },
             "_current_version": 3,
             "state": "published",
@@ -139,26 +123,20 @@ class AAPNINJSFormatterTest(TestCase):
             "headline": "Test package 2",
             "unique_name": "#41204",
             "original_creator": "57bcfc5d1d41c82e8401dcc0",
-            "subject": [
-                {
-                    "qcode": "01000000",
-                    "name": "arts, culture and entertainment"
-                }
-            ],
-            "anpa_category": [
-                {
-                    "qcode": "a",
-                    "name": "Australian General News"
-                }
-            ]
+            "subject": [{"qcode": "01000000", "name": "arts, culture and entertainment"}],
+            "anpa_category": [{"qcode": "a", "name": "Australian General News"}],
         }
         seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         formatted = json.loads(doc)
-        self.assertEqual(formatted['original_item'], 'urn:newsml:localhost:2021-09-19T15:11:22.186979:d6231590'
-                                                     '-a36e-40c0-8826-ea277427eab2')
-        self.assertEqual(formatted['sections'][0]['items'][0]['html'], '<p>This is a package decription</p>')
-        self.assertEqual(formatted['sections'][1]['items'][0]['guid'], 'urn:newsml:localhost:2021-09-07T16:34:24.'
-                                                                       '155686:c2e98892-04e5-4be6-80bd-4472e6d13a6b')
+        self.assertEqual(
+            formatted["original_item"],
+            "urn:newsml:localhost:2021-09-19T15:11:22.186979:d6231590" "-a36e-40c0-8826-ea277427eab2",
+        )
+        self.assertEqual(formatted["sections"][0]["items"][0]["html"], "<p>This is a package decription</p>")
+        self.assertEqual(
+            formatted["sections"][1]["items"][0]["guid"],
+            "urn:newsml:localhost:2021-09-07T16:34:24." "155686:c2e98892-04e5-4be6-80bd-4472e6d13a6b",
+        )
 
     async def test_phoenix_sms(self):
         article = {
@@ -166,12 +144,7 @@ class AAPNINJSFormatterTest(TestCase):
             "_current_version": 1,
             "urgency": 3,
             "guid": "urn:newsml:localhost:2021-10-14T10:55:34.438044:e00641f4-a8dc-4a1c-ba19-a8c5f3ec0e85",
-            "genre": [
-                {
-                    "qcode": "Article",
-                    "name": "Article"
-                }
-            ],
+            "genre": [{"qcode": "Article", "name": "Article"}],
             "type": "text",
             "state": "in_progress",
             "flags": {
@@ -188,11 +161,11 @@ class AAPNINJSFormatterTest(TestCase):
                     "city": "Wagga Wagga",
                     "tz": "Australia/Sydney",
                     "country": "Australia",
-                    "country_code": "AU"
+                    "country_code": "AU",
                 },
                 "text": "WAGGA WAGGA, Oct 14 AAP -",
                 "date": "2021-10-13T23:55:34.000Z",
-                "source": "AAP"
+                "source": "AAP",
             },
             "family_id": "urn:newsml:localhost:2021-10-14T10:55:34.438044:e00641f4-a8dc-4a1c-ba19-a8c5f3ec0e85",
             "firstcreated": "2021-10-13T23:55:34.000Z",
@@ -212,15 +185,15 @@ class AAPNINJSFormatterTest(TestCase):
                     "qcode": "NSW",
                     "state": "New South Wales",
                     "country": "Australia",
-                    "world_region": "Oceania"
+                    "world_region": "Oceania",
                 }
             ],
             "byline": "The Great Unwashed",
             "priority": 6,
             "sign_off": "MAR",
             "pubstatus": "usable",
-            "sms_message": "test sms message"
+            "sms_message": "test sms message",
         }
         seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         formatted = json.loads(doc)
-        self.assertEqual(formatted['sms_message'], 'test sms message')
+        self.assertEqual(formatted["sms_message"], "test sms message")

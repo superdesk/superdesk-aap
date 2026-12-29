@@ -18,9 +18,10 @@ from .aap_currency_base import clear_rate_cache
 
 
 class CurrencyTestClass(TestCase):
-    resp = {'success': True,
-            'rates': {"EUR": 1.0, "AUD": 2.0, "USD": 1.0, "NZD": 4.0, "CHF": 1.0, "CNY": 1.0, "GBP": 1.0,
-                      "JPY": 1.0}}
+    resp = {
+        "success": True,
+        "rates": {"EUR": 1.0, "AUD": 2.0, "USD": 1.0, "NZD": 4.0, "CHF": 1.0, "CNY": 1.0, "GBP": 1.0, "JPY": 1.0},
+    }
 
     status = 200
 

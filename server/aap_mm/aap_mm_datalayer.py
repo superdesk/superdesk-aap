@@ -102,21 +102,13 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
         if in_doc.get("Credit", "").upper().startswith("AAP"):
             type_str = "AAP VIDEO" if in_doc["AssetType"] == "VIDEO" else "AAP PHOTOS"
             out_doc["byline"] = (
-                titlecase(in_doc.get("Byline", "")) + "/" + type_str
-                if in_doc.get("Byline")
-                else type_str
+                titlecase(in_doc.get("Byline", "")) + "/" + type_str if in_doc.get("Byline") else type_str
             )
-            if (
-                in_doc.get("Source", "").upper().startswith("SUPPLIED")
-                and in_doc["AssetType"] == "VIDEO"
-            ):
+            if in_doc.get("Source", "").upper().startswith("SUPPLIED") and in_doc["AssetType"] == "VIDEO":
                 out_doc["byline"] = "SUPPLIED/" + in_doc.get("Byline", "")
         elif in_doc.get("Credit", "").upper().startswith("PR HANDOUT"):
             out_doc["byline"] = "HANDOUT/" + in_doc.get("Source", "")
-        elif (
-            in_doc.get("Credit", "").upper().startswith("SUPPLIED")
-            and in_doc["AssetType"] == "VIDEO"
-        ):
+        elif in_doc.get("Credit", "").upper().startswith("SUPPLIED") and in_doc["AssetType"] == "VIDEO":
             out_doc["byline"] = "SUPPLIED/" + in_doc.get("Byline", "")
         else:
             out_doc["byline"] = in_doc.get("Credit", "").upper() + " PHOTO"
@@ -133,18 +125,14 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
         """
         if self._headers is None:
             if not await self.__set_auth_cookie_async(self._app):
-                raise SuperdeskApiError.internalError(
-                    "Unable to log into the image archive"
-                )
+                raise SuperdeskApiError.internalError("Unable to log into the image archive")
 
         url = get_config(str, "AAP_MM_SEARCH_URL") + "/Assets/search"
         query_keywords = "*"
         if "query" in req.get("query", {}).get("filtered", ""):
             query_keywords = req["query"]["filtered"]["query"]["query_string"]["query"]
             query_keywords = query_keywords.replace("slugline:", "objectname:")
-            query_keywords = query_keywords.replace(
-                "description_text:", "captionabstract:"
-            )
+            query_keywords = query_keywords.replace("description_text:", "captionabstract:")
 
         fields = {}
         query_filter = req.get("query", {}).get("bool", {}).get("filter", [])
@@ -152,25 +140,17 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
             term = criterion.get("term")
             if term:
                 if "type" in term:
-                    fields["MediaTypes"] = [
-                        self.map_types(key, False) for key in json.loads(term["type"])
-                    ]
+                    fields["MediaTypes"] = [self.map_types(key, False) for key in json.loads(term["type"])]
                 elif "creditqcode" in term:
                     credits = json.loads(term["creditqcode"])
-                    credit_values = [
-                        k.get("value") for k in credits if k and "value" in k
-                    ]
+                    credit_values = [k.get("value") for k in credits if k and "value" in k]
                     if credit_values:
                         fields["Credits"] = credit_values
                 elif "category" in term:
                     categories = json.loads(term["category"])
                     cat_list = []
                     for cat in categories:
-                        q_codes = [
-                            code
-                            for code, value in subject_codes.items()
-                            if value == cat
-                        ]
+                        q_codes = [code for code, value in subject_codes.items() if value == cat]
                         cat_list.extend(q_codes or [cat])
                     fields["Categories"] = cat_list
 
@@ -204,22 +184,13 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
 
             if "terms" in criterion:
                 if "type" in criterion.get("terms", {}):
-                    fields.update(
-                        {
-                            "MediaTypes": [
-                                self.map_types(key, False)
-                                for key in criterion["terms"]["type"]
-                            ]
-                        }
-                    )
+                    fields.update({"MediaTypes": [self.map_types(key, False) for key in criterion["terms"]["type"]]})
                 if "credit" in criterion.get("terms", {}):
                     fields.update({"Credits": criterion["terms"]["credit"]})
                 if "anpa_category.name" in criterion.get("terms", {}):
                     cat_list = []
                     for cat in criterion["terms"]["anpa_category.name"]:
-                        qcode = [
-                            key for key, value in subject_codes.items() if value == cat
-                        ]
+                        qcode = [key for key, value in subject_codes.items() if value == cat]
                         if qcode:
                             for code in qcode:
                                 cat_list.append(code)
@@ -227,11 +198,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
                             cat_list.append(cat)
                     fields.update({"Categories": cat_list})
 
-        if (
-            req.get("sort")
-            and len(req.get("sort"))
-            and list(req.get("sort")[0].items())[0][0] == "firstcreated"
-        ):
+        if req.get("sort") and len(req.get("sort")) and list(req.get("sort")[0].items())[0][0] == "firstcreated":
             fields.update({"SortBy": list(req.get("sort")[0].items())[0][1]})
 
         size = int(req.get("size", "25")) if int(req.get("size", "25")) > 0 else 25
@@ -258,9 +225,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
                 logger.exception(ex)
             self._headers = None
         else:
-            raise SuperdeskApiError.internalError(
-                "Unable to access the image archive"
-            )
+            raise SuperdeskApiError.internalError("Unable to access the image archive")
 
         hits = await self._parse_hits(json.loads(response_data))
         aggregations = self._parse_aggregations(hits)
@@ -285,9 +250,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
             "source": doc["Credit"],
         }
         if "Source" in doc:
-            new_doc["original_source"] = (
-                doc["Credit"] + "/" + str(doc.get("Source", ""))
-            )
+            new_doc["original_source"] = doc["Credit"] + "/" + str(doc.get("Source", ""))
         else:
             new_doc["original_source"] = doc["Credit"]
         new_doc["versioncreated"] = self._datetime(doc["CreationDate"])
@@ -327,9 +290,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
                 new_doc["renditions"]["original"]["height"] = height
                 new_doc["renditions"]["original"]["width"] = width
                 # The resolution of the image needs to be at least as large as the biggest crop
-                crops = await get_resource_service("vocabularies").find_one_async(
-                    req=None, _id="crop_sizes"
-                )
+                crops = await get_resource_service("vocabularies").find_one_async(req=None, _id="crop_sizes")
                 if crops:
                     for crop in crops.get("items"):
                         if height < crop.get("height") or width < crop.get("width"):
@@ -402,17 +363,11 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
         if "FacetResults" in hits and "Dates" in hits.get("FacetResults", {}):
             for date in hits.get("FacetResults", {}).get("Dates", {}):
                 if date["Name"] == "[NOW/HOUR-24HOURS TO NOW/HOUR]":
-                    aggregations["day"] = {
-                        "buckets": [{"doc_count": date["Count"], "key": date["Name"]}]
-                    }
+                    aggregations["day"] = {"buckets": [{"doc_count": date["Count"], "key": date["Name"]}]}
                 if date["Name"] == "[NOW/DAY-7DAYS TO NOW/DAY]":
-                    aggregations["week"] = {
-                        "buckets": [{"doc_count": date["Count"], "key": date["Name"]}]
-                    }
+                    aggregations["week"] = {"buckets": [{"doc_count": date["Count"], "key": date["Name"]}]}
                 if date["Name"] == "[NOW/DAY-1MONTH TO NOW/DAY]":
-                    aggregations["month"] = {
-                        "buckets": [{"doc_count": date["Count"], "key": date["Name"]}]
-                    }
+                    aggregations["month"] = {"buckets": [{"doc_count": date["Count"], "key": date["Name"]}]}
 
     def _parse_aggregations(self, hits):
         """
@@ -456,9 +411,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
     async def find_one_raw_async(self, resource, _id):
         if self._headers is None:
             if not await self.__set_auth_cookie_async(self._app):
-                raise SuperdeskApiError.internalError(
-                    "Unable to log into the image archive"
-                )
+                raise SuperdeskApiError.internalError("Unable to log into the image archive")
 
         search_url = get_config(str, "AAP_MM_SEARCH_URL")
         session = await self.http_session()
@@ -510,18 +463,12 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
         thumb_id = None
 
         # Save the url of the thubnail for the video
-        video_thumbnail_url = (
-            doc["renditions"]["thumbnail"]["href"]
-            if doc[ITEM_TYPE] == CONTENT_TYPE.VIDEO
-            else False
-        )
+        video_thumbnail_url = doc["renditions"]["thumbnail"]["href"] if doc[ITEM_TYPE] == CONTENT_TYPE.VIDEO else False
 
         try:
             logger.debug("Going to save media file with %s " % file_name)
             out.seek(0)
-            file_id = await self._app.media.put_async(
-                out, filename=file_name, content_type=content_type, metadata=None
-            )
+            file_id = await self._app.media.put_async(out, filename=file_name, content_type=content_type, metadata=None)
             doc["mimetype"] = content_type
             # set the version created to now to bring it to the top of the desk, images can be quite old
             doc["versioncreated"] = utcnow()
@@ -540,9 +487,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
             if video_thumbnail_url:
                 async with session.get(video_thumbnail_url) as thumbnail_response:
                     thumb_out = BytesIO(await thumbnail_response.read())
-                thumb_name, thumb_type, thumb_metadata = process_file_from_stream(
-                    thumb_out, "image/jpeg"
-                )
+                thumb_name, thumb_type, thumb_metadata = process_file_from_stream(thumb_out, "image/jpeg")
                 thumb_out.seek(0)
                 thumb_id = await self._app.media.put_async(
                     thumb_out,
@@ -574,9 +519,7 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
 
     async def fetch_file_async(self, href):
         if self._headers is None and not await self.__set_auth_cookie_async(self._app):
-            raise SuperdeskApiError.internalError(
-                "Unable to log into the image archive"
-            )
+            raise SuperdeskApiError.internalError("Unable to log into the image archive")
         session = await self.http_session()
         async with session.get(href, headers=self._headers) as response:
             return BytesIO(await response.read())
@@ -626,8 +569,4 @@ class AAPMMDatalayer(AsyncHttpClientSessionMixin, DataLayer):
 
         superdesk_to_aap = dict(reversed(item) for item in aap_to_superdesk.items())
 
-        return (
-            aap_to_superdesk.get(key, "Unknown")
-            if to_superdesk
-            else superdesk_to_aap.get(key, "Unknown")
-        )
+        return aap_to_superdesk.get(key, "Unknown") if to_superdesk else superdesk_to_aap.get(key, "Unknown")

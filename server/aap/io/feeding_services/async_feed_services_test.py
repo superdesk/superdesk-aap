@@ -154,9 +154,7 @@ class CisionFeedingServiceAsyncTestCase(TestCase):
                 ]
             )
         )
-        archive_service = Mock(
-            find_one_async=AsyncMock(return_value={"_id": "archive-1", "pubstatus": "usable"})
-        )
+        archive_service = Mock(find_one_async=AsyncMock(return_value={"_id": "archive-1", "pubstatus": "usable"}))
         unpublish_service = Mock(patch_async=AsyncMock())
         provider_service = Mock(system_update_async=AsyncMock())
         resource_services = {
@@ -193,9 +191,7 @@ class CisionFeedingServiceAsyncTestCase(TestCase):
                 items = await service._update(provider, {})
 
         self.assertEqual(items, [[]])
-        archive_service.find_one_async.assert_awaited_once_with(
-            req=None, ingest_id="cisiondeleted-release"
-        )
+        archive_service.find_one_async.assert_awaited_once_with(req=None, ingest_id="cisiondeleted-release")
         unpublish_service.patch_async.assert_awaited_once_with(
             id="archive-1",
             updates={

@@ -20,14 +20,7 @@ class SubscriberTransmitReferenceService(AsyncBaseService):
         reference = await self.find_one_async(req=None, reference_id=reference_id)
         if not reference:
             await self.post_async(
-                [
-                    {
-                        'item_id': item_id,
-                        'reference_id': reference_id,
-                        'subscriber_id': subscriber_id,
-                        'extra': extra
-                    }
-                ]
+                [{"item_id": item_id, "reference_id": reference_id, "subscriber_id": subscriber_id, "extra": extra}]
             )
         else:
-            await self.patch_async(reference[ID_FIELD], {'extra': extra})
+            await self.patch_async(reference[ID_FIELD], {"extra": extra})

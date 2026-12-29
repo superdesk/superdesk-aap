@@ -291,9 +291,7 @@ class AAPAppleNewsFormatterTest(TestCase):
         }
         apple_news = self.formatter._format(article)
         self.assertEqual(apple_news["components"][6]["URL"], "bundle://editor_1")
-        self.assertEqual(
-            apple_news["components"][0]["style"]["fill"]["URL"], "bundle://featuremedia"
-        )
+        self.assertEqual(apple_news["components"][0]["style"]["fill"]["URL"], "bundle://featuremedia")
         self.assertEqual(
             apple_news["components"][9]["URL"],
             "https://twitter.com/AAPNewswire/status/1",
@@ -357,9 +355,7 @@ class AAPAppleNewsFormatterTest(TestCase):
             }
         }
         apple_news = self.formatter._format(article)
-        self.assertEqual(
-            apple_news["components"][4]["URL"], "https://www.instagram.com/reel/C"
-        )
+        self.assertEqual(apple_news["components"][4]["URL"], "https://www.instagram.com/reel/C")
 
     def test_format_article_with_facebook(self):
         article = self._get_article()
@@ -486,9 +482,7 @@ class AAPAppleNewsFormatterTest(TestCase):
             }
         }
         apple_news = self.formatter._format(article)
-        self.assertEqual(
-            apple_news["components"][4]["URL"], "https://www.tiktok.com/@dic/video/7"
-        )
+        self.assertEqual(apple_news["components"][4]["URL"], "https://www.tiktok.com/@dic/video/7")
 
     def test_format_article_invalid_state(self):
         article = dict(
@@ -511,7 +505,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                         "guid": "tag:aap.com.au:2024:83ac9832-27a3-401a-8e43-053df110f7b0",
                         "headline": "CRICKET AUSTRALIA WEST INDIES",
                         "description_text": "Windies pace ace Shamar Joseph will bring star power as a new "
-                                            "BBL addition.",
+                        "BBL addition.",
                         "source": "AAP Image",
                         "original_source": "AAP Image/AAP",
                         "versioncreated": "2024-08-19T04:43:23+0000",
@@ -601,9 +595,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                                         "type": "atomic",
                                         "depth": 0,
                                         "inlineStyleRanges": [],
-                                        "entityRanges": [
-                                            {"offset": 0, "length": 1, "key": 1}
-                                        ],
+                                        "entityRanges": [{"offset": 0, "length": 1, "key": 1}],
                                         "data": {},
                                     },
                                     {
@@ -612,9 +604,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                                         "type": "unstyled",
                                         "depth": 0,
                                         "inlineStyleRanges": [],
-                                        "entityRanges": [
-                                            {"offset": 127, "length": 1, "key": 2}
-                                        ],
+                                        "entityRanges": [{"offset": 127, "length": 1, "key": 2}],
                                         "data": {},
                                     },
                                     {
@@ -623,9 +613,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                                         "type": "atomic",
                                         "depth": 0,
                                         "inlineStyleRanges": [],
-                                        "entityRanges": [
-                                            {"offset": 0, "length": 1, "key": 3}
-                                        ],
+                                        "entityRanges": [{"offset": 0, "length": 1, "key": 3}],
                                         "data": {},
                                     },
                                 ],
@@ -639,7 +627,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                                                 "guid": "tag:aap.com.au:2024:83ac9832-27a3-401a-8e43-053df110f7b0",
                                                 "headline": "CRICKET AUSTRALIA WEST INDIES",
                                                 "description_text": "Windies pace ace Shamar Joseph will "
-                                                                    "bring star power",
+                                                "bring star power",
                                                 "source": "AAP Image",
                                                 "original_source": "AAP Image/AAP",
                                                 "versioncreated": "2024-08-19T04:43:23+0000",
@@ -717,7 +705,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                                                 "guid": "tag:aap.com.au:2024:b691c82c-cdc4-4242-9aac-a66c05dfeb12",
                                                 "headline": "CRICKET WBBL RENEGADES HEAT",
                                                 "description_text": "India's Harmanpreet Kaur will "
-                                                                    "be back in the WBBL.",
+                                                "be back in the WBBL.",
                                                 "source": "AAP Image",
                                                 "original_source": "AAP Image/AAP",
                                                 "versioncreated": "2024-08-19T05:02:36+0000",
@@ -779,15 +767,9 @@ class AAPAppleNewsFormatterTest(TestCase):
                 "firstpublished": "2024-08-19T05:06:30.000+0000",
             }
         )
-        article["firstcreated"] = datetime(
-            year=2018, month=2, day=15, hour=11, minute=30, second=0, tzinfo=pytz.UTC
-        )
-        article["firstpublished"] = datetime(
-            year=2018, month=2, day=15, hour=12, minute=30, second=0, tzinfo=pytz.UTC
-        )
-        article["versioncreated"] = datetime(
-            year=2018, month=2, day=15, hour=13, minute=45, second=0, tzinfo=pytz.UTC
-        )
+        article["firstcreated"] = datetime(year=2018, month=2, day=15, hour=11, minute=30, second=0, tzinfo=pytz.UTC)
+        article["firstpublished"] = datetime(year=2018, month=2, day=15, hour=12, minute=30, second=0, tzinfo=pytz.UTC)
+        article["versioncreated"] = datetime(year=2018, month=2, day=15, hour=13, minute=45, second=0, tzinfo=pytz.UTC)
         article["item_id"] = article["_id"]
 
         apple_news = self.formatter._format(article)
@@ -814,7 +796,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                         "guid": "tag:aap.com.au:2024:83ac9832-27a3-401a-8e43-053df110f7b0",
                         "headline": "CRICKET AUSTRALIA WEST INDIES",
                         "description_text": "Windies pace ace Shamar Joseph will bring star power "
-                                            "as a new BBL addition.",
+                        "as a new BBL addition.",
                         "source": "AAP Image",
                         "original_source": "AAP Image/AAP",
                         "versioncreated": "2024-08-19T04:43:23+0000",
@@ -889,13 +871,11 @@ class AAPAppleNewsFormatterTest(TestCase):
                                     {
                                         "key": "7onrg",
                                         "text": 'An excessive reliance on renewables "is going to cause a lot '
-                                                'of grief to the country", Mr Dutton said. ',
+                                        'of grief to the country", Mr Dutton said. ',
                                         "type": "unstyled",
                                         "depth": 0,
                                         "inlineStyleRanges": [],
-                                        "entityRanges": [
-                                            {"offset": 0, "length": 1, "key": 1}
-                                        ],
+                                        "entityRanges": [{"offset": 0, "length": 1, "key": 1}],
                                         "data": {},
                                     },
                                     {
@@ -904,9 +884,7 @@ class AAPAppleNewsFormatterTest(TestCase):
                                         "type": "atomic",
                                         "depth": 0,
                                         "inlineStyleRanges": [],
-                                        "entityRanges": [
-                                            {"offset": 0, "length": 1, "key": 1}
-                                        ],
+                                        "entityRanges": [{"offset": 0, "length": 1, "key": 1}],
                                         "data": {},
                                     },
                                 ],
@@ -968,15 +946,9 @@ class AAPAppleNewsFormatterTest(TestCase):
                 "firstpublished": "2024-08-19T05:06:30.000+0000",
             }
         )
-        article["firstcreated"] = datetime(
-            year=2018, month=2, day=15, hour=11, minute=30, second=0, tzinfo=pytz.UTC
-        )
-        article["firstpublished"] = datetime(
-            year=2018, month=2, day=15, hour=12, minute=30, second=0, tzinfo=pytz.UTC
-        )
-        article["versioncreated"] = datetime(
-            year=2018, month=2, day=15, hour=13, minute=45, second=0, tzinfo=pytz.UTC
-        )
+        article["firstcreated"] = datetime(year=2018, month=2, day=15, hour=11, minute=30, second=0, tzinfo=pytz.UTC)
+        article["firstpublished"] = datetime(year=2018, month=2, day=15, hour=12, minute=30, second=0, tzinfo=pytz.UTC)
+        article["versioncreated"] = datetime(year=2018, month=2, day=15, hour=13, minute=45, second=0, tzinfo=pytz.UTC)
         article["item_id"] = article["_id"]
 
         apple_news = self.formatter._format(article)

@@ -25,28 +25,30 @@ def set_dateline(item, city, source, set_date=False, text=None):
         return
 
     cities = app.locators.find_cities()
-    located = [c for c in cities if c['city'].lower() == city.lower()]
-    item.setdefault('dateline', {})
-    item['dateline']['located'] = located[0] if len(located) > 0 else {'city_code': city, 'city': city,
-                                                                       'tz': 'UTC', 'dateline': 'city'}
+    located = [c for c in cities if c["city"].lower() == city.lower()]
+    item.setdefault("dateline", {})
+    item["dateline"]["located"] = (
+        located[0] if len(located) > 0 else {"city_code": city, "city": city, "tz": "UTC", "dateline": "city"}
+    )
     if set_date:
-        item['dateline']['date'] = datetime.fromtimestamp(get_date(item['firstcreated']).timestamp(),
-                                                          tz=timezone(item['dateline']['located']['tz']))
-    item['dateline']['source'] = source
+        item["dateline"]["date"] = datetime.fromtimestamp(
+            get_date(item["firstcreated"]).timestamp(), tz=timezone(item["dateline"]["located"]["tz"])
+        )
+    item["dateline"]["source"] = source
     if text:
-        item['dateline']['text'] = text
+        item["dateline"]["text"] = text
     else:
-        item['dateline']['text'] = format_dateline_to_locmmmddsrc(item['dateline']['located'],
-                                                                  get_date(item['firstcreated']),
-                                                                  source=source)
+        item["dateline"]["text"] = format_dateline_to_locmmmddsrc(
+            item["dateline"]["located"], get_date(item["firstcreated"]), source=source
+        )
 
 
-DATELINE_REGEX = r' \((Reuters|Thomson Reuters Foundation|Variety\.com|OPTA|Gracenote|AP)\) - '
+DATELINE_REGEX = r" \((Reuters|Thomson Reuters Foundation|Variety\.com|OPTA|Gracenote|AP)\) - "
 
 
 def remove_dateline(item):
     """Remove the dateline from item"""
-    html = item.get('body_html')
+    html = item.get("body_html")
     if not html:
         return
 
@@ -56,21 +58,24 @@ def remove_dateline(item):
 
     # get the matched string
     matched_string = match.group(0)
-    parsed = parse_html(html, content='xml')
-    pars = parsed.xpath('//p')
+    parsed = parse_html(html, content="xml")
+    pars = parsed.xpath("//p")
 
     for par in pars:
         if not par.text:
             continue
         if matched_string in par.text:
             city, source, the_rest = par.text.partition(matched_string)
-            search_string = ''.join([s for s in [city, source]])
-            item['body_html'] = html.replace(search_string, '')
+            search_string = "".join([s for s in [city, source]])
+            item["body_html"] = html.replace(search_string, "")
             break
 
 
 def is_fact_check(item):
     """Check if the content is fact check"""
-    return item.get(ITEM_TYPE) == CONTENT_TYPE.TEXT and item.get('genre') \
-        and len(item.get('genre')) > 0 \
-        and item.get('genre')[0].get('qcode').lower() == 'Fact Check'.lower()
+    return (
+        item.get(ITEM_TYPE) == CONTENT_TYPE.TEXT
+        and item.get("genre")
+        and len(item.get("genre")) > 0
+        and item.get("genre")[0].get("qcode").lower() == "Fact Check".lower()
+    )

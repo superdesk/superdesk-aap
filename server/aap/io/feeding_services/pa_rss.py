@@ -30,9 +30,7 @@ class PARSSFeedingService(RSSFeedingService):
                 if term and isinstance(term, str) and term.startswith("medtop:"):
                     subject = app.mediatopics.get_subject_code(term)
                     if subject and subject not in seen_codes:
-                        subjects.append(
-                            {"qcode": subject, "name": subject_codes.get(subject, "")}
-                        )
+                        subjects.append({"qcode": subject, "name": subject_codes.get(subject, "")})
                         seen_codes.add(subject)
                 if tag.get("scheme") == "urn:pa:subject:patopic":
                     patopics.append(tag.get("label") or tag.get("term"))
@@ -51,11 +49,7 @@ class PARSSFeedingService(RSSFeedingService):
             item.pop("abstract", None)
 
         # try extract the value again, as it has not been prefixed by the source
-        item["body_html"] = (
-            data.content[0].value
-            if getattr(data, "content", None)
-            else item.get("body_html")
-        )
+        item["body_html"] = data.content[0].value if getattr(data, "content", None) else item.get("body_html")
 
         return item
 

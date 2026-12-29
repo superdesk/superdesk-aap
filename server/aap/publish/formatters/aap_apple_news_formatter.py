@@ -116,9 +116,7 @@ class AAPAppleNewsFormatter(Formatter):
         for key in remove_keys:
             article.get("associations", {}).pop(key, None)
             if article.get("refs") is not None:
-                article["refs"] = [
-                    r for r in article.get("refs", []) if r["key"] != key
-                ]
+                article["refs"] = [r for r in article.get("refs", []) if r["key"] != key]
 
     def _remove_unwanted_embeds(self, article):
         """
@@ -137,9 +135,7 @@ class AAPAppleNewsFormatter(Formatter):
 
     def format_dateline(self, located, current_timestamp):
         if located.get("tz") and located["tz"] != "UTC":
-            current_timestamp = datetime.fromtimestamp(
-                current_timestamp.timestamp(), tz=timezone(located["tz"])
-            )
+            current_timestamp = datetime.fromtimestamp(current_timestamp.timestamp(), tz=timezone(located["tz"]))
         else:
             current_timestamp = utc_to_local(get_config(str, "DEFAULT_TIMEZONE"), current_timestamp)
         if current_timestamp.month == 9:
@@ -184,17 +180,11 @@ class AAPAppleNewsFormatter(Formatter):
 
     def _is_featuremedia_exists(self, article):
         """Checks if the feature media exists"""
-        return (
-            True if (article.get("associations") or {}).get("featuremedia") else False
-        )
+        return True if (article.get("associations") or {}).get("featuremedia") else False
 
     def _set_language(self, apple_news, article):
         """Set language"""
-        apple_news["language"] = (
-            "en-AU"
-            if article.get("language") == "en"
-            else article.get("language", "en-AU")
-        )
+        apple_news["language"] = "en-AU" if article.get("language") == "en" else article.get("language", "en-AU")
 
     def _set_document_style(self, apple_news):
         """Set document style"""
@@ -231,9 +221,7 @@ class AAPAppleNewsFormatter(Formatter):
             aware_dt = article_date.astimezone()
             return aware_dt.isoformat(timespec="seconds")
         else:
-            return datetime.strftime(
-                utc_to_local(get_config(str, "DEFAULT_TIMEZONE"), article_date), date_format
-            )
+            return datetime.strftime(utc_to_local(get_config(str, "DEFAULT_TIMEZONE"), article_date), date_format)
 
     def _set_layout(self, apple_news):
         """Set Layout"""
@@ -288,9 +276,7 @@ class AAPAppleNewsFormatter(Formatter):
         }
 
     def _set_component_styles(self, apple_news):
-        apple_news["componentStyles"] = {
-            "headerContainerStyle": {"backgroundColor": "#000"}
-        }
+        apple_news["componentStyles"] = {"headerContainerStyle": {"backgroundColor": "#000"}}
         apple_news["componentTextStyles"] = {
             "bodyStyle": {
                 "fontName": "HelveticaNeue",
@@ -349,12 +335,8 @@ class AAPAppleNewsFormatter(Formatter):
                 "layout": "captionLayout",
                 "role": "caption",
                 "text": "{} - {}".format(
-                    article.get("associations", {})
-                    .get("featuremedia", {})
-                    .get("description_text", ""),
-                    article.get("associations", {})
-                    .get("featuremedia", {})
-                    .get("byline", ""),
+                    article.get("associations", {}).get("featuremedia", {}).get("description_text", ""),
+                    article.get("associations", {}).get("featuremedia", {}).get("byline", ""),
                 ),
                 "textStyle": "captionStyle",
             },
@@ -433,9 +415,7 @@ class AAPAppleNewsFormatter(Formatter):
                     elif bq.attrib.get("class") == "instagram-media":
                         insta_link = bq.attrib.get("data-instgrm-permalink")
                         if insta_link:
-                            self._add_pieces(
-                                body_content, par_pieces, "instagram", insta_link
-                            )
+                            self._add_pieces(body_content, par_pieces, "instagram", insta_link)
                     elif bq.attrib.get("class") == "tiktok-embed":
                         tiktok = bq.attrib.get("cite")
                         if tiktok:
@@ -453,13 +433,11 @@ class AAPAppleNewsFormatter(Formatter):
                     query = unquote(url.query)
                     query_prefix = "href="
                     if query.startswith(query_prefix):
-                        facebook_url = query[len(query_prefix):]
+                        facebook_url = query[len(query_prefix) :]
                         # According to http://developer.apple.com/documentation/applenewsformat/facebookpost
                         # none of the supported URL's take more than 1 parameter so splitting on & should be safe
                         facebook_url = facebook_url.split("&")[0]
-                        self._add_pieces(
-                            body_content, par_pieces, "facebook_post", facebook_url
-                        )
+                        self._add_pieces(body_content, par_pieces, "facebook_post", facebook_url)
             else:
                 par_pieces.append(render_fragment(elem))
         # Add what is left over
@@ -499,9 +477,7 @@ class AAPAppleNewsFormatter(Formatter):
             },
             {
                 "role": "byline",
-                "text": "By {}".format(article.get("byline"))
-                if article.get("byline")
-                else "",
+                "text": "By {}".format(article.get("byline")) if article.get("byline") else "",
                 "layout": "bylineLayout",
                 "textStyle": "bylineStyle",
             },
@@ -527,17 +503,13 @@ class AppleExporter(DraftJSHTMLExporter):
 
     def render_media(self, props):
         embed_key = next(
-            k
-            for k, v in self.content_state["entityMap"].items()
-            if v["data"].get("media") == props["media"]
+            k for k, v in self.content_state["entityMap"].items() if v["data"].get("media") == props["media"]
         )
         media_props = props["media"]
         media_type = media_props.get("type", "picture")
 
         alt_text = media_props.get("alt_text") or ""
-        desc = "{} - {}".format(
-            media_props.get("description_text"), media_props.get("byline")
-        )
+        desc = "{} - {}".format(media_props.get("description_text"), media_props.get("byline"))
         if media_type == "picture":
             src = "bundle:\\editor_{}".format(embed_key)
 

@@ -15,17 +15,17 @@ logger = logging.getLogger(__name__)
 
 def remove_place_with_no_qcode(item, **kwargs):
     try:
-        if 'place' in item:
-            for p in item.get('place')[:]:
-                if 'qcode' not in p:
-                    item.get('place').remove(p)
+        if "place" in item:
+            for p in item.get("place")[:]:
+                if "qcode" not in p:
+                    item.get("place").remove(p)
         return item
     except Exception:
-        logger.warning('Exception caught in macro: remove_place_with_no_qcode')
+        logger.warning("Exception caught in macro: remove_place_with_no_qcode")
         return item
 
 
-name = 'Remove the place from an item if it has no qcode'
+name = "Remove the place from an item if it has no qcode"
 callback = remove_place_with_no_qcode
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

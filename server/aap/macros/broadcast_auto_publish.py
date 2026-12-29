@@ -82,9 +82,7 @@ async def broadcast_auto_publish(item, **kwargs):
     if len(item.get("anpa_category", [])):
         # set the headline to text
         item["headline"] = get_text(item.get("headline", ""), content="html")
-        item["headline"] = mapper.get_formatted_headline(
-            item, item.get("anpa_category")[0].get("qcode", "").upper()
-        )
+        item["headline"] = mapper.get_formatted_headline(item, item.get("anpa_category")[0].get("qcode", "").upper())
 
     # Signoff is “RTV” in the story from BOB
     item["sign_off"] = "RTV"
@@ -102,21 +100,15 @@ async def broadcast_auto_publish(item, **kwargs):
 
     # BOB sets the takekey to location/city e.g. (SYDNEY)
     item["anpa_take_key"] = (
-        "("
-        + (
-            ((item.get("dateline") or {}).get("located") or {}).get("city", "") or ""
-        ).upper()
-        + ")"
+        "(" + (((item.get("dateline") or {}).get("located") or {}).get("city", "") or "").upper() + ")"
     )
 
     item["profile"] = await _get_profile_id(BROADCAST_PROFILE)
 
-    if item[ITEM_STATE] not in {CONTENT_STATE.KILLED, CONTENT_STATE.RECALLED} and not (
-        item.get("flags") or {}
-    ).get("marked_for_legal"):
-        if word_count > max_word_count and not (item.get("flags") or {}).get(
-            "marked_for_legal"
-        ):
+    if item[ITEM_STATE] not in {CONTENT_STATE.KILLED, CONTENT_STATE.RECALLED} and not (item.get("flags") or {}).get(
+        "marked_for_legal"
+    ):
+        if word_count > max_word_count and not (item.get("flags") or {}).get("marked_for_legal"):
             lines = body_text.splitlines()
             new_body_html = []
             for line in lines:
@@ -136,9 +128,7 @@ async def broadcast_auto_publish(item, **kwargs):
         return
 
     try:
-        if ("desk" in kwargs and "stage" in kwargs) or (
-            "dest_desk_id" in kwargs and "dest_stage_id" in kwargs
-        ):
+        if ("desk" in kwargs and "stage" in kwargs) or ("dest_desk_id" in kwargs and "dest_stage_id" in kwargs):
             await internal_destination_auto_publish(item)
     except StopDuplication:
         logger.info("macro done item=%s", item.get("_id"))

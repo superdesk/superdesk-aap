@@ -22,19 +22,19 @@ def reuters_remove_text_link(item, **kwargs):
     :param kwargs:
     :return:
     """
-    pattern = r'((?:<a href[^>]+>)|(?:<a href=\"))?((?:(?:https|http)://)[\w/\-?=%.]+\.[\w/\-?=&;%#@.\+:]+)'
+    pattern = r"((?:<a href[^>]+>)|(?:<a href=\"))?((?:(?:https|http)://)[\w/\-?=%.]+\.[\w/\-?=&;%#@.\+:]+)"
     url_regex = re.compile(pattern, re.IGNORECASE)
 
     def remove_text_link(tag_text):
-        return re.sub(url_regex, '', tag_text)
+        return re.sub(url_regex, "", tag_text)
 
-    html = item.get('body_html')
-    if html and ('http' in html or 'HTTP' in html):
-        item['body_html'] = remove_text_link(html)
+    html = item.get("body_html")
+    if html and ("http" in html or "HTTP" in html):
+        item["body_html"] = remove_text_link(html)
     return item
 
 
-name = 'Reuters text link'
+name = "Reuters text link"
 callback = reuters_remove_text_link
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

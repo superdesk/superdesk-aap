@@ -39,15 +39,9 @@ class AAPMMDatalayerTestCase(TestCase):
         self.datalayer.init_app(self.app)
 
     async def test_find_async_authenticates_builds_query_and_checks_crop_sizes(self):
-        vocabulary_service = Mock(
-            find_one_async=AsyncMock(
-                return_value={"items": [{"height": 150, "width": 150}]}
-            )
-        )
+        vocabulary_service = Mock(find_one_async=AsyncMock(return_value={"items": [{"height": 150, "width": 150}]}))
         response = {
-            "Assets": [
-                make_asset(OriginalImageHeight="100", OriginalImageWidth="100")
-            ],
+            "Assets": [make_asset(OriginalImageHeight="100", OriginalImageWidth="100")],
             "Total": 1,
             "FacetResults": {},
         }
@@ -60,9 +54,7 @@ class AAPMMDatalayerTestCase(TestCase):
                     ]
                 }
             },
-            "post_filter": {
-                "and": [{"range": {"firstcreated": {"gte": "now-7d"}}}]
-            },
+            "post_filter": {"and": [{"range": {"firstcreated": {"gte": "now-7d"}}}]},
             "sort": [{"firstcreated": "desc"}],
             "size": 10,
             "from": 20,
@@ -83,14 +75,10 @@ class AAPMMDatalayerTestCase(TestCase):
 
         self.assertEqual(len(cursor.docs), 1)
         self.assertEqual(cursor.docs[0]["pubstatus"], PUB_STATUS.HOLD)
-        vocabulary_service.find_one_async.assert_awaited_once_with(
-            req=None, _id="crop_sizes"
-        )
+        vocabulary_service.find_one_async.assert_awaited_once_with(req=None, _id="crop_sizes")
 
         search_url = next(
-            str(url)
-            for (method, url) in mocked.requests
-            if method == "POST" and url.path.endswith("/Assets/search")
+            str(url) for (method, url) in mocked.requests if method == "POST" and url.path.endswith("/Assets/search")
         )
         self.assertEqual(
             parse_qs(urlsplit(search_url).query),
@@ -214,9 +202,7 @@ class AAPMMDatalayerTestCase(TestCase):
             return SEARCH_URL if key == "AAP_MM_SEARCH_URL" else "https"
 
         with (
-            patch(
-                "aap_mm.aap_mm_datalayer.get_config", side_effect=config_value
-            ),
+            patch("aap_mm.aap_mm_datalayer.get_config", side_effect=config_value),
             patch(
                 "aap_mm.aap_mm_datalayer.process_file_from_stream",
                 side_effect=[
@@ -273,12 +259,8 @@ class AAPMMDatalayerTestCase(TestCase):
 
 class AAPSearchIngestServiceTestCase(TestCase):
     async def test_fetch_async_awaits_the_backend_raw_fetch(self):
-        backend = Mock(
-            find_one_raw_async=AsyncMock(return_value={"guid": "asset-3"})
-        )
-        service = AAPSearchIngestServiceAsync(
-            datasource=None, backend=backend, source="aapmm"
-        )
+        backend = Mock(find_one_raw_async=AsyncMock(return_value={"guid": "asset-3"}))
+        service = AAPSearchIngestServiceAsync(datasource=None, backend=backend, source="aapmm")
 
         result = await service.fetch_async("asset-3")
 

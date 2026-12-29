@@ -43,9 +43,7 @@ def time_rounder(time: datetime):
     # Get the current time
     current_minute = time.minute
     # Calculate minutes to next half hour or hour
-    minutes_to_next = (
-        (30 - current_minute % 30) if current_minute < 30 else (60 - current_minute)
-    )
+    minutes_to_next = (30 - current_minute % 30) if current_minute < 30 else (60 - current_minute)
     # Calculate the delta time to add
     delta = timedelta(minutes=minutes_to_next)
     # Return the adjusted time
@@ -63,9 +61,7 @@ def write_body(body: StringIO, articles: List[dict]):
         abbreviate_item_body(article)
         body.write("<p><br></p><p><br></p>")
         slugline = article.get("slugline", "")
-        if (article.get("flags") or {}).get(
-            "marked_for_legal"
-        ) and "slugline" in article:
+        if (article.get("flags") or {}).get("marked_for_legal") and "slugline" in article:
             slugline = "Legal: " + article.get("slugline", "")
         city = article.get("dateline", {}).get("located", {}).get("city", "").upper()
         if city:
@@ -162,9 +158,7 @@ async def rolling_broadcast(item, **kwargs):
             updated = 1
 
         urgency = article.get("urgency", 10) or 10
-        version_created_timestamp = calendar.timegm(
-            article.get("versioncreated").timetuple()
-        )
+        version_created_timestamp = calendar.timegm(article.get("versioncreated").timetuple())
 
         # Calculate the weight as a concatenated string
         weight = str(updated) + str(10 - int(urgency)) + str(version_created_timestamp)
@@ -179,9 +173,7 @@ async def rolling_broadcast(item, **kwargs):
     publish = False if "NOPUB" in item.get("slugline", "").upper() else True
 
     updates = {}
-    updates[
-        "headline"
-    ] = f'AAP Rolling News Bulletin {bulletin_time.strftime(" %B %-d, %H%M")}'
+    updates["headline"] = f'AAP Rolling News Bulletin {bulletin_time.strftime(" %B %-d, %H%M")}'
     # Fixed slugline to identify the rolling bulletins
     slugline = "Rolling News Bulletin"
     updates["slugline"] = slugline
@@ -194,9 +186,7 @@ async def rolling_broadcast(item, **kwargs):
 
     body = StringIO()
     # AAP Rolling News Bulletin for Jun 07 at 1400
-    body.write(
-        "<p>AAP Rolling News Bulletin for " + bulletin_time.strftime("%B %-d at %H%M")
-    )
+    body.write("<p>AAP Rolling News Bulletin for " + bulletin_time.strftime("%B %-d at %H%M"))
     body.write("</p>")
     body.write("<p>\u000e</p><p>\u000e</p>")
 
@@ -224,9 +214,7 @@ async def rolling_broadcast(item, **kwargs):
             }
         }
         if time_limit:
-            query["query"]["bool"]["must"].append(
-                {"range": {"versioncreated": {"gte": "now-12H"}}}
-            )
+            query["query"]["bool"]["must"].append({"range": {"versioncreated": {"gte": "now-12H"}}})
             logger.warning("Applying 12 Hour limit")
         else:
             logger.warning("NOT Applying 12 Hour limit")
@@ -252,11 +240,7 @@ async def rolling_broadcast(item, **kwargs):
         finance_stories = []
 
         # Create a set of item_ids that have been rewritten
-        rewritten_ids = {
-            article.get("rewritten_by")
-            for article in articles
-            if "rewritten_by" in article
-        }
+        rewritten_ids = {article.get("rewritten_by") for article in articles if "rewritten_by" in article}
 
         killed_families = await get_killed_families()
 
@@ -265,19 +249,14 @@ async def rolling_broadcast(item, **kwargs):
             if article.get("item_id") in rewritten_ids:
                 continue
             # ignore those killed and their families
-            if (
-                article.get("state") == "killed"
-                or article.get("family_id") in killed_families
-            ):
+            if article.get("state") == "killed" or article.get("family_id") in killed_families:
                 continue
 
             # Sometimes there is an inconsistency in the editor state that kills the function
             try:
                 remove_all_embeds(article)
             except Exception as e:
-                logger.warning(
-                    f"Failed to remove embeds from {article.get('item_id')} Exception {str(e)}"
-                )
+                logger.warning(f"Failed to remove embeds from {article.get('item_id')} Exception {str(e)}")
                 continue
 
             category_codes = get_article_category_codes(article)
@@ -306,9 +285,7 @@ async def rolling_broadcast(item, **kwargs):
             body.write("<p><br></p><p><br></p><p>In sport ...</p>")
             write_body(body, sport_stories)
 
-        body.write(
-            "<p>Ends Bulletin</p><p>Rolling News Desk inquiries : 02 9322 8611</p>"
-        )
+        body.write("<p>Ends Bulletin</p><p>Rolling News Desk inquiries : 02 9322 8611</p>")
 
         updates["body_html"] = body.getvalue()
         updates["word_count"] = get_word_count(updates.get("body_html", ""))
@@ -316,9 +293,7 @@ async def rolling_broadcast(item, **kwargs):
             ed = Editor3Content(updates, reload=True)
             ed.update_item()
         except Exception as e:
-            logger.warning(
-                f"Failed to generate editor state for {item[ID_FIELD]}, Exception {str(e)}"
-            )
+            logger.warning(f"Failed to generate editor state for {item[ID_FIELD]}, Exception {str(e)}")
             pass
 
         body.close()
@@ -331,21 +306,15 @@ async def rolling_broadcast(item, **kwargs):
     if "desk" in kwargs and "stage" in kwargs and publish:
         logger.warning(f"Auto publishing {item.get('_id')} {updates.get('headline')}")
         updates["state"] = "submitted"
-        await get_resource_service("archive").system_update_async(
-            item[ID_FIELD], updates, item
-        )
+        await get_resource_service("archive").system_update_async(item[ID_FIELD], updates, item)
 
         await get_resource_service("archive_publish").patch_async(
             id=item[ID_FIELD],
             updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, "auto_publish": True},
         )
-        return await get_resource_service("archive").find_one_async(
-            req=None, _id=item[ID_FIELD]
-        )
+        return await get_resource_service("archive").find_one_async(req=None, _id=item[ID_FIELD])
     else:
-        logger.warning(
-            f"NOT Auto publishing {item.get('_id')} {updates.get('headline')}"
-        )
+        logger.warning(f"NOT Auto publishing {item.get('_id')} {updates.get('headline')}")
 
     item.update(updates)
     return item

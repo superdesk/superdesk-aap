@@ -21,15 +21,15 @@ async def auto_publish(item, **kwargs):
     :param kwargs:
     :return:
     """
-    await get_resource_service('archive_publish').patch_async(
+    await get_resource_service("archive_publish").patch_async(
         id=item[ID_FIELD],
-        updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, 'auto_publish': True},
+        updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, "auto_publish": True},
     )
     return item
 
 
-name = 'Auto Publish'
-label = 'Auto Publish'
+name = "Auto Publish"
+label = "Auto Publish"
 callback = auto_publish
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

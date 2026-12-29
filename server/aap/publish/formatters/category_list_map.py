@@ -18,23 +18,18 @@ async def get_aap_category_list(category_list):
     :param category_list:
     :return: category list with N replaced with I
     """
-    all_categories = await superdesk.get_resource_service('vocabularies').find_one_async(
-        req=None, _id='categories'
-    )
+    all_categories = await superdesk.get_resource_service("vocabularies").find_one_async(req=None, _id="categories")
     list = []
     for c in category_list:
         qcode = c.get("qcode").upper()
-        if qcode == 'N' and not any(e.get('qcode', None) == 'I' for e in list):
+        if qcode == "N" and not any(e.get("qcode", None) == "I" for e in list):
             list.append(
-                next((x for x in (all_categories or {}).get('items', []) if x.get('qcode').upper() == 'I'), None)
+                next((x for x in (all_categories or {}).get("items", []) if x.get("qcode").upper() == "I"), None)
             )
         else:
-            if not any(e.get('qcode', None) == qcode for e in list):
+            if not any(e.get("qcode", None) == qcode for e in list):
                 list.append(
-                    next(
-                        (x for x in (all_categories or {}).get('items', []) if x.get('qcode').upper() == qcode),
-                        None
-                    )
+                    next((x for x in (all_categories or {}).get("items", []) if x.get("qcode").upper() == qcode), None)
                 )
     return list
 
@@ -46,21 +41,18 @@ async def get_nzn_category_list(category_list):
     :param category_list:
     :return category_list:
     """
-    all_categories = await superdesk.get_resource_service('vocabularies').find_one_async(
-        req=None, _id='categories'
-    )
+    all_categories = await superdesk.get_resource_service("vocabularies").find_one_async(req=None, _id="categories")
     list = []
     for c in category_list:
-        keep_set = {'S', 'T', 'F', 'I'}
+        keep_set = {"S", "T", "F", "I"}
         for k in keep_set:
-            if c.get('qcode').upper() == k and not any(e.get('qcode', None) == k for e in list):
+            if c.get("qcode").upper() == k and not any(e.get("qcode", None) == k for e in list):
                 list.append(
-                    next((x for x in (all_categories or {}).get('items', []) if x.get('qcode').upper() == k), None)
+                    next((x for x in (all_categories or {}).get("items", []) if x.get("qcode").upper() == k), None)
                 )
 
-        if c.get('qcode').upper() not in keep_set \
-                and not any(e.get('qcode', None) == 'N' for e in list):
+        if c.get("qcode").upper() not in keep_set and not any(e.get("qcode", None) == "N" for e in list):
             list.append(
-                next((x for x in (all_categories or {}).get('items', []) if x.get('qcode').upper() == 'N'), None)
+                next((x for x in (all_categories or {}).get("items", []) if x.get("qcode").upper() == "N"), None)
             )
     return list

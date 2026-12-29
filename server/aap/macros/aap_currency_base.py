@@ -17,10 +17,10 @@ from superdesk.core import get_config
 from superdesk.core.web import AsyncHttpClientSessionMixin
 
 
-RATE_SERVICE = 'http://data.fixer.io/api/latest?access_key={}&symbols={}'
-SUFFIX_REGEX = r'((\s*\-?\s*)((mln)|(bln)|(bn)|([mM]illion)|([bB]illion)|[mb]))?\)?'
-SECONDARY_SUFFIX_REGEX = r'(\s*\-?\s*)((mln)|(bln)|(bn)|([mM]illion)|([bB]illion)|[mb])?\)?'
-SYMBOLS = 'USD,AUD,CHF,NZD,CNY,GBP,EUR,JPY'
+RATE_SERVICE = "http://data.fixer.io/api/latest?access_key={}&symbols={}"
+SUFFIX_REGEX = r"((\s*\-?\s*)((mln)|(bln)|(bn)|([mM]illion)|([bB]illion)|[mb]))?\)?"
+SECONDARY_SUFFIX_REGEX = r"(\s*\-?\s*)((mln)|(bln)|(bn)|([mM]illion)|([bB]illion)|[mb])?\)?"
+SYMBOLS = "USD,AUD,CHF,NZD,CNY,GBP,EUR,JPY"
 CACHE_TTL = 43200
 _rate_cache = {}
 
@@ -32,7 +32,7 @@ class CurrencyRatesClient(AsyncHttpClientSessionMixin):
 _http_client = CurrencyRatesClient()
 
 
-def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trailneg=''):
+def to_currency(value, places=2, curr="", sep=",", dp=".", pos="", neg="-", trailneg=""):
     """Convert Decimal to a money formatted string.
 
     places:  required number of places after the decimal point
@@ -57,7 +57,7 @@ def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trai
     '<0.02>'
 
     """
-    q = Decimal(10) ** -places      # 2 places --> '0.01'
+    q = Decimal(10) ** -places  # 2 places --> '0.01'
     sign, digits, exp = value.quantize(q).as_tuple()
     result = []
     digits = list(map(str, digits))
@@ -65,11 +65,11 @@ def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trai
     if sign:
         build(trailneg)
     for _ in range(places):
-        build(next() if digits else '0')
+        build(next() if digits else "0")
     if places:
         build(dp)
     if not digits:
-        build('0')
+        build("0")
     i = 0
     while digits:
         build(next())
@@ -79,11 +79,11 @@ def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trai
             build(sep)
     build(curr)
     build(neg if sign else pos)
-    return ''.join(reversed(result))
+    return "".join(reversed(result))
 
 
 async def get_all_rates():
-    api_key = get_config(str, 'CURRENCY_API_KEY', '')
+    api_key = get_config(str, "CURRENCY_API_KEY", "")
     cached = _rate_cache.get(api_key)
     now = time.monotonic()
     if cached and cached[0] > now:
@@ -95,11 +95,11 @@ async def get_all_rates():
         response.raise_for_status()
         result = json.loads(await response.text())
 
-    if result.get('success') is True:
+    if result.get("success") is True:
         _rate_cache[api_key] = (now + CACHE_TTL, result)
         return result
     else:
-        raise LookupError('Failed to retrieve currency conversion rates')
+        raise LookupError("Failed to retrieve currency conversion rates")
 
 
 def clear_rate_cache():
@@ -109,11 +109,11 @@ def clear_rate_cache():
 async def get_rate(from_currency, to_currency):
     """Get the exchange rate."""
     result = await get_all_rates()
-    if result.get('success') is True:
-        from_value = result.get('rates').get(from_currency)
-        to_value = result.get('rates').get(to_currency)
+    if result.get("success") is True:
+        from_value = result.get("rates").get(from_currency)
+        to_value = result.get("rates").get(to_currency)
     else:
-        raise LookupError('Failed to retrieve currency conversion rate')
+        raise LookupError("Failed to retrieve currency conversion rate")
 
     return Decimal(to_value / from_value)
 
@@ -129,27 +129,27 @@ def update_suffix(value, suffix, precision=0):
     million = Decimal(1000000)
     billion = Decimal(1000000000)
     trillion = Decimal(1000000000000)
-    million_suffixes = ['m', 'mln', 'million']
-    billion_suffixes = ['b', 'bln', 'billion']
+    million_suffixes = ["m", "mln", "million"]
+    billion_suffixes = ["b", "bln", "billion"]
 
     if not suffix:
         if value >= trillion:
             value = value / trillion
-            suffix = 'trillion'
+            suffix = "trillion"
         if value >= billion:
             value = value / billion
-            suffix = 'billion'
+            suffix = "billion"
         if value >= million:
             value = value / million
-            suffix = 'million'
+            suffix = "million"
 
     if (value >= thousand) and suffix in billion_suffixes:
         value = value / thousand
-        suffix = 'trillion'
+        suffix = "trillion"
 
     if (value >= thousand) and suffix in million_suffixes:
         value = value / thousand
-        suffix = 'billion'
+        suffix = "billion"
 
     if precision == 0:
         if value < Decimal(1):
@@ -162,12 +162,11 @@ def update_suffix(value, suffix, precision=0):
 
 def format_output(original, converted, suffix, src_currency):
     """Returns the replacement string for the given original value"""
-    original = original if src_currency is None or src_currency in original \
-        else original.replace('$', src_currency)
+    original = original if src_currency is None or src_currency in original else original.replace("$", src_currency)
     if suffix:
-        return '{} ({} {})'.format(original, converted, suffix)
+        return "{} ({} {})".format(original, converted, suffix)
     else:
-        return '{} ({})'.format(original, converted)
+        return "{} ({})".format(original, converted)
 
 
 def do_conversion(item, rate, currency, search_param, match_index, value_index, suffix_index, src_currency=None):
@@ -190,11 +189,11 @@ def do_conversion(item, rate, currency, search_param, match_index, value_index, 
         value_item = match.group(value_index)
         suffix_item = match.group(suffix_index)
         if match_item and value_item:
-            if ')' in match_item and '(' not in match_item:
+            if ")" in match_item and "(" not in match_item:
                 # clear any trailing parenthesis
-                match_item = re.sub('[)]', '', match_item)
+                match_item = re.sub("[)]", "", match_item)
 
-            from_value = Decimal(re.sub(r'[^\d.]', '', value_item))
+            from_value = Decimal(re.sub(r"[^\d.]", "", value_item))
             precision = abs(from_value.as_tuple().exponent)
             to_value = rate * from_value
             to_value, suffix_item, precision = update_suffix(to_value, suffix_item, precision)

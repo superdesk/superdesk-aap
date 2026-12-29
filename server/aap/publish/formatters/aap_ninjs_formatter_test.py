@@ -26,25 +26,34 @@ TEST_SUBSCRIBER = {
 }
 
 
-@patch('aap.publish.formatters.aap_ninjs_formatter.generate_sequence_number', new_callable=AsyncMock, return_value=1)
+@patch("aap.publish.formatters.aap_ninjs_formatter.generate_sequence_number", new_callable=AsyncMock, return_value=1)
 class AAPNINJSFormatterTest(TestCase):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         self.formatter = AAPNINJSFormatter()
         init_app(self.app)
         self.maxDiff = None
-        await superdesk.get_resource_service('vocabularies').create_async([
-            {
-                "_id": "locators",
-                "display_name": "Locators",
-                "type": "unmanageable",
-                "unique_field": "qcode",
-                "items": [
-                    {"is_active": True, "name": "NSW", "qcode": "NSW", "state": "New South Wales",
-                     "country": "Australia", "world_region": "Oceania", "group": "Australia"},
-                ],
-            }
-        ])
+        await superdesk.get_resource_service("vocabularies").create_async(
+            [
+                {
+                    "_id": "locators",
+                    "display_name": "Locators",
+                    "type": "unmanageable",
+                    "unique_field": "qcode",
+                    "items": [
+                        {
+                            "is_active": True,
+                            "name": "NSW",
+                            "qcode": "NSW",
+                            "state": "New South Wales",
+                            "country": "Australia",
+                            "world_region": "Oceania",
+                            "group": "Australia",
+                        },
+                    ],
+                }
+            ]
+        )
 
     async def test_aap_ninjs(self, _generate_sequence_number):
         article = {
@@ -55,4 +64,4 @@ class AAPNINJSFormatterTest(TestCase):
         }
         seq, doc = (await self.formatter.format(article, TEST_SUBSCRIBER))[0]
         formatted = json.loads(doc)
-        self.assertEqual(formatted['original_item'], '1234')
+        self.assertEqual(formatted["original_item"], "1234")

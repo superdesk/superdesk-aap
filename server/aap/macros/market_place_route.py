@@ -19,25 +19,25 @@ logger = logging.getLogger(__name__)
 
 def market_place_route(item, **kwargs):
     try:
-        if item.get('source', '').upper() == 'REUTERS' or item.get('source', '').upper() == 'RAW':
+        if item.get("source", "").upper() == "REUTERS" or item.get("source", "").upper() == "RAW":
             remove_place_with_no_qcode(item)
             reuters_derive_dateline(item)
 
-        if not item.get('keywords'):
-            item['keywords'] = []
+        if not item.get("keywords"):
+            item["keywords"] = []
 
         # add marketplace keyword
-        item['keywords'].append('marketplace')
+        item["keywords"].append("marketplace")
 
         remove_dateline(item)
         return item
     except Exception:
-        logger.warning('Exception caught in macro: market_place_route_process')
+        logger.warning("Exception caught in macro: market_place_route_process")
         return item
 
 
-name = 'market_place_route'
-label = 'market_place_route'
+name = "market_place_route"
+label = "market_place_route"
 callback = market_place_route
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

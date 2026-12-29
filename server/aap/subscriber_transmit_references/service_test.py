@@ -9,15 +9,11 @@ from .service import SubscriberTransmitReferenceService
 class SubscriberTransmitReferenceServiceTestCase(TestCase):
     def setUp(self):
         super().setUp()
-        self.service = SubscriberTransmitReferenceService(
-            "subscriber_transmit_references", backend=Mock()
-        )
+        self.service = SubscriberTransmitReferenceService("subscriber_transmit_references", backend=Mock())
 
     async def test_insert_update_reference_async_inserts_missing_reference(self):
         with (
-            patch.object(
-                self.service, "find_one_async", new_callable=AsyncMock, return_value=None
-            ) as find_one,
+            patch.object(self.service, "find_one_async", new_callable=AsyncMock, return_value=None) as find_one,
             patch.object(self.service, "post_async", new_callable=AsyncMock) as post,
         ):
             await self.service.insert_update_reference_async(
@@ -48,7 +44,5 @@ class SubscriberTransmitReferenceServiceTestCase(TestCase):
             )
 
         find_one.assert_awaited_once_with(req=None, reference_id="reference-id")
-        patch_reference.assert_awaited_once_with(
-            "reference-document-id", {"extra": {"key": "updated"}}
-        )
+        patch_reference.assert_awaited_once_with("reference-document-id", {"extra": {"key": "updated"}})
         post.assert_not_awaited()

@@ -43,16 +43,14 @@ class BangShowbizParser(NewsMLOneFeedParser):
                 item["subject"] = [
                     {
                         "qcode": self.subject_map[provider.get("current_id")],
-                        "name": subject_codes[
-                            self.subject_map[provider.get("current_id")]
-                        ],
+                        "name": subject_codes[self.subject_map[provider.get("current_id")]],
                     }
                 ]
                 item["body_html"] = (
                     "<p>"
-                    + newsItem.find(
-                        "NewsComponent/ContentItem/DataContent/body/body.content"
-                    ).text.replace("<BR>", "</p><p>")
+                    + newsItem.find("NewsComponent/ContentItem/DataContent/body/body.content").text.replace(
+                        "<BR>", "</p><p>"
+                    )
                     + "</p>"
                 ).replace("\n", "")
 
@@ -64,14 +62,10 @@ class BangShowbizParser(NewsMLOneFeedParser):
     async def parse_newslines(self, item, tree):
         parsed_el = self.parse_elements(tree.find("NewsComponent/NewsLines"))
         item["headline"] = parsed_el.get("HeadLine", "").strip()
-        item["abstract"] = tree.find(
-            "NewsComponent/NewsLines/NewsLine/NewsLineText"
-        ).text.strip()
+        item["abstract"] = tree.find("NewsComponent/NewsLines/NewsLine/NewsLineText").text.strip()
 
         item.setdefault("dateline", {})
-        cities = app.locators.find_cities(
-            country_code=self.COUNTRY_CODE, state_code=self.STATE_CODE
-        )
+        cities = app.locators.find_cities(country_code=self.COUNTRY_CODE, state_code=self.STATE_CODE)
         located = [c for c in cities if c["city"] == self.CITY]
         if len(located) > 0:
             item["dateline"]["located"] = located[0]

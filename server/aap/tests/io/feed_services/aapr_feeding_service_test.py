@@ -68,14 +68,16 @@ class AAPRTestCase(AAPTestCase):
             mocked.get(
                 re.compile(rf"^{re.escape(releases_url)}\?"),
                 payload={
-                    "data": [{
-                        "url": release_url,
-                        "dateline": "SYDNEY, Oct. 16, 2026",
-                        "summary": "Revolutionary breath lozenges - delivering breath that smells like burnt toast.",
-                        "release_id": "b02c6ea1-2d4c-481a-b33a-5d9b5790ced7",
-                        "date": "20261016T043100+0000",
-                        "title": "AAPR launches revolutionary breath lozenges - TOAST",
-                    }]
+                    "data": [
+                        {
+                            "url": release_url,
+                            "dateline": "SYDNEY, Oct. 16, 2026",
+                            "summary": "Revolutionary breath lozenges - delivering breath that smells like burnt toast.",
+                            "release_id": "b02c6ea1-2d4c-481a-b33a-5d9b5790ced7",
+                            "date": "20261016T043100+0000",
+                            "title": "AAPR launches revolutionary breath lozenges - TOAST",
+                        }
+                    ]
                 },
             )
             mocked.get(release_url, payload=release)

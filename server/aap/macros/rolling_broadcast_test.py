@@ -24,8 +24,7 @@ class TestRollingBroadcast(AAPTestCase):
             "headline": "Australian shares rebound from losses at midday",
             "versioncreated": utcnow() - datetime.timedelta(hours=1),
             "body_html": "<p>Finance Story one hour old</p>"
-            + "<p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p>"
-            * 200,
+            + "<p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p><p>1</p>" * 200,
         },
         {
             "_id": "urn:newsml:aap.com.au:2024-05-27T10:01:41.293453:410954b3-3612-49a5-b11f-40b81c2e4a82",
@@ -45,8 +44,7 @@ class TestRollingBroadcast(AAPTestCase):
             "headline": "Aussie rowers bag four World Cup silver medals",
             "versioncreated": utcnow() - datetime.timedelta(hours=1),
             "body_html": "<p>Sport and News Story one hour old and has been rewritten adds weight</p>"
-            + "<p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p>"
-            * 200,
+            + "<p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p><p>2</p>" * 200,
         },
         {
             "_id": "urn:newsml:aap.com.au:2024-05-27T11:26:51.232837:72fda625-011d-41bd-9336-c7e05ac7934e",
@@ -63,8 +61,7 @@ class TestRollingBroadcast(AAPTestCase):
             "headline": "Time 'not on side' for people trapped in PNG landslide",
             "versioncreated": utcnow() - datetime.timedelta(hours=1),
             "body_html": "<p>News one hour old</p>"
-            + "<p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p>"
-            * 200,
+            + "<p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p><p>3</p>" * 200,
         },
         {
             "_id": "urn:newsml:aap.com.au:2024-05-27T11:08:09.739087:6cdefd94-e4ac-4ede-8f21-bc6b1703c96c",
@@ -81,8 +78,7 @@ class TestRollingBroadcast(AAPTestCase):
             "headline": "Cops arrive at Gaza protest as students refuse to budge",
             "versioncreated": utcnow() - datetime.timedelta(hours=4),
             "body_html": "<p>Finance Story four hours old</p>"
-            + "<p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p>"
-            * 200,
+            + "<p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p>" * 200,
         },
         {
             "_id": "urn:newsml:aap.com.au:2024-07-09T08:21:22.215191:ca76857b-199b-41c8-9b91-6b6e210e40d7",
@@ -100,8 +96,7 @@ class TestRollingBroadcast(AAPTestCase):
             "headline": "Cops arrive at Gaza protest as students refuse to budge",
             "versioncreated": utcnow() - datetime.timedelta(hours=2),
             "body_html": "<p>Updated Story 2 hours old</p>"
-            + "<p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p>"
-            * 200,
+            + "<p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p><p>4</p>" * 200,
         },
         {
             "_id": "broadcast-1111",
@@ -185,8 +180,7 @@ class TestRollingBroadcast(AAPTestCase):
                 "headline": "Somthing from Some time ago",
                 "versioncreated": utcnow() - datetime.timedelta(hours=13),
                 "body_html": "<p>Somthing from Some time ago</p>"
-                + "<p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p>"
-                * 200,
+                + "<p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p>" * 200,
             }
         )
         await get_resource_service("published").post_async(with_old_item)
@@ -213,15 +207,12 @@ class TestRollingBroadcast(AAPTestCase):
                 "headline": "Recent story with no Broadcast version",
                 "versioncreated": utcnow() - datetime.timedelta(hours=1),
                 "body_html": "<p>Recent story with no Broadcast version</p>"
-                + "<p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p>"
-                * 200,
+                + "<p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p><p>6</p>" * 200,
             }
         )
         await get_resource_service("published").post_async(with_old_item)
         item = await rolling_broadcast({"slugline": "test"})
-        self.assertNotIn(
-            "Recent story with no Broadcast version", item.get("body_html")
-        )
+        self.assertNotIn("Recent story with no Broadcast version", item.get("body_html"))
 
         item = await rolling_broadcast({"slugline": "NOIDCHECK"})
         self.assertIn("Recent story with no Broadcast version", item.get("body_html"))
@@ -273,9 +264,7 @@ class TestRollingBroadcast(AAPTestCase):
                                     "type": "atomic",
                                     "depth": 0,
                                     "inlineStyleRanges": [],
-                                    "entityRanges": [
-                                        {"offset": 0, "length": 1, "key": 0}
-                                    ],
+                                    "entityRanges": [{"offset": 0, "length": 1, "key": 0}],
                                     "data": {},
                                 },
                                 {

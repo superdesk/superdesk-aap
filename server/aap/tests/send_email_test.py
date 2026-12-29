@@ -1,29 +1,25 @@
 from unittest.mock import patch
 
-from superdesk.emails import (
-    send_user_status_changed_email, send_activity_emails, send_email,
-    send_article_killed_email
-)
+from superdesk.emails import send_user_status_changed_email, send_activity_emails, send_email, send_article_killed_email
 from superdesk.tests import TestCase
 from superdesk.utc import utcnow
 
 
 class SendEmailTestCase(TestCase):
-
     async def test_send_email(self):
         with self.app.mail.record_messages() as outbox:
             assert len(outbox) == 0
-            await send_user_status_changed_email(['test@sd.io'], 'created')
+            await send_user_status_changed_email(["test@sd.io"], "created")
             assert len(outbox) == 1
-            assert outbox[0].subject == 'Your Superdesk account is created'
+            assert outbox[0].subject == "Your Superdesk account is created"
 
     async def test_send_activity_emails_error(self):
-        recipients = ['foo', 'bar']
+        recipients = ["foo", "bar"]
         activities = [
-            {'message': 'error', 'data': {'foo': 1}},
-            {'message': 'error', 'data': {'bar': 1}},
+            {"message": "error", "data": {"foo": 1}},
+            {"message": "error", "data": {"bar": 1}},
         ]
-        with patch.object(send_email, 'delay', return_value=None) as sent:
+        with patch.object(send_email, "delay", return_value=None) as sent:
             await send_activity_emails(activities[0], recipients)
             self.assertEqual(1, sent.call_count)
             await send_activity_emails(activities[0], recipients)
@@ -37,41 +33,31 @@ class SendEmailTestCase(TestCase):
         with self.app.mail.record_messages() as outbox:
             assert len(outbox) == 0
             article = {
-                'headline': 'Rugby world cup cancelled',
-                'place': [{'qcode': 'NSW', 'name': 'NSW'}],
-                'slugline': 'slugline',
-                'dateline': {
-                    'located': {
-                        'city': 'Test, Test'
-                    },
-                    'text': 'Test, Test, July 9 AAP -'
-                },
-                'body_html': 'body',
-                'desk_name': 'New Zealand',
-                'city': 'Test, Test'
+                "headline": "Rugby world cup cancelled",
+                "place": [{"qcode": "NSW", "name": "NSW"}],
+                "slugline": "slugline",
+                "dateline": {"located": {"city": "Test, Test"}, "text": "Test, Test, July 9 AAP -"},
+                "body_html": "body",
+                "desk_name": "New Zealand",
+                "city": "Test, Test",
             }
-            await send_article_killed_email(article, ['test@sd.io'], utcnow())
+            await send_article_killed_email(article, ["test@sd.io"], utcnow())
             self.assertEqual(len(outbox), 1)
-            self.assertEqual(outbox[0].subject, 'Rugby world cup cancelled')
-            self.assertIn('body', outbox[0].body)
+            self.assertEqual(outbox[0].subject, "Rugby world cup cancelled")
+            self.assertIn("body", outbox[0].body)
 
     async def test_send_email_kill_for_AAP(self):
         with self.app.mail.record_messages() as outbox:
             assert len(outbox) == 0
             article = {
-                'place': [{'qcode': 'NSW', 'name': 'NSW'}],
-                'slugline': 'slugline',
-                'dateline': {
-                    'located': {
-                        'city': 'Test, Test'
-                    },
-                    'text': 'Test, Test, July 9 AAP -'
-                },
-                'body_html': 'body',
-                'desk_name': 'Sports',
-                'city': 'Test, Test'
+                "place": [{"qcode": "NSW", "name": "NSW"}],
+                "slugline": "slugline",
+                "dateline": {"located": {"city": "Test, Test"}, "text": "Test, Test, July 9 AAP -"},
+                "body_html": "body",
+                "desk_name": "Sports",
+                "city": "Test, Test",
             }
-            await send_article_killed_email(article, ['test@sd.io'], utcnow())
+            await send_article_killed_email(article, ["test@sd.io"], utcnow())
             self.assertEqual(len(outbox), 1)
-            self.assertEqual(outbox[0].subject, 'Kill Notification')
-            self.assertIn('body', outbox[0].body)
+            self.assertEqual(outbox[0].subject, "Kill Notification")
+            self.assertIn("body", outbox[0].body)

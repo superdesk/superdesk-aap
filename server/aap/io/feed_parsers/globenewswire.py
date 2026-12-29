@@ -19,9 +19,9 @@ from superdesk.metadata.item import FORMAT
 
 
 class GlobeNewsWireNITF(NITFFeedParser):
-    NAME = 'GlobeNewsWire'
+    NAME = "GlobeNewsWire"
 
-    label = 'Globe Newswire NITF Feed Parser'
+    label = "Globe Newswire NITF Feed Parser"
 
     def __init__(self):
         self.MAPPING = {
@@ -37,9 +37,7 @@ class GlobeNewsWireNITF(NITFFeedParser):
             },
             "body_html": self.get_content,
             FORMAT: self.get_format,
-            "anpa_take_key": {
-                "xpath": "head/meta[@name='issuer-name']/@content"
-            },
+            "anpa_take_key": {"xpath": "head/meta[@name='issuer-name']/@content"},
             "version": {"xpath": "head/meta[@name='article-revision']/@content"},
             "headline": self.get_headline,
             "abstract": self.get_abstract,
@@ -55,7 +53,7 @@ class GlobeNewsWireNITF(NITFFeedParser):
         found_dateline = False
         for elem in xml.find("body/body.content"):
             elem_str = etree.tostring(elem, encoding="unicode")
-            if ' (GLOBE NEWSWIRE) --' in elem_str or found_dateline:
+            if " (GLOBE NEWSWIRE) --" in elem_str or found_dateline:
                 found_dateline = True
                 elements.append(elem_str)
         content = "".join(elements)
@@ -63,7 +61,7 @@ class GlobeNewsWireNITF(NITFFeedParser):
             content = etree.tostring(xml.find("body/body.content"), encoding="unicode")
 
         abstract = get_text(content, content="xml")
-        return '<p>' + (abstract if len(abstract) <= 450 else textwrap.wrap(abstract, 447)[0] + "...") + '</p>'
+        return "<p>" + (abstract if len(abstract) <= 450 else textwrap.wrap(abstract, 447)[0] + "...") + "</p>"
 
     def get_content(self, xml):
         cleaner = lxml_html.clean.Cleaner(
@@ -81,36 +79,40 @@ class GlobeNewsWireNITF(NITFFeedParser):
             elements.append(etree.tostring(elem, encoding="unicode"))
         content = "\r\n".join(elements)
 
-        h2 = ''
+        h2 = ""
         if xml.find("body/body.head/hedline/hl2") is not None:
-            h2 = '<p>{}</p>'.format(xml.find("body/body.head/hedline/hl2").text)
+            h2 = "<p>{}</p>".format(xml.find("body/body.head/hedline/hl2").text)
 
         div_start = "<div>"
         div_end = "</div>"
-        return h2 + cleaner.clean_html(div_start + content + div_end)[len(div_start):-len(div_end)]
+        return h2 + cleaner.clean_html(div_start + content + div_end)[len(div_start) : -len(div_end)]
 
     def set_guid(self, xml):
-        return 'globenewswire{}:{}'.format(xml.find("head/docdata/doc-id").attrib['id-string'],
-                                           xml.find("head/meta[@name='article-revision']").attrib["content"])
+        return "globenewswire{}:{}".format(
+            xml.find("head/docdata/doc-id").attrib["id-string"],
+            xml.find("head/meta[@name='article-revision']").attrib["content"],
+        )
 
     def get_thumbnail(self, xml):
         if xml.find("body/body.content/p/a/img[@alt='Primary Logo']") is not None:
             img = xml.find("body/body.content/p/a/img[@alt='Primary Logo']")
-            return {"multimedia": [
-                {
-                    "caption": "Primary Logo",
-                    "seq": "1",
-                    "thumbnailurl": img.attrib["src"],
-                    "type": "photo",
-                    "url": img.attrib["src"],
-                }
-            ]}
+            return {
+                "multimedia": [
+                    {
+                        "caption": "Primary Logo",
+                        "seq": "1",
+                        "thumbnailurl": img.attrib["src"],
+                        "type": "photo",
+                        "url": img.attrib["src"],
+                    }
+                ]
+            }
 
     async def parse(self, xml, provider=None):
         item = await super().parse(xml, provider)
-        item['anpa_category'] = [{'qcode': 'j'}]
-        item['slugline'] = 'GlobeNewswire'
-        item['original_source'] = 'Intrado'
+        item["anpa_category"] = [{"qcode": "j"}]
+        item["slugline"] = "GlobeNewswire"
+        item["original_source"] = "Intrado"
         return item
 
 

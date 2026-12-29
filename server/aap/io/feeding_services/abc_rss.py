@@ -36,8 +36,7 @@ class ABCRSSFeedingService(RSSFeedingService):
                     alt_text = html.escape(data.get("title", "Article thumbnail"))
 
                 img_attrs = (
-                    f"src='{safe_url}' alt='{alt_text}' "
-                    "style='max-width: 100%; height: auto; object-fit: cover;'"
+                    f"src='{safe_url}' alt='{alt_text}' " "style='max-width: 100%; height: auto; object-fit: cover;'"
                 )
 
                 if width:

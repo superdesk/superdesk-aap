@@ -29,29 +29,32 @@ async def update_to_pass_validation(item, **kwargs):
     :return:
     """
     try:
-        lookup = {'act': ITEM_PUBLISH, 'type': CONTENT_TYPE.TEXT}
-        validator = await superdesk.get_resource_service('validators').find_one_async(req=None, **lookup)
+        lookup = {"act": ITEM_PUBLISH, "type": CONTENT_TYPE.TEXT}
+        validator = await superdesk.get_resource_service("validators").find_one_async(req=None, **lookup)
         if validator:
-            max_slugline_len = validator['schema']['slugline']['maxlength']
-            max_headline_len = validator['schema']['headline']['maxlength']
-            item['slugline'] = item['slugline'][:max_slugline_len] \
-                if len(item['slugline']) > max_slugline_len else item['slugline']
-            item['headline'] = item['headline'][:max_headline_len] \
-                if len(item['headline']) > max_headline_len else item['headline']
-        if 'dateline' not in item:
-            cities = app.locators.find_cities(country_code='AU', state_code='NSW')
-            located = [c for c in cities if c['city'].lower() == 'sydney']
+            max_slugline_len = validator["schema"]["slugline"]["maxlength"]
+            max_headline_len = validator["schema"]["headline"]["maxlength"]
+            item["slugline"] = (
+                item["slugline"][:max_slugline_len] if len(item["slugline"]) > max_slugline_len else item["slugline"]
+            )
+            item["headline"] = (
+                item["headline"][:max_headline_len] if len(item["headline"]) > max_headline_len else item["headline"]
+            )
+        if "dateline" not in item:
+            cities = app.locators.find_cities(country_code="AU", state_code="NSW")
+            located = [c for c in cities if c["city"].lower() == "sydney"]
             if located:
-                item['dateline'] = {'date': item['firstcreated'], 'located': located[0]}
-            item['dateline']['source'] = item['source']
-            item['dateline']['text'] = format_dateline_to_locmmmddsrc(located[0], get_date(item['firstcreated']),
-                                                                      source=item['source'])
+                item["dateline"] = {"date": item["firstcreated"], "located": located[0]}
+            item["dateline"]["source"] = item["source"]
+            item["dateline"]["text"] = format_dateline_to_locmmmddsrc(
+                located[0], get_date(item["firstcreated"]), source=item["source"]
+            )
         return item
     except Exception:
-        logging.exception('Test update to pass validation macro exception')
+        logging.exception("Test update to pass validation macro exception")
 
 
-name = 'update to pass validation'
+name = "update to pass validation"
 callback = update_to_pass_validation
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

@@ -21,19 +21,19 @@ class SluglineMapper(FieldMapper):
         :param dict kwargs: keyword args
         :return: if found then the locator as string else None
         """
-        slugline = article.get('slugline', '') or ''
+        slugline = article.get("slugline", "") or ""
 
         # Any Article with genre Explainer gets a locator EXP
-        if [x for x in article.get('genre', []) if x['qcode'] == 'Explainer']:
-            if not article.get('slugline', '').startswith('EXP:'):
-                slugline = 'EXP: {}'.format(article.get('slugline', ''))
+        if [x for x in article.get("genre", []) if x["qcode"] == "Explainer"]:
+            if not article.get("slugline", "").startswith("EXP:"):
+                slugline = "EXP: {}".format(article.get("slugline", ""))
 
         # Any Finance category stories that have a genre of feature
-        if category == 'F' and [x for x in article.get('genre', []) if x['qcode'] == 'Feature']:
-            if not article.get('slugline', '').startswith('FINEX:'):
-                slugline = 'FINEX: {}'.format(article.get('slugline', ''))
+        if category == "F" and [x for x in article.get("genre", []) if x["qcode"] == "Feature"]:
+            if not article.get("slugline", "").startswith("FINEX:"):
+                slugline = "FINEX: {}".format(article.get("slugline", ""))
 
-        if article.get('flags', {}).get('marked_for_legal', False):
-            slugline = 'Legal: {}'.format(slugline)
+        if article.get("flags", {}).get("marked_for_legal", False):
+            slugline = "Legal: {}".format(slugline)
 
-        return slugline[:24] if kwargs.get('truncate', False) else slugline
+        return slugline[:24] if kwargs.get("truncate", False) else slugline

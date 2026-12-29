@@ -20,31 +20,32 @@ logger = logging.getLogger(__name__)
 
 def reuters_route_process(item, **kwargs):
     # only operate on text items
-    if item.get('type') != 'text':
+    if item.get("type") != "text":
         return item
     try:
-        if (item.get('source', '').upper() == 'REUTERS' or item.get('source', '').upper() == 'RAW') and \
-                item.get('state').upper() == 'INGESTED':
+        if (item.get("source", "").upper() == "REUTERS" or item.get("source", "").upper() == "RAW") and item.get(
+            "state"
+        ).upper() == "INGESTED":
             remove_subjects(item)
             remove_place_with_no_qcode(item)
             reuters_derive_dateline(item)
             reuters_remove_text_link(item)
 
             # remove signal from Reuters content
-            item.pop('signal', None)
+            item.pop("signal", None)
 
             # set the category as international news
-            item['anpa_category'] = [{'name': 'International News', 'qcode': 'i'}]
-        elif item.get('source', '').upper() == 'AP' and item.get('state').upper() == 'INGESTED':
+            item["anpa_category"] = [{"name": "International News", "qcode": "i"}]
+        elif item.get("source", "").upper() == "AP" and item.get("state").upper() == "INGESTED":
             remove_anchors(item)
         return item
     except Exception:
-        logger.warning('Exception caught in macro: reuters route process')
+        logger.warning("Exception caught in macro: reuters route process")
         return item
 
 
-name = 'reuters_route_process'
-label = 'reuters_route_process'
+name = "reuters_route_process"
+label = "reuters_route_process"
 callback = reuters_route_process
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"
