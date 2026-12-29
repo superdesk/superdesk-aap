@@ -41,7 +41,7 @@ def _yonhap_derive_dateline(item, **kwargs):
                     break
 
         return item
-    except:
+    except Exception:
         logging.exception('Yonhap dateline macro exception')
 
 

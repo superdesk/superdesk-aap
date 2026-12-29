@@ -11,18 +11,18 @@
 from . import aap_currency_base as currency_base
 
 
-def get_rate():
+async def get_rate():
     """Get NZD to AUD rate."""
     try:
-        return currency_base.get_rate('NZD', 'AUD')
-    except:
+        return await currency_base.get_rate('NZD', 'AUD')
+    except Exception:
         raise LookupError('Failed to retrieve currency conversion rate')
 
 
-def nzd_to_aud(item, **kwargs):
+async def nzd_to_aud(item, **kwargs):
     """Convert NZD to GBP."""
 
-    rate = get_rate()
+    rate = await get_rate()
 
     regex = r'((NZD)|(NZ\$)|(\$NZ))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \
             r'(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \

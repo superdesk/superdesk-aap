@@ -14,7 +14,7 @@ from .currency_test_base_test import CurrencyTestClass
 
 class CurrencyTestCase(CurrencyTestClass):
 
-    def test_chf_to_aud(self):
+    async def test_chf_to_aud(self):
         text = 'This is a Fr 40 note. ' \
                'This is a Fr41 note. ' \
                'This is a Fr(42) note. ' \
@@ -37,7 +37,7 @@ class CurrencyTestCase(CurrencyTestClass):
                'This is a Fr 4000 note. ' \
 
         item = {'body_html': text}
-        res, diff = chf_to_aud(item)
+        res, diff = await chf_to_aud(item)
         self.assertEqual(diff['Fr 40'], 'Fr 40 ($A80)')
         self.assertEqual(diff['Fr41'], 'Fr41 ($A82)')
         self.assertEqual(diff['Fr(42)'], 'Fr(42) ($A84)')

@@ -12,18 +12,18 @@ from . import aap_currency_base as currency_base
 from copy import deepcopy
 
 
-def get_rate():
+async def get_rate():
     """Get GBP to NZD rate."""
     try:
-        return currency_base.get_rate('GBP', 'NZD')
-    except:
+        return await currency_base.get_rate('GBP', 'NZD')
+    except Exception:
         raise LookupError('Failed to retrieve currency conversion rate')
 
 
-def gbp_to_nzd(item, **kwargs):
+async def gbp_to_nzd(item, **kwargs):
     """Convert NZD to GBP."""
 
-    rate = get_rate()
+    rate = await get_rate()
 
     symbol_first_regex = r'([£]|(GBP)|(STG))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \
                          r'(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \

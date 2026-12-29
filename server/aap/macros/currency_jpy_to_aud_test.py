@@ -14,7 +14,7 @@ from .currency_jpy_to_aud import yen_to_aud
 
 class CurrencyTestCase(CurrencyTestClass):
 
-    def test_jpy_to_aud(self):
+    async def test_jpy_to_aud(self):
         self.resp = {'success': True, 'rates': {"AUD": 2.0, "JPY": 1.0}}
         text = 'This is a ¥ 40 note. ' \
                'This is a ¥41 note. ' \
@@ -46,7 +46,7 @@ class CurrencyTestCase(CurrencyTestClass):
                'This is a 100,000 Japanese Yen note. '
 
         item = {'body_html': text}
-        res, diff = yen_to_aud(item)
+        res, diff = await yen_to_aud(item)
         self.assertEqual(diff['¥ 40'], '¥ 40 ($A80)')
         self.assertEqual(diff['¥41'], '¥41 ($A82)')
         self.assertEqual(diff['¥(42)'], '¥(42) ($A84)')

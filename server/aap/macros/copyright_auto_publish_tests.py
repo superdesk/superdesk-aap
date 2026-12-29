@@ -7,8 +7,12 @@
 # For the full copyright and license information, please see the
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
+from copy import deepcopy
 from datetime import datetime
+
+from superdesk import get_resource_service
 from superdesk.tests import TestCase
+
 from .copyright_auto_publish import auto_publish
 
 
@@ -69,23 +73,32 @@ class CopyrightAutoPublishTestCase(TestCase):
         }
     ]
 
-    def setUp(self):
-        self.app.data.insert('desks', self.desks)
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        desk_ids = await get_resource_service('desks').post_async(
+            deepcopy(self.desks)
+        )
+        desk = await get_resource_service('desks').find_one_async(
+            req=None, _id=desk_ids[0]
+        )
+        self.articles = deepcopy(self.articles)
         for article in self.articles:
             article['task'] = {
-                'desk': self.desks[0].get('_id'),
-                'stage': self.desks[0].get('incoming_stage')
+                'desk': desk.get('_id'),
+                'stage': desk.get('incoming_stage')
             }
-        self.app.data.insert('archive', self.articles)
-        self.app.data.insert('validators', self.validators)
+        await get_resource_service('archive').post_async(self.articles)
+        await get_resource_service('validators').post_async(
+            deepcopy(self.validators)
+        )
 
-    def test_copyright_publish(self):
-        item = auto_publish(self.articles[0])
+    async def test_copyright_publish(self):
+        item = await auto_publish(self.articles[0])
         self.assertEqual(item.get('state'), 'published')
         self.assertEqual(item.get('headline'), 'Copyright')
         self.assertEqual(item.get('body_html'), '<p>Copyright 2018 AAP.</p>')
 
-        item = auto_publish(self.articles[1])
+        item = await auto_publish(self.articles[1])
         self.assertEqual(item.get('state'), 'published')
         self.assertEqual(item.get('headline'), 'Copyright')
         self.assertEqual(item.get('body_html'), '<p>Copyright AAP.</p>')

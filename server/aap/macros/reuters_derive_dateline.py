@@ -47,7 +47,7 @@ def reuters_derive_dateline(item, **kwargs):
                     break
 
         return item
-    except:
+    except Exception:
         logging.exception('Reuters dateline macro exception')
 
 

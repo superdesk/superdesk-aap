@@ -12,18 +12,18 @@ from . import aap_currency_base as currency_base
 from copy import deepcopy
 
 
-def get_rate():
+async def get_rate():
     """Get USD to AUD rate."""
     try:
-        return currency_base.get_rate('USD', 'AUD')
-    except:
+        return await currency_base.get_rate('USD', 'AUD')
+    except Exception:
         raise LookupError('Failed to retrieve currency conversion rate')
 
 
-def usd_to_aud(item, **kwargs):
+async def usd_to_aud(item, **kwargs):
     """Convert USD to AUD."""
 
-    rate = get_rate()
+    rate = await get_rate()
 
     symbol_first_regex = r'((\$US)|(\$)|(USD)|(\$US))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \
                          r'(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \

@@ -14,7 +14,7 @@ from .currency_test_base_test import CurrencyTestClass
 
 class CurrencyTestCase(CurrencyTestClass):
 
-    def test_nzd_to_aud(self):
+    async def test_nzd_to_aud(self):
         self.resp = {'success': True, 'rates': {"AUD": 2.0, "NZD": 1.0}}
         text = 'This is a NZ$ 40 note. ' \
                'This is a NZ$41 note. ' \
@@ -42,7 +42,7 @@ class CurrencyTestCase(CurrencyTestClass):
 
         item = {'body_html': text}
         self.clearCache()
-        res, diff = nzd_to_aud(item)
+        res, diff = await nzd_to_aud(item)
         self.clearCache()
         self.assertEqual(diff['NZ$ 40'], 'NZ$ 40 ($A80)')
         self.assertEqual(diff['NZ$41'], 'NZ$41 ($A82)')

@@ -13,7 +13,7 @@ from .currency_usd_to_aud import usd_to_aud
 
 
 class CurrencyTestCase(CurrencyTestClass):
-    def test_usd_to_aud(self):
+    async def test_usd_to_aud(self):
         text = 'This is a $ 40 note. ' \
                'This is a $ 1000 note. ' \
                'This is a $41 note. ' \
@@ -51,7 +51,7 @@ class CurrencyTestCase(CurrencyTestClass):
                'This is a $ 4000 note.' \
 
         item = {'body_html': text}
-        res, diff = usd_to_aud(item)
+        res, diff = await usd_to_aud(item)
         self.assertEqual(diff['$ 40'], '$US 40 ($A80)')
         self.assertEqual(diff['$ 1000'], '$US 1000 ($A2,000)')
         self.assertEqual(diff['$41'], '$US41 ($A82)')

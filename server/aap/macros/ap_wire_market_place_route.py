@@ -23,7 +23,7 @@ def ap_wire_aapx_route(item, **kwargs):
         item['keywords'].append('marketplace')
 
         return item
-    except:
+    except Exception:
         logger.warning('Exception caught in macro: market_place_route_process')
         return item
 

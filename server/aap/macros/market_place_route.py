@@ -31,7 +31,7 @@ def market_place_route(item, **kwargs):
 
         remove_dateline(item)
         return item
-    except:
+    except Exception:
         logger.warning('Exception caught in macro: market_place_route_process')
         return item
 

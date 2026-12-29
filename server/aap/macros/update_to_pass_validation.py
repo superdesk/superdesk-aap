@@ -19,7 +19,7 @@ from apps.publish.content.common import ITEM_PUBLISH
 logger = logging.getLogger(__name__)
 
 
-def update_to_pass_validation(item, **kwargs):
+async def update_to_pass_validation(item, **kwargs):
     """
     This is a test macro that does what is required to ensure that a text item will pass publication validation.
     It is intended to be used to test auto publishing, that is publishing directly from ingest.
@@ -30,10 +30,10 @@ def update_to_pass_validation(item, **kwargs):
     """
     try:
         lookup = {'act': ITEM_PUBLISH, 'type': CONTENT_TYPE.TEXT}
-        validators = superdesk.get_resource_service('validators').get(req=None, lookup=lookup)
-        if validators.count():
-            max_slugline_len = validators[0]['schema']['slugline']['maxlength']
-            max_headline_len = validators[0]['schema']['headline']['maxlength']
+        validator = await superdesk.get_resource_service('validators').find_one_async(req=None, **lookup)
+        if validator:
+            max_slugline_len = validator['schema']['slugline']['maxlength']
+            max_headline_len = validator['schema']['headline']['maxlength']
             item['slugline'] = item['slugline'][:max_slugline_len] \
                 if len(item['slugline']) > max_slugline_len else item['slugline']
             item['headline'] = item['headline'][:max_headline_len] \
@@ -47,7 +47,7 @@ def update_to_pass_validation(item, **kwargs):
             item['dateline']['text'] = format_dateline_to_locmmmddsrc(located[0], get_date(item['firstcreated']),
                                                                       source=item['source'])
         return item
-    except:
+    except Exception:
         logging.exception('Test update to pass validation macro exception')
 
 

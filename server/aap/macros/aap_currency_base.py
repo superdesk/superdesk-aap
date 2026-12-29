@@ -8,19 +8,28 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
-import requests
+import time
 import re
 import json
 from . import macro_replacement_fields
 from decimal import Decimal
-from superdesk.cache import cache
-from flask import current_app as app
+from superdesk.core import get_config
+from superdesk.core.web import AsyncHttpClientSessionMixin
 
 
 RATE_SERVICE = 'http://data.fixer.io/api/latest?access_key={}&symbols={}'
 SUFFIX_REGEX = r'((\s*\-?\s*)((mln)|(bln)|(bn)|([mM]illion)|([bB]illion)|[mb]))?\)?'
 SECONDARY_SUFFIX_REGEX = r'(\s*\-?\s*)((mln)|(bln)|(bn)|([mM]illion)|([bB]illion)|[mb])?\)?'
 SYMBOLS = 'USD,AUD,CHF,NZD,CNY,GBP,EUR,JPY'
+CACHE_TTL = 43200
+_rate_cache = {}
+
+
+class CurrencyRatesClient(AsyncHttpClientSessionMixin):
+    pass
+
+
+_http_client = CurrencyRatesClient()
 
 
 def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trailneg=''):
@@ -55,7 +64,7 @@ def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trai
     build, next = result.append, digits.pop
     if sign:
         build(trailneg)
-    for i in range(places):
+    for _ in range(places):
         build(next() if digits else '0')
     if places:
         build(dp)
@@ -73,20 +82,33 @@ def to_currency(value, places=2, curr='', sep=',', dp='.', pos='', neg='-', trai
     return ''.join(reversed(result))
 
 
-@cache(ttl=43200)
-def get_all_rates():
-    r = requests.get(RATE_SERVICE.format(app.config.get('CURRENCY_API_KEY', ''), SYMBOLS), timeout=5)
-    r.raise_for_status()
-    result = json.loads(r.text)
+async def get_all_rates():
+    api_key = get_config(str, 'CURRENCY_API_KEY', '')
+    cached = _rate_cache.get(api_key)
+    now = time.monotonic()
+    if cached and cached[0] > now:
+        return cached[1]
+
+    url = RATE_SERVICE.format(api_key, SYMBOLS)
+    session = await _http_client.http_session()
+    async with session.get(url) as response:
+        response.raise_for_status()
+        result = json.loads(await response.text())
+
     if result.get('success') is True:
+        _rate_cache[api_key] = (now + CACHE_TTL, result)
         return result
     else:
         raise LookupError('Failed to retrieve currency conversion rates')
 
 
-def get_rate(from_currency, to_currency):
+def clear_rate_cache():
+    _rate_cache.clear()
+
+
+async def get_rate(from_currency, to_currency):
     """Get the exchange rate."""
-    result = get_all_rates()
+    result = await get_all_rates()
     if result.get('success') is True:
         from_value = result.get('rates').get(from_currency)
         to_value = result.get('rates').get(to_currency)

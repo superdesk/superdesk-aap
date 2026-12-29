@@ -8,10 +8,13 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
+import re
+from http import HTTPStatus
+
+from aioresponses import CallbackResult, aioresponses
 from superdesk.tests import TestCase
-from httmock import urlmatch, HTTMock
-import json
-from superdesk.cache import cache
+
+from .aap_currency_base import clear_rate_cache
 
 
 class CurrencyTestClass(TestCase):
@@ -19,19 +22,26 @@ class CurrencyTestClass(TestCase):
             'rates': {"EUR": 1.0, "AUD": 2.0, "USD": 1.0, "NZD": 4.0, "CHF": 1.0, "CNY": 1.0, "GBP": 1.0,
                       "JPY": 1.0}}
 
+    status = 200
+
     def setUp(self):
-        self.setupRemoteSyncMock(self)
+        super().setUp()
+        clear_rate_cache()
+        self.mock = aioresponses()
+        self.mock.start()
+        self.mock.get(
+            re.compile(r"http://data\.fixer\.io/api/latest.*"),
+            callback=self._response_callback,
+            repeat=True,
+        )
+        self.addCleanup(self.mock.stop)
 
-    def setupRemoteSyncMock(self, context):
-        context.mock = HTTMock(*[self.rate_request])
-        context.mock.__enter__()
-
-    @urlmatch(scheme='http', netloc='data.fixer.io', path='/api/latest')
-    def rate_request(self, url, request):
-        resp_bytes = json.dumps(self.resp).encode('UTF-8')
-        return {'status_code': 200,
-                'content': resp_bytes
-                }
+    def _response_callback(self, url, **kwargs):
+        return CallbackResult(
+            status=self.status,
+            payload=self.resp,
+            reason=HTTPStatus(self.status).phrase,
+        )
 
     def clearCache(self):
-        cache.clean()
+        clear_rate_cache()

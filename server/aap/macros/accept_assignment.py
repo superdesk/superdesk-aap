@@ -15,7 +15,7 @@ import superdesk
 logger = logging.getLogger(__name__)
 
 
-def accept_assignment(item, **kwargs):
+async def accept_assignment(item, **kwargs):
     """
     Look for evidence that the item is an assignment acceptance and try to extract an assignment id and assignee id
     Mark the assignment as accepted.
@@ -32,7 +32,7 @@ def accept_assignment(item, **kwargs):
         assignee = found.group(3)
 
         assignment_service = superdesk.get_resource_service('assignments')
-        assignment_service.accept_assignment(assignment, assignee)
+        await assignment_service.accept_assignment(assignment, assignee)
 
     return item
 

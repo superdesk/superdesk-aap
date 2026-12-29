@@ -17,8 +17,8 @@ def remove_subjects(item, **kwargs):
     try:
         item['subject'] = []
         return item
-    except:
-        logger.warn('Exception caught in macro: remove_subjects')
+    except Exception:
+        logger.warning('Exception caught in macro: remove_subjects')
         return item
 
 

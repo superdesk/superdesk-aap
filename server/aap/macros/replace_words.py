@@ -14,7 +14,7 @@ from . import macro_replacement_fields
 from superdesk import get_resource_service
 
 
-def find_and_replace(item, **kwargs):
+async def find_and_replace(item, **kwargs):
     """
     Find and replace words
     :param dict item:
@@ -74,7 +74,7 @@ def find_and_replace(item, **kwargs):
 
         return input_string
 
-    vocab = get_resource_service('vocabularies').find_one(req=None, _id='replace_words')
+    vocab = await get_resource_service('vocabularies').find_one_async(req=None, _id='replace_words')
 
     if vocab:
         replace_words_list = vocab.get('items') or []

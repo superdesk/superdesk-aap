@@ -12,18 +12,18 @@ from . import aap_currency_base as currency_base
 from copy import deepcopy
 
 
-def get_rate():
+async def get_rate():
     """Get GBP to AUD rate."""
     try:
-        return currency_base.get_rate('GBP', 'AUD')
-    except:
+        return await currency_base.get_rate('GBP', 'AUD')
+    except Exception:
         raise LookupError('Failed to retrieve currency conversion rate')
 
 
-def gbp_to_aud(item, **kwargs):
+async def gbp_to_aud(item, **kwargs):
     """Convert AUD to GBP."""
 
-    rate = get_rate()
+    rate = await get_rate()
 
     # matches Symbol-Value-Suffix pattern i.e. GBP 52 mln
     symbol_first_regex = r'([£]|(GBP)|(STG))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \

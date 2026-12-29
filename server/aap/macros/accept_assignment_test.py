@@ -12,11 +12,13 @@ from unittests import AAPTestCase
 from .accept_assignment import accept_assignment
 from bson import ObjectId
 from superdesk.utc import utcnow
+from superdesk import get_resource_service
 
 
 class AcceptAssignmentTestCase(AAPTestCase):
-    def setUp(self):
-        self.app.data.insert('assignments', [
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await get_resource_service('assignments').post_async([
             {
                 "_id": ObjectId("5e4f140db2825eac7796fbb4"),
                 "original_creator": "57bcfc5d1d41c82e8401dcc0",
@@ -46,7 +48,7 @@ class AcceptAssignmentTestCase(AAPTestCase):
                 }
             }
         ])
-        self.app.data.insert('users', [{
+        await get_resource_service('users').post_async([{
             '_id': ObjectId('5b0d58ea1d41c8a4552121f8'),
             'name': 'user1',
             'username': 'user1',
@@ -55,12 +57,14 @@ class AcceptAssignmentTestCase(AAPTestCase):
             'byline': 'User 1'
         }])
 
-    def test_post(self):
+    async def test_post(self):
         item = {'body_html': '<div dir=3D"ltr">This email is being sent to an unmonitored (system) addres'
                              's. If you wish to discuss the details of the assignment further, you should'
                              ' contact a member of the team through other channels.<br>Assignment 5e4f140'
                              'db2825eac7796fbb4 has been accepted by <a href=3D"mailto:vnarayanaswamy@aap'
                              '.com.au">vnarayanaswamy@aap.com.au</a> 5b0d58ea1d41c8a4552121f8.</div>'}
-        accept_assignment(item)
-        assignment = self.app.data.find_one('assignments', None, _id=ObjectId("5e4f140db2825eac7796fbb4"))
+        await accept_assignment(item)
+        assignment = await get_resource_service('assignments').find_one_async(
+            req=None, _id=ObjectId("5e4f140db2825eac7796fbb4")
+        )
         self.assertTrue(assignment.get('accepted'))

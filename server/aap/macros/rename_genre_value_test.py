@@ -8,6 +8,7 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 from superdesk.tests import TestCase
+from superdesk import get_resource_service
 
 from .rename_genre_value import rename_genre_value
 
@@ -18,15 +19,16 @@ class RenameGenreTestCase(TestCase):
                 {'guid': '2', '_id': '2', 'type': 'text',
                  'genre': [{'value': 'b', 'name': 'b'}, {'value': 'c', 'name': 'c'}]}]
 
-    def setUp(self):
-        self.app.data.insert('archive', self.articles)
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await get_resource_service('archive').post_async(self.articles)
 
-    def test_rename_genre(self):
+    async def test_rename_genre(self):
         kwargs = {'repo': 'archive'}
-        rename_genre_value(**kwargs)
-        archive_items = self.app.data.find_all('archive', None)
+        await rename_genre_value(**kwargs)
+        archive_items = [item async for item in await get_resource_service('archive').get_all_async()]
         for item in archive_items:
             if item['_id'] == '1':
                 self.assertDictEqual(item['genre'][0], {'qcode': 'a', 'name': 'a'})
-            if item['_id'] == 2:
+            if item['_id'] == '2':
                 self.assertListEqual(item['genre'], [{'qcode': 'b', 'name': 'b'}, {'qcode': 'c', 'name': 'c'}])

@@ -6,7 +6,8 @@ import calendar
 from eve.utils import ParsedRequest
 from superdesk import get_resource_service
 import json
-from superdesk.utils import config
+from superdesk.core import get_config
+from superdesk.resource_fields import ID_FIELD
 from superdesk.utc import utcnow
 from superdesk.metadata.item import ITEM_STATE, CONTENT_STATE
 from superdesk.text_utils import get_text_word_count, get_text, get_word_count
@@ -26,7 +27,7 @@ def abbreviate_item_body(item: dict):
 
         new_body_html.append("<p>{}</p>".format(para))
         word_count = get_text_word_count("".join(new_body_html))
-        if word_count >= config.MIN_BROADCAST_TEXT_WORD_COUNT:
+        if word_count >= get_config(int, "MIN_BROADCAST_TEXT_WORD_COUNT"):
             if len(new_body_html):
                 item["body_html"] = "".join(new_body_html)
                 item["word_count"] = word_count
@@ -78,7 +79,7 @@ def get_article_category_codes(article: Dict) -> Set:
     return set([c.get("qcode", "").lower() for c in article.get("anpa_category", [])])
 
 
-def get_broadcast_story_parent_ids() -> List:
+async def get_broadcast_story_parent_ids() -> List:
     """
     Get a list of the id's of the stories the broadcast stories have been derived from.
     :return: List of story id's
@@ -102,10 +103,11 @@ def get_broadcast_story_parent_ids() -> List:
     req.args = {"source": json.dumps(query)}
     req.projection = json.dumps({"processed_from": 1})
     req.max_results = 100
-    return [bs.get("processed_from") for bs in list(service.get(req=req, lookup=None))]
+    cursor = await service.get_async(req=req, lookup=None)
+    return [bs.get("processed_from") async for bs in cursor]
 
 
-def get_killed_families() -> Set:
+async def get_killed_families() -> Set:
     """
     Return a set of families with a killed member, so we can exclude any stories with a hint of death
     :return:
@@ -126,10 +128,11 @@ def get_killed_families() -> Set:
     req.args = {"source": json.dumps(query)}
     req.projection = json.dumps({"family_id": 1})
     req.max_results = 100
-    return set(bs.get("family_id") for bs in list(service.get(req=req, lookup=None)))
+    cursor = await service.get_async(req=req, lookup=None)
+    return {bs.get("family_id") async for bs in cursor}
 
 
-def rolling_broadcast(item, **kwargs):
+async def rolling_broadcast(item, **kwargs):
     """
     Rolls up the most recently published broadcast articles into a single article.
     :param item:
@@ -187,7 +190,7 @@ def rolling_broadcast(item, **kwargs):
     updates["priority"] = 6
     updates["urgency"] = 5
 
-    updates["profile"] = _get_profile_id(BROADCAST_PROFILE)
+    updates["profile"] = await _get_profile_id(BROADCAST_PROFILE)
 
     body = StringIO()
     # AAP Rolling News Bulletin for Jun 07 at 1400
@@ -198,7 +201,7 @@ def rolling_broadcast(item, **kwargs):
     body.write("<p>\u000e</p><p>\u000e</p>")
 
     try:
-        ids = get_broadcast_story_parent_ids()
+        ids = await get_broadcast_story_parent_ids()
         service = get_resource_service("published")
         req = ParsedRequest()
         query = {
@@ -236,7 +239,8 @@ def rolling_broadcast(item, **kwargs):
         req.sort = '[("versioncreated", -1),("urgency", 1)]'
         req.args = {"source": json.dumps(query)}
         req.max_results = 100
-        articles = list(service.get(req=req, lookup=None))
+        cursor = await service.get_async(req=req, lookup=None)
+        articles = [article async for article in cursor]
 
         articles.sort(key=sort_weight, reverse=True)
 
@@ -254,7 +258,7 @@ def rolling_broadcast(item, **kwargs):
             if "rewritten_by" in article
         }
 
-        killed_families = get_killed_families()
+        killed_families = await get_killed_families()
 
         for article in articles:
             # check if the article is in the list of rewritten ones, if it is then ignore the article
@@ -313,7 +317,7 @@ def rolling_broadcast(item, **kwargs):
             ed.update_item()
         except Exception as e:
             logger.warning(
-                f"Failed to generate editor state for {item[config.ID_FIELD]}, Exception {str(e)}"
+                f"Failed to generate editor state for {item[ID_FIELD]}, Exception {str(e)}"
             )
             pass
 
@@ -327,16 +331,16 @@ def rolling_broadcast(item, **kwargs):
     if "desk" in kwargs and "stage" in kwargs and publish:
         logger.warning(f"Auto publishing {item.get('_id')} {updates.get('headline')}")
         updates["state"] = "submitted"
-        get_resource_service("archive").system_update(
-            item[config.ID_FIELD], updates, item
+        await get_resource_service("archive").system_update_async(
+            item[ID_FIELD], updates, item
         )
 
-        get_resource_service("archive_publish").patch(
-            id=item[config.ID_FIELD],
+        await get_resource_service("archive_publish").patch_async(
+            id=item[ID_FIELD],
             updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, "auto_publish": True},
         )
-        return get_resource_service("archive").find_one(
-            req=None, _id=item[config.ID_FIELD]
+        return await get_resource_service("archive").find_one_async(
+            req=None, _id=item[ID_FIELD]
         )
     else:
         logger.warning(

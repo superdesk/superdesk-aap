@@ -20,8 +20,8 @@ def remove_place_with_no_qcode(item, **kwargs):
                 if 'qcode' not in p:
                     item.get('place').remove(p)
         return item
-    except:
-        logger.warn('Exception caught in macro: remove_place_with_no_qcode')
+    except Exception:
+        logger.warning('Exception caught in macro: remove_place_with_no_qcode')
         return item
 
 

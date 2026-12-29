@@ -8,6 +8,7 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 from superdesk.tests import TestCase
+from superdesk import get_resource_service
 
 from .clean_keywords import clean_keywords
 
@@ -28,13 +29,14 @@ class CleanKeywordsTestCase(TestCase):
                 {'guid': '7', '_id': '7', 'type': 'text', 'keywords': ['Student', 'Crime', 'Police', 'Missing']},
                 {'guid': '8', '_id': '8', 'type': 'text', 'keywords': ['Student', 'Crime', 'Police', 'Missing']}]
 
-    def setUp(self):
-        self.app.data.insert('archive', self.articles)
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await get_resource_service('archive').post_async(self.articles)
 
-    def test_clear_keywords(self):
+    async def test_clear_keywords(self):
         kwargs = {'repo': 'archive'}
-        clean_keywords(**kwargs)
-        archive_items = self.app.data.find_all('archive', None)
+        await clean_keywords(**kwargs)
+        archive_items = [item async for item in await get_resource_service('archive').get_all_async()]
         for item in archive_items:
             if item['guid'].find('aapimage') >= 0:
                 self.assertEqual(item['keywords'], [])

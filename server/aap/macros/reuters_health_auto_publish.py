@@ -31,7 +31,7 @@ def reuters_health_auto_publish(item, **kwargs):
                                          key=lambda s: 0 if s.get('qcode').startswith('07') else 1)
 
         return item
-    except:
+    except Exception:
         logger.warning('Exception caught in macro: reuters route process')
         return item
 

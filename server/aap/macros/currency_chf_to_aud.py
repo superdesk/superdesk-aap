@@ -12,18 +12,18 @@ from . import aap_currency_base as currency_base
 from copy import deepcopy
 
 
-def get_rate():
+async def get_rate():
     """Get CHF to AUD rate."""
     try:
-        return currency_base.get_rate('CHF', 'AUD')
-    except:
+        return await currency_base.get_rate('CHF', 'AUD')
+    except Exception:
         raise LookupError('Failed to retrieve currency conversion rate')
 
 
-def chf_to_aud(item, **kwargs):
+async def chf_to_aud(item, **kwargs):
     """Convert CHF to AUD."""
 
-    rate = kwargs.get('rate') or get_rate()
+    rate = kwargs.get('rate') or await get_rate()
 
     symbol_first_regex = r'((Fr)|(CHF))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \
                          r'(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \

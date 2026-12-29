@@ -14,7 +14,7 @@ from .currency_euro_to_aud import euro_to_aud
 
 class CurrencyTestCase(CurrencyTestClass):
 
-    def test_gbp_to_aud(self):
+    async def test_gbp_to_aud(self):
         text = 'This is a € 40 note. ' \
                'This is a €41 note. ' \
                'This is a €(42) note. ' \
@@ -44,7 +44,7 @@ class CurrencyTestCase(CurrencyTestClass):
                'Here is 52 million euros spend it wisely. ' \
 
         item = {'body_html': text}
-        res, diff = euro_to_aud(item)
+        res, diff = await euro_to_aud(item)
         self.assertEqual(diff['€ 40'], '€ 40 ($A80)')
         self.assertEqual(diff['€41'], '€41 ($A82)')
         self.assertEqual(diff['€(42)'], '€(42) ($A84)')
