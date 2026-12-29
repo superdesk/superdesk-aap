@@ -9,12 +9,12 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 
-from superdesk.tests.environment import setup_before_scenario
+from superdesk.tests.environment import setup_before_all, before_scenario as base_before_scenario, before_feature  # noqa
 from app import get_app
 from settings import INSTALLED_APPS, MACROS_MODULE
 
 
-def before_scenario(context, scenario):
+def before_all(context):
     config = {
         "INSTALLED_APPS": INSTALLED_APPS,
         "ELASTICSEARCH_FORCE_REFRESH": True,
@@ -22,8 +22,13 @@ def before_scenario(context, scenario):
         "STATISTICS_MONGO_DBNAME": "sptests",
         "STATISTICS_ELASTIC_INDEX": "sptest_statistics",
     }
+    setup_before_all(context, config, app_factory=get_app)
+
+
+def before_scenario(context, scenario):
     if "local" in scenario.effective_tags and not context.config.userdata.getbool(
         "local"
     ):
         scenario.skip("Skipped unless -D local=true is passed")
-    setup_before_scenario(context, scenario, config, app_factory=get_app)
+    else:
+        base_before_scenario(context, scenario)
