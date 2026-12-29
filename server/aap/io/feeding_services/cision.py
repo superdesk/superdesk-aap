@@ -9,24 +9,25 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 import logging
-import requests
 import json
-import arrow
-import superdesk
 import html
 import textwrap
 import lxml.html as lxml_html
-from eve.utils import config
 from datetime import datetime, timedelta
 from copy import deepcopy
+
+import superdesk
+from superdesk.core.utils import str_to_date
+from superdesk.resource_fields import ID_FIELD
 from superdesk.io.registry import register_feeding_service
 from superdesk.io.feeding_services.http_base_service import HTTPFeedingServiceBase
 from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE
 from superdesk.utc import utcnow
 from superdesk.io.iptc import subject_codes
 from superdesk.text_utils import get_text
-from superdesk.emails import send_email
-from flask import current_app as app, render_template
+from superdesk.core import get_config
+from superdesk.core.emails import send_email
+from superdesk.flask import render_template
 
 
 logger = logging.getLogger(__name__)
@@ -59,8 +60,6 @@ class CisionFeedingService(HTTPFeedingServiceBase):
         {"id": "last_release_id", "type": "text", "label": "Id of the last processed release", "readonly": True}
 
     ]
-
-    session = None
 
     subject_map = {
         "ACC": "04016001",  # Accounting News, Issues
@@ -148,47 +147,50 @@ class CisionFeedingService(HTTPFeedingServiceBase):
             if not provider.get("config", {}).get("token"):
                 return False
 
-            if utcnow() < arrow.get(provider.get("config", {}).get("token_expiry"), "YYYYMMDDTHHmmss").datetime:
+            token_expiry = str_to_date((provider.get("config") or {}).get("token_expiry"))
+            if token_expiry and utcnow() < token_expiry:
                 return True
         except Exception as ex:
             logger.exception(ex)
         return False
 
-    def _login(self, provider):
-
-        r = self.session.post(
+    async def _login(self, provider):
+        session = await self.http_session()
+        async with session.post(
             url=provider.get("config", {}).get("login_api_url"),
             json={
                 "login": provider.get("config", {}).get("username"),
                 "pwd": provider.get("config", {}).get("password"),
             },
-            headers={"X-Client": provider.get("config", {}).get("username"),
-                     "User-Agent": "AustralianAssociatedPress"},
-            timeout=self.HTTP_TIMEOUT
-        )
-        r.raise_for_status()
-        return r
+            headers={
+                "X-Client": provider.get("config", {}).get("username"),
+                "User-Agent": "AustralianAssociatedPress",
+            },
+        ) as response:
+            response.raise_for_status()
+            return await response.text()
 
-    def config_test(self, provider=None):
+    async def _test(self, provider):
         """
         Ensure that the credentials and at least the login URL are OK
         :param provider:
         :return:
         """
-        if not self.session:
-            self.session = requests.Session()
-        self._login(provider)
-        self.session.close()
+        self.provider = provider
+        await self._login(provider)
 
-    def _update(self, provider, update):
+    async def _update(self, provider, update):
         self.provider = provider
         provider["config"]["auth_required"] = False
         locator_map = {m['geocode']: m['qcode'] for m in
-                       superdesk.get_resource_service('vocabularies').find_one(req=None,
-                                                                               _id='prnnewswire_location_map').get(
+                       (await superdesk.get_resource_service('vocabularies').find_one_async(
+                           req=None, _id='prnnewswire_location_map'
+                       )).get(
                            "items", [])}
         locators = {m['qcode']: m for m in
-                    superdesk.get_resource_service('vocabularies').find_one(req=None, _id='locators').get("items", [])}
+                    (await superdesk.get_resource_service('vocabularies').find_one_async(
+                        req=None, _id='locators'
+                    )).get("items", [])}
         cleaner = lxml_html.clean.Cleaner(
             scripts=True,
             javascript=True,
@@ -201,19 +203,14 @@ class CisionFeedingService(HTTPFeedingServiceBase):
                         "height", "width", "frameborder", "scrolling", "loading"],
         )
 
-        if not self.session:
-            self.session = requests.Session()
-
         if not self._valid_token(provider):
-            r = self._login(provider)
-
-            auth_details = json.loads(r.text)
+            auth_details = json.loads(await self._login(provider))
             provider["config"]["token"] = auth_details.get("auth_token")
             provider["config"]["token_expiry"] = auth_details.get("expires")
             # save the token
-            superdesk.get_resource_service('ingest_providers').system_update(provider[config.ID_FIELD],
-                                                                             updates={'config': provider["config"]},
-                                                                             original=provider)
+            await superdesk.get_resource_service('ingest_providers').system_update_async(
+                provider[ID_FIELD], updates={'config': provider["config"]}, original=provider
+            )
 
         start_date = (
             provider.get("last_item_update").strftime("%Y%m%dT%H%M%S%z")
@@ -224,25 +221,25 @@ class CisionFeedingService(HTTPFeedingServiceBase):
         headers = {"Authorization": "Bearer " + provider.get("config", {}).get("token"),
                    "X-Client": provider.get("config", {}).get("username"), "User-Agent": "AustralianAssociatedPress"}
         try:
-            r = self.session.get(
+            async with self.get(
                 url=self.provider.get("config", {}).get("releases_api_url"),
                 headers=headers,
                 params={"mod_startdate": start_date, "mod_enddate": datetime.utcnow().strftime("%Y%m%dT%H%M%S+0000"),
                         "fields": "title|date|release_id|company|summary|dateline", "show_del": "true"},
-                timeout=self.HTTP_TIMEOUT
-            )
-            r.raise_for_status()
+            ) as response:
+                response.raise_for_status()
+                releases_data = await response.text()
         # on any exception clear the token to start fresh next time
         except Exception as exc:
             provider["config"]["token"] = None
             provider["config"]["token_expiry"] = None
-            superdesk.get_resource_service('ingest_providers').system_update(provider[config.ID_FIELD],
-                                                                             updates={'config': provider["config"]},
-                                                                             original=provider)
+            await superdesk.get_resource_service('ingest_providers').system_update_async(
+                provider[ID_FIELD], updates={'config': provider["config"]}, original=provider
+            )
             logger.exception(exc)
             return []
 
-        releases = json.loads(r.text)
+        releases = json.loads(releases_data)
         items = []
         # sort the entries so most recent is last and we ingest them in order
         entrys = sorted(releases.get("data", []), key=lambda d: d['date'])
@@ -255,15 +252,16 @@ class CisionFeedingService(HTTPFeedingServiceBase):
                     if provider.get("config", {}).get("last_deleted_release_id") == entry.get("release_id"):
                         continue
 
-                    kill_item = superdesk.get_resource_service('archive').find_one(req=None,
-                                                                                   ingest_id="cision{}".format(
-                                                                                       entry.get("release_id")))
+                    kill_item = await superdesk.get_resource_service('archive').find_one_async(
+                        req=None, ingest_id="cision{}".format(entry.get("release_id"))
+                    )
                     if kill_item:
                         if kill_item.get("pubstatus") == 'usable':
                             updates = {"auto_publish": True, "headline": entry.get("title", ""),
                                        "body_html": entry.get("summary", ""), "abstract": entry.get("title", "")}
-                            superdesk.get_resource_service('archive_unpublish').patch(id=kill_item[config.ID_FIELD],
-                                                                                      updates=updates)
+                            await superdesk.get_resource_service('archive_unpublish').patch_async(
+                                id=kill_item[ID_FIELD], updates=updates
+                            )
                         else:
                             continue
                     else:
@@ -271,22 +269,21 @@ class CisionFeedingService(HTTPFeedingServiceBase):
                     if provider["config"].get("kill_email"):
                         data = deepcopy(entry)
                         data['warning'] = "Warning Kill not published for story" if kill_item is None else None
-                        html_body = render_template("cision_delete_email.html", **data)
+                        html_body = await render_template("cision_delete_email.html", **data)
                         data['summary'] = get_text(data.get('summary', ''), content="html")
-                        text_body = render_template("cision_delete_email.txt", **data)
-                        send_email(subject="CISION: {}".format(entry.get("title")),
-                                   sender=app.config["ADMINS"][0],
-                                   recipients=[r.strip() for r in provider["config"]["kill_email"].split(";") if
-                                               r.strip()],
-                                   html_body=html_body,
-                                   text_body=text_body
-                                   )
+                        text_body = await render_template("cision_delete_email.txt", **data)
+                        await send_email(
+                            subject="CISION: {}".format(entry.get("title")),
+                            sender=get_config(list, "ADMINS")[0],
+                            recipients=[r.strip() for r in provider["config"]["kill_email"].split(";") if r.strip()],
+                            html_body=html_body,
+                            text_body=text_body
+                        )
                     # Save the id of the delete so we can avoid processing it again
                     provider["config"]["last_deleted_release_id"] = entry.get("release_id")
-                    superdesk.get_resource_service('ingest_providers').system_update(provider[config.ID_FIELD],
-                                                                                     updates={
-                                                                                         'config': provider["config"]},
-                                                                                     original=provider)
+                    await superdesk.get_resource_service('ingest_providers').system_update_async(
+                        provider[ID_FIELD], updates={'config': provider["config"]}, original=provider
+                    )
 
                     continue
             except Exception as exc:
@@ -298,13 +295,14 @@ class CisionFeedingService(HTTPFeedingServiceBase):
                 continue
 
             logger.info("Requesting {}".format(entry.get("url")))
-            r = self.session.get(url=entry.get('url'), headers=headers)
             try:
-                r.raise_for_status()
+                async with self.get(url=entry.get('url'), headers=headers) as response:
+                    response.raise_for_status()
+                    release_text = await response.text()
             except Exception as exc:
                 logger.exception(exc)
                 continue
-            release = json.loads(r.text)
+            release = json.loads(release_text)
             data = release.get("data", {})
             item["uri"] = entry.get("url")
             item['slugline'] = 'PRNewswire'
@@ -355,15 +353,11 @@ class CisionFeedingService(HTTPFeedingServiceBase):
 
             items.append(item)
 
-        if self .session:
-            self.session.close()
-
         if len(entrys) and provider.get("config", {}).get("last_release_id") != entrys[-1].get("release_id"):
             provider["config"]["last_release_id"] = entrys[-1].get("release_id")
-            superdesk.get_resource_service('ingest_providers').system_update(provider[config.ID_FIELD],
-                                                                             updates={
-                                                                                 'config': provider["config"]},
-                                                                             original=provider)
+            await superdesk.get_resource_service('ingest_providers').system_update_async(
+                provider[ID_FIELD], updates={'config': provider["config"]}, original=provider
+            )
 
         return [items]
 

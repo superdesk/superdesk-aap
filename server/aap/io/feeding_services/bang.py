@@ -10,7 +10,6 @@
 import logging
 
 import lxml.etree
-import requests
 
 from superdesk.errors import AlreadyExistsError
 from superdesk.io.feeding_services.http_base_service import HTTPFeedingServiceBase
@@ -29,8 +28,6 @@ class BangFeedingService(HTTPFeedingServiceBase):
     label = "Bang Showbiz"
 
     HTTP_AUTH = False
-
-    session = None
 
     # configuration fields for the source url's
     fields = [
@@ -55,11 +52,8 @@ class BangFeedingService(HTTPFeedingServiceBase):
     def _config_test(provider=None):
         return True
 
-    def _update(self, provider, update):
-        if not self.session:
-            self.session = requests.Session()
-
-        parser = self.get_feed_parser(provider)
+    async def _update(self, provider, update):
+        parser = await self.get_feed_parser(provider)
 
         items = []
         for src in self.fields:
@@ -68,13 +62,14 @@ class BangFeedingService(HTTPFeedingServiceBase):
                 feed_items = None
                 provider["current_id"] = src.get("id")
                 try:
-                    r = self.session.get(current_url)
-                    r.raise_for_status()
+                    async with self.get(url=current_url) as response:
+                        response.raise_for_status()
+                        content = await response.read()
 
                     # Set the parser to be more tolerant due to stray quotes we get in attributes at times
                     xml_parser = lxml.etree.XMLParser(recover=True)
-                    xml = lxml.etree.fromstring(r.content, xml_parser)
-                    feed_items = parser.parse(xml, provider=provider)
+                    xml = lxml.etree.fromstring(content, xml_parser)
+                    feed_items = await parser.parse(xml, provider=provider)
                 except lxml.etree.XMLSyntaxError:
                     logger.exception(f"Syntax error parsing {current_url}")
                 # Anything goes wrong we log it and swallow it, so one bad feed doesn't kill them all!
@@ -83,9 +78,6 @@ class BangFeedingService(HTTPFeedingServiceBase):
 
                 if feed_items:
                     items.append(feed_items)
-
-        if self.session:
-            self.session.close()
 
         return items
 
