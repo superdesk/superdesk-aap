@@ -19,6 +19,12 @@ module.exports = function(grunt) {
             change_profile: 1
         },
 
+        authoring: {
+            panels: {
+                sendTo: {publishSchedule: true}
+            }
+        },
+
         features: {
             elasticHighlight: 1,
             swimlane: {defaultNumberOfColumns: 4},
