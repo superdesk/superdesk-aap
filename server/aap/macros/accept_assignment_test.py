@@ -18,6 +18,7 @@ from superdesk import get_resource_service
 class AcceptAssignmentTestCase(AAPTestCase):
     async def asyncSetUp(self):
         await super().asyncSetUp()
+        id_prefix = "urn:newsml:localhost:2020-01-09T13:38:55.038020"
         await get_resource_service("assignments").post_async(
             [
                 {
@@ -32,8 +33,8 @@ class AcceptAssignmentTestCase(AAPTestCase):
                     },
                     "type": "assignment",
                     "description_text": None,
-                    "planning_item": "urn:newsml:localhost:2020-01-09T13:38:55.038020:74bd445f-fb28-4135-b4a1-2143b5308a1c",
-                    "coverage_item": "urn:newsml:localhost:2020-01-09T13:38:56.294369:a275ef88-b67c-44f8-a850-775b6e8c6bc5",
+                    "planning_item": f"{id_prefix}:74bd445f-fb28-4135-b4a1-2143b5308a1c",
+                    "coverage_item": f"{id_prefix}:a275ef88-b67c-44f8-a850-775b6e8c6bc5",
                     "assigned_to": {
                         "assignor_desk": "57bcfc5d1d41c82e8401dcc0",
                         "assigned_date_desk": "2020-01-09T02:38:56.000Z",

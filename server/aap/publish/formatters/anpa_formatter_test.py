@@ -354,12 +354,12 @@ class ANPAFormatterTest(TestCase):
         item = self.article.copy()
         item.update(
             {
-                "body_html": "<p>Dental materials maker and marketer SDI has boosted its shares after reporting a lift in"
-                " sales, with improvements across Europe, Brazil and North America.</p>"
+                "body_html": "<p>Dental materials maker and marketer SDI has boosted its shares after reporting a lift"
+                " in sales, with improvements across Europe, Brazil and North America.</p>"
                 '<p>SDI&nbsp;<span style="background-color: transparent;">reported a 7.8 per cent lift in unaudited'
                 " sales to $74 million for the year to June 30, 2016 on Monday, up from $68.7 million a year "
-                "earlier.</span></p><p>The company said it expected to report a post-tax profit of between $7.2 million "
-                "and $7.8 million when it releases its full-year results on August 29.</p><p>Shares in SDI gained "
+                "earlier.</span></p><p>The company said it expected to report a post-tax profit of between $7.2 million"
+                " and $7.8 million when it releases its full-year results on August 29.</p><p>Shares in SDI gained "
                 "6.5 cents - a 12.2 per cent increase - to close at 59.5 cents on Monday.</p>"
             }
         )
@@ -379,8 +379,8 @@ class ANPAFormatterTest(TestCase):
                 " sales, with improvements across Europe, Brazil and North America.</p>"
                 '<p>SDI&nbsp;<span style="background-color: transparent;">reported a 7.8 per cent lift in unaudited'
                 " sales to $74 million for the year to June 30, 2016 on Monday, up from $68.7 million a year "
-                "earlier.</span></p><p>The company said it expected to report a post-tax profit of between $7.2 million "
-                "and $7.8 million when it releases its full-year results on August 29.</p><p>Shares in SDI gained "
+                "earlier.</span></p><p>The company said it expected to report a post-tax profit of between $7.2 million"
+                " and $7.8 million when it releases its full-year results on August 29.</p><p>Shares in SDI gained "
                 "6.5 cents - a 12.2 per cent increase - to close at 59.5 cents on Monday.</p>"
             }
         )

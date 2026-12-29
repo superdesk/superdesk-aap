@@ -65,6 +65,7 @@ class AAPRTestCase(AAPTestCase):
                 PROVIDER["config"]["login_api_url"],
                 payload={"auth_token": "token", "expires": "20261020T041827+0000"},
             )
+            summary = "Revolutionary breath lozenges - delivering breath that smells like burnt toast."
             mocked.get(
                 re.compile(rf"^{re.escape(releases_url)}\?"),
                 payload={
@@ -72,7 +73,7 @@ class AAPRTestCase(AAPTestCase):
                         {
                             "url": release_url,
                             "dateline": "SYDNEY, Oct. 16, 2026",
-                            "summary": "Revolutionary breath lozenges - delivering breath that smells like burnt toast.",
+                            "summary": summary,
                             "release_id": "b02c6ea1-2d4c-481a-b33a-5d9b5790ced7",
                             "date": "20261016T043100+0000",
                             "title": "AAPR launches revolutionary breath lozenges - TOAST",
