@@ -8,15 +8,22 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
+from contextvars import ContextVar
+from datetime import datetime, timedelta
+
+from superdesk import get_resource_service
+from superdesk.core import get_config
 from superdesk.resource import Resource
 from superdesk.errors import SuperdeskApiError
 
 from analytics.base_report import BaseReportService
 from analytics.chart_config import SDChart, ChartConfig
-from analytics.common import get_utc_offset_in_minutes, REPORT_CONFIG, CHART_TYPES
-
-from flask import current_app as app
-from datetime import datetime, timedelta
+from analytics.common import (
+    get_utc_offset_in_minutes,
+    relative_to_absolute_datetime,
+    REPORT_CONFIG,
+    CHART_TYPES,
+)
 
 
 class SMSReportResource(Resource):
@@ -29,6 +36,8 @@ class SMSReportResource(Resource):
 
 
 class SMSReportService(BaseReportService):
+    _stages_to_exclude = ContextVar('sms_report_stages_to_exclude', default=())
+
     repos = ['published', 'archived']
     aggregations = {
         'sms': {
@@ -55,6 +64,60 @@ class SMSReportService(BaseReportService):
         }
     }
 
+    async def get_async(self, req, **lookup):
+        if self.exclude_stages_with_global_read_off:
+            stages = await get_resource_service('stages').get_stages_by_visibility_async(is_visible=False)
+            excluded_stages = [str(stage['_id']) for stage in stages]
+        else:
+            excluded_stages = []
+
+        token = self._stages_to_exclude.set(excluded_stages)
+        try:
+            return await super().get_async(req, **lookup)
+        finally:
+            self._stages_to_exclude.reset(token)
+
+    def get_stages_to_exclude(self):
+        return list(self._stages_to_exclude.get())
+
+    def _get_histogram_aggregation(self, interval, args, aggregations):
+        params = args.get('params') or {}
+        lt, gte, time_zone = self._es_get_date_filters(params)
+
+        offset = 0
+        if interval == 'week':
+            start_of_week = get_config(int, 'START_OF_WEEK', 0)
+            if start_of_week == 0:
+                offset = -24
+            elif start_of_week > 1:
+                offset = (start_of_week - 1) * 24
+
+        if lt.startswith('now'):
+            extended_bounds = {
+                'max': relative_to_absolute_datetime(lt, '%Y-%m-%dT%H:%M:%S'),
+                'min': relative_to_absolute_datetime(gte, '%Y-%m-%dT%H:%M:%S'),
+            }
+        else:
+            extended_bounds = {
+                'min': gte[:-5],
+                'max': lt[:-5],
+            }
+
+        return {
+            'dates': {
+                'date_histogram': {
+                    'field': self.histogram_source_field,
+                    'interval': interval,
+                    'time_zone': time_zone,
+                    'min_doc_count': 0,
+                    'offset': '{}h'.format(offset),
+                    'extended_bounds': extended_bounds,
+                    'format': "yyyy-MM-dd'T'HH:mm:ss",
+                },
+                'aggs': aggregations,
+            }
+        }
+
     def _get_request_or_lookup(self, req, **lookup):
         args = super()._get_request_or_lookup(req, **lookup)
 
@@ -65,7 +128,7 @@ class SMSReportService(BaseReportService):
 
         return args
 
-    def generate_report(self, docs, args):
+    async def generate_report(self, docs, args):
         agg_buckets = self.get_aggregation_buckets(getattr(docs, 'hits'), ['dates'])
         date_buckets = agg_buckets.get('dates') or {}
 
@@ -98,9 +161,9 @@ class SMSReportService(BaseReportService):
 
         return report
 
-    def generate_highcharts_config(self, docs, args):
+    async def generate_highcharts_config(self, docs, args):
         params = args.get('params') or {}
-        report = self.generate_report(docs, args)
+        report = await self.generate_report(docs, args)
         histogram = params.get('histogram') or {}
         interval = histogram.get('interval') or 'daily'
         point_interval = report.get('interval')
@@ -137,7 +200,7 @@ class SMSReportService(BaseReportService):
                 title=title,
                 subtitle=subtitle,
                 chart_type='highcharts',
-                start_of_week=app.config.get('START_OF_WEEK') or 0,
+                start_of_week=get_config(int, 'START_OF_WEEK', 0),
                 timezone_offset=timezone_offset,
                 use_utc=False
             )

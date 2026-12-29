@@ -9,15 +9,15 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 from superdesk import get_resource_service
+from superdesk.core import get_config
 from superdesk.resource import Resource
 from superdesk.metadata.item import ITEM_STATE, CONTENT_STATE
 from superdesk.utc import utc_to_local
 
 from analytics.chart_config import ChartConfig, SDChart
 from analytics.stats.stats_report_service import StatsReportService
-from analytics.common import MAX_TERMS_SIZE
+from analytics.common import MAX_TERMS_SIZE, MIME_TYPES
 
-from flask import current_app as app
 from copy import deepcopy
 from collections import namedtuple
 
@@ -63,7 +63,7 @@ class MissionReportService(StatsReportService):
     @staticmethod
     def get_date_time_string(datetime_utc, str_format='%X %d%b%y'):
         return utc_to_local(
-            app.config['DEFAULT_TIMEZONE'],
+            get_config(str, 'DEFAULT_TIMEZONE'),
             datetime_utc
         ).strftime(str_format)
 
@@ -90,8 +90,8 @@ class MissionReportService(StatsReportService):
         return False
 
     @staticmethod
-    def _get_filtered_categories(args):
-        cv = get_resource_service('vocabularies').find_one(req=None, _id='categories')
+    async def _get_filtered_categories(args):
+        cv = await get_resource_service('vocabularies').find_one_async(req=None, _id='categories')
 
         exclude_categories = []
 
@@ -155,7 +155,7 @@ class MissionReportService(StatsReportService):
     def _es_set_size(self, query, params):
         pass
 
-    def run_query(self, params, args):
+    async def run_query(self, params, args):
         reports = (args.get('params') or {}).get('reports') or {
             REPORT_TYPES.SUMMARY: True,
             REPORT_TYPES.CATEGORIES: True,
@@ -213,7 +213,7 @@ class MissionReportService(StatsReportService):
                 }
 
             query = self.add_query_clause(deepcopy(params), es_query)
-            docs['new'] = StatsReportService.run_query(self, query, args)
+            docs['new'] = await StatsReportService.run_query(self, query, args)
 
             # Get Results/Fields/Comment/Betting counts
             query = self.add_query_clause(deepcopy(params), {
@@ -244,7 +244,7 @@ class MissionReportService(StatsReportService):
                 'minimum_should_match': 1,
                 'size': MAX_TERMS_SIZE
             })
-            docs['sports'] = StatsReportService.run_query(self, query, args)
+            docs['sports'] = await StatsReportService.run_query(self, query, args)
 
         # Get Corrections/Kills/Takedowns
         if reports.get(REPORT_TYPES.SUMMARY, True) or \
@@ -276,8 +276,8 @@ class MissionReportService(StatsReportService):
                 "size": 500
             })
             try:
-                docs[REPORT_TYPES.KILLS] = StatsReportService.run_query(self, query, args)
-            except:
+                docs[REPORT_TYPES.KILLS] = await StatsReportService.run_query(self, query, args)
+            except Exception:
                 pass
 
         # Get Update Counts
@@ -297,7 +297,7 @@ class MissionReportService(StatsReportService):
                 }],
                 'size': MAX_TERMS_SIZE
             })
-            docs[REPORT_TYPES.UPDATES] = StatsReportService.run_query(self, query, args)
+            docs[REPORT_TYPES.UPDATES] = await StatsReportService.run_query(self, query, args)
 
         # Get SMS Counts
         if reports.get(REPORT_TYPES.SMS_ALERTS, True):
@@ -334,17 +334,25 @@ class MissionReportService(StatsReportService):
                 },
                 'size': MAX_TERMS_SIZE
             })
-            docs[REPORT_TYPES.SMS_ALERTS] = StatsReportService.run_query(self, query, args)
+            docs[REPORT_TYPES.SMS_ALERTS] = await StatsReportService.run_query(self, query, args)
+
+        if args.get('return_type') == MIME_TYPES.CSV:
+            docs['_csv_report'] = await self.generate_report(docs, args)
 
         return docs
 
     def _get_total_hits(self, doc):
-        return (doc.hits.get('hits') or {}).get('total' or {}).get('value') or 0
+        total = (doc.hits.get('hits') or {}).get('total') or 0
+        if isinstance(total, dict):
+            total = total.get('value')
+        else:
+            total = getattr(total, 'value', total)
+        return total or 0
 
     def _get_aggs(self, doc, name):
         return ((doc.hits.get('aggregations') or {}).get(name) or {}).get('buckets') or []
 
-    def generate_report(self, docs, args, include_categories=False):
+    async def generate_report(self, docs, args, include_categories=False):
         """Returns the category count
 
         :param docs: document used for generating the report
@@ -365,7 +373,7 @@ class MissionReportService(StatsReportService):
 
         # Add new story stats
         if docs.get('new'):
-            categories = self._get_filtered_categories(args)
+            categories = await self._get_filtered_categories(args)
 
             if include_categories:
                 report['categories'] = categories
@@ -410,7 +418,7 @@ class MissionReportService(StatsReportService):
                 report['total_stories'] = report[REPORT_TYPES.SMS_ALERTS]
 
         if docs.get(REPORT_TYPES.KILLS):
-            for item in docs[REPORT_TYPES.KILLS]:
+            for item in await docs[REPORT_TYPES.KILLS].to_list():
                 if item[ITEM_STATE] == CONTENT_STATE.KILLED:
                     item['_reasons'] = ((item.get('extra') or {}).get('mission') or {}).get('reasons') or ''
                     report[REPORT_TYPES.KILLS].append(item)
@@ -426,7 +434,7 @@ class MissionReportService(StatsReportService):
 
         return report
 
-    def generate_highcharts_config(self, docs, args):
+    async def generate_highcharts_config(self, docs, args):
         params = args.get('params') or {}
 
         def gen_summary_chart():
@@ -620,7 +628,7 @@ class MissionReportService(StatsReportService):
                 'rows': []
             }
 
-        report = self.generate_report(docs, args, True)
+        report = await self.generate_report(docs, args, True)
 
         if (report.get('total_stories') or 0) < 1:
             report['highcharts'] = [{
@@ -661,6 +669,6 @@ class MissionReportService(StatsReportService):
         return report
 
     def generate_csv(self, docs, args):
-        report = self.generate_report(docs, args)
+        report = docs.get('_csv_report') or {}
         report['highcharts'] = []
         return report
