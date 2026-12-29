@@ -8,18 +8,18 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
-from superdesk.services import BaseService
-from eve.utils import config
+from superdesk.eve_async import AsyncBaseService
+from superdesk.resource_fields import ID_FIELD
 
 
-class SubscriberTransmitReferenceService(BaseService):
-    def get_subscriber_reference(self, item_id, subscriber_id):
-        return self.find_one(req=None, item_id=item_id, subscriber_id=subscriber_id)
+class SubscriberTransmitReferenceService(AsyncBaseService):
+    async def get_subscriber_reference_async(self, item_id, subscriber_id):
+        return await self.find_one_async(req=None, item_id=item_id, subscriber_id=subscriber_id)
 
-    def insert_update_reference(self, item_id, subscriber_id, extra, reference_id):
-        reference = self.find_one(req=None, reference_id=reference_id)
-        if not self.find_one(req=None, reference_id=reference_id):
-            self.post(
+    async def insert_update_reference_async(self, item_id, subscriber_id, extra, reference_id):
+        reference = await self.find_one_async(req=None, reference_id=reference_id)
+        if not reference:
+            await self.post_async(
                 [
                     {
                         'item_id': item_id,
@@ -30,4 +30,4 @@ class SubscriberTransmitReferenceService(BaseService):
                 ]
             )
         else:
-            self.patch(reference.get(config.ID_FIELD), {'extra': extra})
+            await self.patch_async(reference[ID_FIELD], {'extra': extra})

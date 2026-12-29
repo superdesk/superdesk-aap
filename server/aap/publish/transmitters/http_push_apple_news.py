@@ -12,16 +12,16 @@ import logging
 import json
 import base64
 import hmac
-import requests
 from datetime import datetime
 from hashlib import sha256
-from urllib3.fields import RequestField
-from urllib3.filepost import encode_multipart_formdata
-from superdesk import app
+import aiohttp
+from superdesk.core import get_current_app
+from superdesk.core.web import AsyncHttpClientSessionMixin
 from superdesk.publish.publish_service import PublishService
 from superdesk.publish import register_transmitter
 from superdesk.errors import PublishHTTPPushError, PublishHTTPPushServerError, PublishHTTPPushClientError
-from superdesk import get_resource_service, config
+from superdesk import get_resource_service
+from superdesk.resource_fields import ID_FIELD
 from superdesk.metadata.item import ITEM_STATE, CONTENT_STATE
 
 
@@ -29,15 +29,15 @@ errors = [PublishHTTPPushError.httpPushError().get_error_description()]
 logger = logging.getLogger(__name__)
 
 
-class HTTPAppleNewsPush(PublishService):
+class HTTPAppleNewsPush(AsyncHttpClientSessionMixin, PublishService):
     headers = {"Accept": "application/json"}
     date_format = '%Y-%m-%dT%H:%M:%S+00:00'
 
-    def _transmit(self, queue_item, subscriber):
+    async def _transmit(self, queue_item, subscriber):
         """
         @see: PublishService._transmit
         """
-        self._push_item(queue_item)
+        await self._push_item(queue_item)
 
     def _get_headers(self, data, destination, current_headers):
         """Get headers"""
@@ -52,14 +52,14 @@ class HTTPAppleNewsPush(PublishService):
         headers.update(current_headers)
         return headers
 
-    def _get_item(self, queue_item):
-        return get_resource_service('published').find_one(
+    async def _get_item(self, queue_item):
+        return await get_resource_service('published').find_one_async(
             req=None,
             item_id=queue_item.get('item_id'),
             _current_version=queue_item.get('item_version')
         )
 
-    def _get_original_guid(self, item):
+    async def _get_original_guid(self, item):
         """
         Chase up the rewrite list until we get to the orignal in either the archive or legal archive (if the item has
         expired from production
@@ -68,19 +68,19 @@ class HTTPAppleNewsPush(PublishService):
         """
         guid = item.get('rewrite_of', item.get('guid', item.get('item_id', None)))
         for _i in range(item.get('rewrite_sequence', 1)):
-            prev = get_resource_service('archive').find_one(req=None, _id=guid)
+            prev = await get_resource_service('archive').find_one_async(req=None, _id=guid)
             if not prev:
-                prev = get_resource_service('legal_archive').find_one(req=None, _id=guid)
+                prev = await get_resource_service('legal_archive').find_one_async(req=None, _id=guid)
             if not prev or not prev.get('rewrite_of'):
                 break
             guid = prev['rewrite_of']
         return guid
 
-    def _push_item(self, queue_item):
+    async def _push_item(self, queue_item):
         data = json.loads(queue_item['formatted_item'])
         associations = data.pop('associations', None)
         destination = queue_item.get('destination', {})
-        item = self._get_item(queue_item)
+        item = await self._get_item(queue_item)
         if not item:
             raise Exception('Could not find the item to publish.')
 
@@ -89,9 +89,9 @@ class HTTPAppleNewsPush(PublishService):
         current_date = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         method = 'POST' if item.get(ITEM_STATE) not in {CONTENT_STATE.RECALLED, CONTENT_STATE.KILLED} else 'DELETE'
 
-        original_id = self._get_original_guid(item)
+        original_id = await self._get_original_guid(item)
         service = get_resource_service('subscriber_transmit_references')
-        subscriber_reference = service.get_subscriber_reference(
+        subscriber_reference = await service.get_subscriber_reference_async(
             original_id,
             queue_item.get('subscriber_id')
         )
@@ -119,12 +119,26 @@ class HTTPAppleNewsPush(PublishService):
             parts.append(self._part('article.json', payload, len(payload), 'application/json'))
 
             for association, details in (associations or {}).items():
-                binary = self._get_media(association, self._get_header_image_rendition(destination), item)
+                binary = await self._get_media(association, self._get_header_image_rendition(destination), item)
                 if binary:
-                    parts.append(
-                        self._part(association, binary.read(), binary.length, details.get('mimetype', 'image/jpeg')))
+                    parts.append(self._part(
+                        association,
+                        await binary.read(),
+                        binary.length,
+                        details.get('mimetype', 'image/jpeg')
+                    ))
 
-            body, content_type = encode_multipart_formdata(parts)
+            multipart = aiohttp.MultipartWriter('form-data')
+            for name, part_data, length, part_content_type in parts:
+                multipart.append(
+                    part_data,
+                    headers={
+                        'Content-Disposition': 'form-data; filename="%s"; size=%d' % (name, length),
+                        'Content-Type': part_content_type,
+                    }
+                )
+            body = await multipart.as_bytes()
+            content_type = multipart.headers['Content-Type']
             canonical_request = self._get_canonical_request(method, url, current_date, content_type, body)
         else:
             canonical_request = self._get_canonical_request(method, url, current_date)
@@ -135,51 +149,49 @@ class HTTPAppleNewsPush(PublishService):
             self.headers
         )
 
+        response_status = None
+        response_text = None
         try:
-            response = None
+            session = await self.http_session()
+            request_options = {'headers': headers}
             if item.get(ITEM_STATE) not in {CONTENT_STATE.RECALLED, CONTENT_STATE.KILLED}:
                 headers['Content-Type'] = content_type
-                session = requests.Session()
-                req = requests.Request(method, url=url, headers=headers, data=body)
-                prepared_request = req.prepare()
-                response = session.send(prepared_request)
+                request_options['data'] = body
+
+            async with session.request(method, url, **request_options) as response:
+                response_status = response.status
+                response_text = await response.text()
                 response.raise_for_status()
 
-                # response status_code is 204 for delete
-                apple_article = json.loads(response.text)
-                service.insert_update_reference(
+            if item.get(ITEM_STATE) not in {CONTENT_STATE.RECALLED, CONTENT_STATE.KILLED}:
+                apple_article = json.loads(response_text)
+                await service.insert_update_reference_async(
                     original_id,
                     queue_item.get('subscriber_id'),
                     apple_article,
                     apple_article.get('data').get('id')
                 )
-            else:
-                response = requests.delete(url, headers=headers)
-                response.raise_for_status()
 
             logging.info('Apple News: Successfully transmitted {}.'.format(item.get('item_id')))
         except Exception as ex:
             logger.exception(ex)
-            if response is not None:
-                message = 'Error pushing item to apple news %s: %s' % (response.status_code, response.text)
+            if response_status is not None:
+                message = 'Error pushing item to apple news %s: %s' % (response_status, response_text)
             else:
-                message = 'Failed to publish item to apple news. Queue Id: {}'.format(queue_item.get(config.ID_FIELD))
-            self._raise_publish_error(response.status_code, Exception(message), destination)
+                message = 'Failed to publish item to apple news. Queue Id: {}'.format(queue_item.get(ID_FIELD))
+            self._raise_publish_error(response_status or 0, Exception(message), destination)
 
     def _part(self, name, data, length, content_type):
-        part = RequestField(name, data)
-        part.headers['Content-Disposition'] = 'form-data; filename="%s"; size=%d' % (name, length)
-        part.headers['Content-Type'] = content_type
-        return part
+        return name, data, length, content_type
 
-    def _get_media(self, name, rendition_name, item):
+    async def _get_media(self, name, rendition_name, item):
         featuremedia = (item.get('associations') or {}).get(name)
         if not featuremedia:
             return None
 
         rendition = (featuremedia.get('renditions') or {}).get(rendition_name)
         if rendition:
-            return app.media.get(
+            return await get_current_app().media.get_async(
                 rendition.get('media'),
                 resource=rendition.get('resource', 'upload')
             )
