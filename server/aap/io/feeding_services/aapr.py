@@ -9,15 +9,15 @@
 # at https://www.sourcefabric.org/superdesk/license
 
 import logging
-import requests
 import json
-import arrow
-import superdesk
 import html
 import textwrap
 import lxml.html as lxml_html
-from eve.utils import config
 from datetime import datetime, timedelta
+
+import superdesk
+from superdesk.core.utils import str_to_date
+from superdesk.resource_fields import ID_FIELD
 from superdesk.io.registry import register_feeding_service
 from superdesk.io.feeding_services.http_base_service import HTTPFeedingServiceBase
 from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE
@@ -66,26 +66,21 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
         },
     ]
 
-    session = None
-
     def _valid_token(self, provider):
         try:
             if not provider.get("config", {}).get("token"):
                 return False
 
-            if (
-                utcnow()
-                < arrow.get(
-                    provider.get("config", {}).get("token_expiry"), "YYYYMMDDTHHmmss"
-                ).datetime
-            ):
+            token_expiry = str_to_date((provider.get("config") or {}).get("token_expiry"))
+            if token_expiry and utcnow() < token_expiry:
                 return True
         except Exception as ex:
             logger.exception(ex)
         return False
 
-    def _login(self, provider):
-        r = self.session.post(
+    async def _login(self, provider):
+        session = await self.http_session()
+        async with session.post(
             url=provider.get("config", {}).get("login_api_url"),
             json={
                 "login": provider.get("config", {}).get("username"),
@@ -95,23 +90,20 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
                 "X-Client": provider.get("config", {}).get("username"),
                 "User-Agent": "AustralianAssociatedPress",
             },
-            timeout=self.HTTP_TIMEOUT,
-        )
-        r.raise_for_status()
-        return r
+        ) as response:
+            response.raise_for_status()
+            return await response.text()
 
-    def config_test(self, provider=None):
+    async def _test(self, provider):
         """
         Ensure that the credentials and at least the login URL are OK
         :param provider:
         :return:
         """
-        if not self.session:
-            self.session = requests.Session()
-        self._login(provider)
-        self.session.close()
+        self.provider = provider
+        await self._login(provider)
 
-    def _update(self, provider, update):
+    async def _update(self, provider, update):
         self.provider = provider
         provider["config"]["auth_required"] = False
 
@@ -138,18 +130,13 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
             ],
         )
 
-        if not self.session:
-            self.session = requests.Session()
-
         if not self._valid_token(provider):
-            r = self._login(provider)
-
-            auth_details = json.loads(r.text)
+            auth_details = json.loads(await self._login(provider))
             provider["config"]["token"] = auth_details.get("auth_token")
             provider["config"]["token_expiry"] = auth_details.get("expires")
             # save the token
-            superdesk.get_resource_service("ingest_providers").system_update(
-                provider[config.ID_FIELD],
+            await superdesk.get_resource_service("ingest_providers").system_update_async(
+                provider[ID_FIELD],
                 updates={"config": provider["config"]},
                 original=provider,
             )
@@ -167,7 +154,7 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
         }
 
         try:
-            r = self.session.get(
+            async with self.get(
                 url=self.provider.get("config", {}).get("releases_api_url"),
                 headers=headers,
                 params={
@@ -176,22 +163,22 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
                     "fields": "title|date|release_id|company|summary|dateline",
                     "show_del": "true",
                 },
-                timeout=self.HTTP_TIMEOUT,
-            )
-            r.raise_for_status()
+            ) as response:
+                response.raise_for_status()
+                releases_data = await response.text()
         # on any exception clear the token to start fresh next time
         except Exception as exc:
             provider["config"]["token"] = None
             provider["config"]["token_expiry"] = None
-            superdesk.get_resource_service("ingest_providers").system_update(
-                provider[config.ID_FIELD],
+            await superdesk.get_resource_service("ingest_providers").system_update_async(
+                provider[ID_FIELD],
                 updates={"config": provider["config"]},
                 original=provider,
             )
             logger.exception(exc)
             return []
 
-        releases = json.loads(r.text)
+        releases = json.loads(releases_data)
 
         items = []
 
@@ -206,19 +193,18 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
             }
 
             # ignore it if we got it last time
-            if provider.get("config", {}).get("last_release_id") == entry.get(
-                "release_id"
-            ):
+            if provider.get("config", {}).get("last_release_id") == entry.get("release_id"):
                 continue
 
             logger.info("Requesting {}".format(entry.get("url")))
-            r = self.session.get(url=entry.get("url"), headers=headers)
             try:
-                r.raise_for_status()
+                async with self.get(url=entry.get("url"), headers=headers) as response:
+                    response.raise_for_status()
+                    release_text = await response.text()
             except Exception as exc:
                 logger.exception(exc)
                 continue
-            release = json.loads(r.text)
+            release = json.loads(release_text)
 
             data = release.get("data", {})
             item["uri"] = entry.get("url")
@@ -237,57 +223,42 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
                         )
 
                     # Attach download link for each attachment
-                    attachmentsHTML += (
-                        '<a>Download</a><a href="%s" download> %s</a><br>'
-                        % (attachment.get("href", ""), (attachment.get("name", "")))
+                    attachmentsHTML += '<a>Download</a><a href="%s" download> %s</a><br>' % (
+                        attachment.get("href", ""),
+                        (attachment.get("name", "")),
                     )
             else:
                 # Ensure no attachments heading is added if nothing is attached
                 attachmentsHTML = ""
 
             # Construct a link to the original content source at the bottom of the body using ID
-            publicLink = provider["config"]["releases_public_url"] + (
-                "%s/index.html" % data.get("release_id")
-            )
+            publicLink = provider["config"]["releases_public_url"] + ("%s/index.html" % data.get("release_id"))
 
-            attachmentsHTML += (
-                '<br><p>View the original content: <a href="%s">%s</a></p>'
-                % (publicLink, publicLink)
-            )
+            attachmentsHTML += '<br><p>View the original content: <a href="%s">%s</a></p>' % (publicLink, publicLink)
 
             div_start = "<div>"
             div_end = "</div>"
 
             # Add the body text followed by the "Attachments" heading then the attachments for display and downloading
-            bodyHTML = cleaner.clean_html(
-                div_start + data.get("body") + attachmentsHTML + div_end
-            )[len(div_start): -len(div_end)]
+            bodyHTML = cleaner.clean_html(div_start + data.get("body") + attachmentsHTML + div_end)[
+                len(div_start) : -len(div_end)
+            ]
 
             item["body_html"] = bodyHTML
 
             abstract = entry.get("summary", "")
 
             item["abstract"] = (
-                "<p>"
-                + (
-                    abstract
-                    if len(abstract) <= 450
-                    else textwrap.wrap(abstract, 447)[0] + "..."
-                )
-                + "</p>"
+                "<p>" + (abstract if len(abstract) <= 450 else textwrap.wrap(abstract, 447)[0] + "...") + "</p>"
             )
 
             item["headline"] = html.unescape(data.get("title"))
             item["anpa_category"] = [{"qcode": "j"}]
             item["original_source"] = "AAPR"
 
-            item["firstcreated"] = datetime.strptime(
-                data.get("date"), "%Y%m%dT%H%M%S%z"
-            )
+            item["firstcreated"] = datetime.strptime(data.get("date"), "%Y%m%dT%H%M%S%z")
             item["created"] = datetime.strptime(data.get("date"), "%Y%m%dT%H%M%S%z")
-            item["versioncreated"] = datetime.strptime(
-                data.get("date"), "%Y%m%dT%H%M%S%z"
-            )
+            item["versioncreated"] = datetime.strptime(data.get("date"), "%Y%m%dT%H%M%S%z")
 
             item["place"] = []
 
@@ -331,15 +302,10 @@ class AAPRFeedingService(HTTPFeedingServiceBase):
 
             items.append(item)
 
-        if self.session:
-            self.session.close()
-
-        if len(entrys) and provider.get("config", {}).get("last_release_id") != entrys[
-            -1
-        ].get("release_id"):
+        if len(entrys) and provider.get("config", {}).get("last_release_id") != entrys[-1].get("release_id"):
             provider["config"]["last_release_id"] = entrys[-1].get("release_id")
-            superdesk.get_resource_service("ingest_providers").system_update(
-                provider[config.ID_FIELD],
+            await superdesk.get_resource_service("ingest_providers").system_update_async(
+                provider[ID_FIELD],
                 updates={"config": provider["config"]},
                 original=provider,
             )

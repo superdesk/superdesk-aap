@@ -14,10 +14,10 @@ from superdesk.publish.formatters.ninjs_formatter import NINJSFormatter
 from superdesk.utils import json_serialize_datetime_objectId
 from superdesk.errors import FormatterError
 from superdesk.metadata.item import GUID_FIELD
+from superdesk.publish_async.utils.subscribers import generate_sequence_number
 
 
 class AAPNINJSFormatter(NINJSFormatter):
-
     type = "aap ninjs"
     name = "AAP NINJS"
 
@@ -25,14 +25,14 @@ class AAPNINJSFormatter(NINJSFormatter):
         super().__init__()
         self.can_preview = False
         self.can_export = False
-        self.format_type = 'aap ninjs'
+        self.format_type = "aap ninjs"
 
-    def format(self, article, subscriber, codes=None):
+    async def format(self, article, subscriber, codes=None):
         try:
-            pub_seq_num = superdesk.get_resource_service('subscribers').generate_sequence_number(subscriber)
+            pub_seq_num = await generate_sequence_number(subscriber)
 
-            ninjs = self._transform_to_ninjs(article, subscriber)
-            ninjs['original_item'] = article.get('family_id', article.get(GUID_FIELD, article.get('uri')))
+            ninjs = await self._transform_to_ninjs(article, subscriber)
+            ninjs["original_item"] = article.get("family_id", article.get(GUID_FIELD, article.get("uri")))
 
             return [(pub_seq_num, json.dumps(ninjs, default=json_serialize_datetime_objectId))]
         except Exception as ex:

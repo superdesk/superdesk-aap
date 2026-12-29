@@ -12,51 +12,46 @@ from . import aap_currency_base as currency_base
 from copy import deepcopy
 
 
-def get_rate():
+async def get_rate():
     """Get JPY to AUD rate."""
     try:
-        return currency_base.get_rate('JPY', 'AUD')
-    except:
-        raise LookupError('Failed to retrieve currency conversion rate')
+        return await currency_base.get_rate("JPY", "AUD")
+    except Exception:
+        raise LookupError("Failed to retrieve currency conversion rate")
 
 
-def yen_to_aud(item, **kwargs):
+async def yen_to_aud(item, **kwargs):
     """Convert JPY to AUD."""
 
-    rate = get_rate()
+    rate = await get_rate()
 
-    symbol_first_regex = r'([¥]|(JPY))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \
-                         r'(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \
-                         + currency_base.SUFFIX_REGEX
+    symbol_first_regex = (
+        r"([¥]|(JPY))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?"
+        r"(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?" + currency_base.SUFFIX_REGEX
+    )
 
-    symbol_last_regex = r'\(?(((\d{1,}((\,\d{3})*|\d*))?(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))' \
-                        + currency_base.SECONDARY_SUFFIX_REGEX \
-                        + r'\s?([¥]|(JPY)|([J|j]apanese [y|Y]en)|([y|Y]en))'
+    symbol_last_regex = (
+        r"\(?(((\d{1,}((\,\d{3})*|\d*))?(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))"
+        + currency_base.SECONDARY_SUFFIX_REGEX
+        + r"\s?([¥]|(JPY)|([J|j]apanese [y|Y]en)|([y|Y]en))"
+    )
 
-    symbol_first_result = currency_base.do_conversion(deepcopy(item),
-                                                      rate,
-                                                      '$A',
-                                                      symbol_first_regex,
-                                                      match_index=0,
-                                                      value_index=4,
-                                                      suffix_index=16)
+    symbol_first_result = currency_base.do_conversion(
+        deepcopy(item), rate, "$A", symbol_first_regex, match_index=0, value_index=4, suffix_index=16
+    )
 
-    symbol_last_result = currency_base.do_conversion(deepcopy(item),
-                                                     rate,
-                                                     '$A',
-                                                     symbol_last_regex,
-                                                     match_index=0,
-                                                     value_index=1,
-                                                     suffix_index=13)
+    symbol_last_result = currency_base.do_conversion(
+        deepcopy(item), rate, "$A", symbol_last_regex, match_index=0, value_index=1, suffix_index=13
+    )
 
     symbol_first_result[1].update(symbol_last_result[1])
 
     return symbol_first_result
 
 
-name = 'yen_to_aud'
-label = 'Currency JPY to AUD'
+name = "yen_to_aud"
+label = "Currency JPY to AUD"
 callback = yen_to_aud
-access_type = 'frontend'
-action_type = 'interactive'
-group = 'currency'
+access_type = "frontend"
+action_type = "interactive"
+group = "currency"

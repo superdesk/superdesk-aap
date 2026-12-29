@@ -1,6 +1,8 @@
 import os
-from httmock import urlmatch, HTTMock
-from unittest import mock
+import json
+import re
+from aioresponses import aioresponses
+from superdesk import get_resource_service
 from unittests import AAPTestCase
 from aap.io.feeding_services.aapr import AAPRFeedingService
 
@@ -23,13 +25,9 @@ PROVIDER = {
 
 
 class AAPRTestCase(AAPTestCase):
-    _calls = None
-
-    def setUp(self):
-        super().setUp()
-        self.setupMock(self)
-        self.app.data.insert(
-            "archive",
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await get_resource_service("archive").create_async(
             [
                 {
                     "_id": "123456789",
@@ -42,8 +40,7 @@ class AAPRTestCase(AAPTestCase):
                 }
             ],
         )
-        self.app.data.insert(
-            "ingest",
+        await get_resource_service("ingest").create_async(
             [
                 {
                     "_id": "123456789",
@@ -51,70 +48,47 @@ class AAPRTestCase(AAPTestCase):
                 }
             ],
         )
-        self.app.data.insert("ingest_providers", [PROVIDER])
-        self._calls = 0
+        await get_resource_service("ingest_providers").create_async([PROVIDER])
 
-    def setupMock(self, context):
-        context.mock = HTTMock(*[self.auth_request], *[self.feed_request])
-        context.mock.__enter__()
+    async def test_request(self):
+        provider = PROVIDER.copy()
+        service = AAPRFeedingService()
+        release_url = "https://contentaapr.com.au/api/v1.0/releases/b02c6ea1-2d4c-481a-b33a-5d9b5790ced7"
+        releases_url = PROVIDER["config"]["releases_api_url"]
+        dirname = os.path.dirname(os.path.realpath(__file__))
+        fixture = os.path.normpath(os.path.join(dirname, "../fixtures", "aapr.json"))
+        with open(fixture, "r") as f:
+            release = json.load(f)
 
-    @urlmatch(scheme="https", netloc="contentaapr.com.au", path="/api/v1.0/auth/login")
-    def auth_request(self, url, request):
-        return {
-            "status_code": 200,
-            "content": '{"auth_token": "token", "expires": "20261020T041827+0000"}',
-        }
-
-    @urlmatch(scheme="https", netloc="contentaapr.com.au", path="/api/v1.0/releases")
-    def feed_request(self, url, request):
-        # Check if release_id in url
-        if "b02c6ea1-2d4c-481a-b33a-5d9b5790ced7" in url.path:
-            dirname = os.path.dirname(os.path.realpath(__file__))
-            fixture = os.path.normpath(
-                os.path.join(dirname, "../fixtures", "aapr.json")
+        with aioresponses() as mocked:
+            mocked.post(
+                PROVIDER["config"]["login_api_url"],
+                payload={"auth_token": "token", "expires": "20261020T041827+0000"},
             )
-            with open(fixture, "r") as f:
-                feed_raw = f.read()
-            return {"status_code": 200, "content": (feed_raw)}
-
-        # This data is slightly different to the file being read in
-        data = {
-            "data": [
-                {
-                    "url": "https://contentaapr.com.au/api/v1.0/releases/b02c6ea1-2d4c-481a-b33a-5d9b5790ced7",
-                    "dateline": "SYDNEY, Oct. 16, 2026",
-                    "summary": "Revolutionary breath lozenges - delivering breath that smells like burnt toast.",
-                    "release_id": "b02c6ea1-2d4c-481a-b33a-5d9b5790ced7",
-                    "date": "20261016T043100+0000",
-                    "title": "AAPR launches revolutionary breath lozenges - TOAST",
-                }
-            ]
-        }
-        return {"status_code": 200, "content": data}
-
-    @mock.patch.object(AAPRFeedingService, "get_feed_parser")
-    def test_request(self, get_feed_parser):
-        with self.app.app_context():
-            provider = PROVIDER.copy()
-            service = AAPRFeedingService()
-            service.provider = provider
-
-            items = service._update(provider, {})[0]
-
-            # Can it access the data
-            self.assertEqual(
-                items[0]["headline"],
-                "AAPR launches revolutionary breath lozenges - TOAST",
+            summary = "Revolutionary breath lozenges - delivering breath that smells like burnt toast."
+            mocked.get(
+                re.compile(rf"^{re.escape(releases_url)}\?"),
+                payload={
+                    "data": [
+                        {
+                            "url": release_url,
+                            "dateline": "SYDNEY, Oct. 16, 2026",
+                            "summary": summary,
+                            "release_id": "b02c6ea1-2d4c-481a-b33a-5d9b5790ced7",
+                            "date": "20261016T043100+0000",
+                            "title": "AAPR launches revolutionary breath lozenges - TOAST",
+                        }
+                    ]
+                },
             )
+            mocked.get(release_url, payload=release)
+            results = await service._update(provider, {})
 
-            # THUMBNAIL FUNCTIONALITY TESTS
-            # Did it get all the attachments
-            self.assertEqual(len(items[0]["extra"]["multimedia"]), 3)
-
-            # Did the thumbnail get properly assigned and moved to the front of the array
-            self.assertEqual(
-                "thumbnailurl" in (items[0]["extra"]["multimedia"][0]), True
-            )
-
-            # Was the "photo" tag applied to the thumbnail for AAP Photos thumbnailing
-            self.assertEqual(items[0]["extra"]["multimedia"][0].get("type"), "photo")
+        items = results[0]
+        self.assertEqual(
+            items[0]["headline"],
+            "AAPR launches revolutionary breath lozenges - TOAST",
+        )
+        self.assertEqual(len(items[0]["extra"]["multimedia"]), 3)
+        self.assertIn("thumbnailurl", items[0]["extra"]["multimedia"][0])
+        self.assertEqual(items[0]["extra"]["multimedia"][0].get("type"), "photo")

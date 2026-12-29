@@ -16,20 +16,20 @@ logger = logging.getLogger(__name__)
 
 def ap_wire_aapx_route(item, **kwargs):
     try:
-        if not item.get('keywords'):
-            item['keywords'] = []
+        if not item.get("keywords"):
+            item["keywords"] = []
 
         # add marketplace keyword
-        item['keywords'].append('marketplace')
+        item["keywords"].append("marketplace")
 
         return item
-    except:
-        logger.warning('Exception caught in macro: market_place_route_process')
+    except Exception:
+        logger.warning("Exception caught in macro: market_place_route_process")
         return item
 
 
-name = 'AP wire AAPX route'
-label = 'AP wire AAPX route'
+name = "AP wire AAPX route"
+label = "AP wire AAPX route"
 callback = ap_wire_aapx_route
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

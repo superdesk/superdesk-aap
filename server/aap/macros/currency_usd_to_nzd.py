@@ -12,51 +12,46 @@ from . import aap_currency_base as currency_base
 from copy import deepcopy
 
 
-def get_rate():
+async def get_rate():
     """Get USD to NZD rate."""
     try:
-        return currency_base.get_rate('USD', 'NZD')
-    except:
-        raise LookupError('Failed to retrieve currency conversion rate')
+        return await currency_base.get_rate("USD", "NZD")
+    except Exception:
+        raise LookupError("Failed to retrieve currency conversion rate")
 
 
-def usd_to_nzd(item, **kwargs):
+async def usd_to_nzd(item, **kwargs):
     """Convert USD to NZD."""
 
-    rate = get_rate()
+    rate = await get_rate()
 
-    symbol_first_regex = r'((\$US)|(\$)|(USD)|(\$US))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?' \
-                         r'(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \
-                         + currency_base.SUFFIX_REGEX
+    symbol_first_regex = (
+        r"((\$US)|(\$)|(USD)|(\$US))\s*\-?\s*\(?(((\d{1,}((\,\d{3})*|\d*))?"
+        r"(\.\d{1,4})?)|((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?" + currency_base.SUFFIX_REGEX
+    )
 
-    symbol_last_regex = r'\(?(((\d{1,}((\,\d{3})*|\d*))?(\.\d{1,4})?)((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?' \
-                        + currency_base.SECONDARY_SUFFIX_REGEX \
-                        + r'\s?((\$US)|(\$)|(USD)|(\$US)|(dollars?))'
+    symbol_last_regex = (
+        r"\(?(((\d{1,}((\,\d{3})*|\d*))?(\.\d{1,4})?)((\d{1,}((\,\d{3})*|\d*))(\.\d{0,4})?))\)?"
+        + currency_base.SECONDARY_SUFFIX_REGEX
+        + r"\s?((\$US)|(\$)|(USD)|(\$US)|(dollars?))"
+    )
 
-    symbol_first_result = currency_base.do_conversion(deepcopy(item),
-                                                      rate,
-                                                      '$NZ',
-                                                      symbol_first_regex,
-                                                      match_index=0,
-                                                      value_index=6,
-                                                      suffix_index=19)
+    symbol_first_result = currency_base.do_conversion(
+        deepcopy(item), rate, "$NZ", symbol_first_regex, match_index=0, value_index=6, suffix_index=19
+    )
 
-    symbol_last_result = currency_base.do_conversion(deepcopy(item),
-                                                     rate,
-                                                     '$NZ',
-                                                     symbol_last_regex,
-                                                     match_index=0,
-                                                     value_index=1,
-                                                     suffix_index=13)
+    symbol_last_result = currency_base.do_conversion(
+        deepcopy(item), rate, "$NZ", symbol_last_regex, match_index=0, value_index=1, suffix_index=13
+    )
 
     symbol_first_result[1].update(symbol_last_result[1])
 
     return symbol_first_result
 
 
-name = 'usd_to_nzd'
-label = 'Currency USD to NZD'
+name = "usd_to_nzd"
+label = "Currency USD to NZD"
 callback = usd_to_nzd
-access_type = 'frontend'
-action_type = 'interactive'
-group = 'currency'
+access_type = "frontend"
+action_type = "interactive"
+group = "currency"

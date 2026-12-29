@@ -30,7 +30,7 @@ class BangShowbizParser(NewsMLOneFeedParser):
         utc_dt = local_tz.localize(local_dt, is_dst=None).astimezone(pytz.utc)
         return utc_dt
 
-    def parse(self, xml, provider=None):
+    async def parse(self, xml, provider=None):
         self.provider = provider
         items = []
         self.root = xml
@@ -38,40 +38,34 @@ class BangShowbizParser(NewsMLOneFeedParser):
             item = {}
             try:
                 self.parse_news_identifier(item, newsItem)
-                self.parse_newslines(item, newsItem)
+                await self.parse_newslines(item, newsItem)
                 self.parse_news_management(item, newsItem)
                 item["subject"] = [
                     {
                         "qcode": self.subject_map[provider.get("current_id")],
-                        "name": subject_codes[
-                            self.subject_map[provider.get("current_id")]
-                        ],
+                        "name": subject_codes[self.subject_map[provider.get("current_id")]],
                     }
                 ]
                 item["body_html"] = (
                     "<p>"
-                    + newsItem.find(
-                        "NewsComponent/ContentItem/DataContent/body/body.content"
-                    ).text.replace("<BR>", "</p><p>")
+                    + newsItem.find("NewsComponent/ContentItem/DataContent/body/body.content").text.replace(
+                        "<BR>", "</p><p>"
+                    )
                     + "</p>"
                 ).replace("\n", "")
 
                 items.append(self.populate_fields(item))
             except Exception as ex:
-                raise ParserError.newsmlOneParserError(ex, provider)
+                raise await ParserError.newsmlOneParserError(ex, provider).send_notifications()
         return items
 
-    def parse_newslines(self, item, tree):
+    async def parse_newslines(self, item, tree):
         parsed_el = self.parse_elements(tree.find("NewsComponent/NewsLines"))
         item["headline"] = parsed_el.get("HeadLine", "").strip()
-        item["abstract"] = tree.find(
-            "NewsComponent/NewsLines/NewsLine/NewsLineText"
-        ).text.strip()
+        item["abstract"] = tree.find("NewsComponent/NewsLines/NewsLine/NewsLineText").text.strip()
 
         item.setdefault("dateline", {})
-        cities = app.locators.find_cities(
-            country_code=self.COUNTRY_CODE, state_code=self.STATE_CODE
-        )
+        cities = app.locators.find_cities(country_code=self.COUNTRY_CODE, state_code=self.STATE_CODE)
         located = [c for c in cities if c["city"] == self.CITY]
         if len(located) > 0:
             item["dateline"]["located"] = located[0]

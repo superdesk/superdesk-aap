@@ -14,7 +14,6 @@ from superdesk.metadata.item import ITEM_TYPE, CONTENT_TYPE
 
 
 class KVHNewsML12Formatter(NewsML12Formatter):
-
     name = "KVH newsml 1.2"
 
     type = "kvh_newsml12"
@@ -27,10 +26,11 @@ class KVHNewsML12Formatter(NewsML12Formatter):
         :param Element main_news_component:
         """
         super()._format_descriptive_metadata(article, main_news_component)
-        descriptive_metadata = main_news_component.find('DescriptiveMetadata')
-        if descriptive_metadata is not None and 'anpa_take_key' in article and article.get('anpa_take_key'):
-            SubElement(descriptive_metadata, 'Property',
-                       {'FormalName': 'TakeKey', 'Value': article.get('anpa_take_key', '')})
+        descriptive_metadata = main_news_component.find("DescriptiveMetadata")
+        if descriptive_metadata is not None and "anpa_take_key" in article and article.get("anpa_take_key"):
+            SubElement(
+                descriptive_metadata, "Property", {"FormalName": "TakeKey", "Value": article.get("anpa_take_key", "")}
+            )
 
     def can_format(self, format_type, article):
         """
@@ -40,6 +40,11 @@ class KVHNewsML12Formatter(NewsML12Formatter):
         :param dict article:
         :return: True if article can formatted else False
         """
-        return format_type == 'kvh_newsml12' and \
-            article[ITEM_TYPE] in {CONTENT_TYPE.TEXT, CONTENT_TYPE.PREFORMATTED, CONTENT_TYPE.COMPOSITE,
-                                   CONTENT_TYPE.PICTURE, CONTENT_TYPE.VIDEO, CONTENT_TYPE.AUDIO}
+        return format_type == "kvh_newsml12" and article[ITEM_TYPE] in {
+            CONTENT_TYPE.TEXT,
+            CONTENT_TYPE.PREFORMATTED,
+            CONTENT_TYPE.COMPOSITE,
+            CONTENT_TYPE.PICTURE,
+            CONTENT_TYPE.VIDEO,
+            CONTENT_TYPE.AUDIO,
+        }

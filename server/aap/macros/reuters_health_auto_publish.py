@@ -17,27 +17,27 @@ logger = logging.getLogger(__name__)
 
 def reuters_health_auto_publish(item, **kwargs):
     try:
-        if (item.get('source', '').upper() == 'REUTERS' or item.get('source', '').upper() == 'RAW') and \
-                item.get('state').upper() == 'INGESTED':
+        if (item.get("source", "").upper() == "REUTERS" or item.get("source", "").upper() == "RAW") and item.get(
+            "state"
+        ).upper() == "INGESTED":
             remove_place_with_no_qcode(item)
             reuters_derive_dateline(item)
 
             # set the category as international news
-            item['anpa_category'] = [{'name': 'International News', 'qcode': 'i'}]
+            item["anpa_category"] = [{"name": "International News", "qcode": "i"}]
 
             # anything starting with health topic is first subject.
-            if item.get('subject'):
-                item['subject'] = sorted(item.get('subject'),
-                                         key=lambda s: 0 if s.get('qcode').startswith('07') else 1)
+            if item.get("subject"):
+                item["subject"] = sorted(item.get("subject"), key=lambda s: 0 if s.get("qcode").startswith("07") else 1)
 
         return item
-    except:
-        logger.warning('Exception caught in macro: reuters route process')
+    except Exception:
+        logger.warning("Exception caught in macro: reuters route process")
         return item
 
 
-name = 'reuters_health_auto_publish'
-label = 'reuters_health_auto_publish'
+name = "reuters_health_auto_publish"
+label = "reuters_health_auto_publish"
 callback = reuters_health_auto_publish
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

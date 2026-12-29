@@ -12,11 +12,14 @@ from superdesk.errors import ParserError, SuperdeskPublishError
 
 
 class AAPParserError(ParserError):
-
-    ParserError._codes.update({1100: 'ZCZC input could not be processed',
-                               1101: 'News Bites input could not be processed',
-                               1102: 'PDA Results input could not be processed',
-                               1103: 'AsiaNet input could not be processed'})
+    ParserError._codes.update(
+        {
+            1100: "ZCZC input could not be processed",
+            1101: "News Bites input could not be processed",
+            1102: "PDA Results input could not be processed",
+            1103: "AsiaNet input could not be processed",
+        }
+    )
 
     @classmethod
     def ZCZCParserError(cls, exception=None, provider=None):
@@ -36,10 +39,7 @@ class AAPParserError(ParserError):
 
 
 class PublishSocketError(SuperdeskPublishError):
-    _codes = {
-        15101: "Socket publish connection error",
-        15102: "Socket publish send error"
-    }
+    _codes = {15101: "Socket publish connection error", 15102: "Socket publish send error"}
 
     @classmethod
     def socketConnectionError(cls, exception=None, destination=None):
@@ -53,7 +53,7 @@ class PublishSocketError(SuperdeskPublishError):
 class AppleNewsError(SuperdeskPublishError):
     _codes = {
         50000: 'Article couldn"t be converted to Apple news format',
-        50001: 'Failed to publish article to Apple News'
+        50001: "Failed to publish article to Apple News",
     }
 
     @classmethod

@@ -12,12 +12,9 @@
 
 import os
 import json
-from superdesk.default_settings import strtobool, _MAIL_FROM
+from urllib.parse import urlparse
 
-try:
-    from urllib.parse import urlparse
-except ImportError:
-    from urlparse import urlparse
+from superdesk.default_settings import strtobool, _MAIL_FROM, MODULES
 
 
 def env(variable, fallback_value=None):
@@ -42,7 +39,7 @@ CLIENT_URL = env("SUPERDESK_CLIENT_URL", "http://localhost:9000")
 URL_PROTOCOL = server_url.scheme or None
 SERVER_NAME = server_url.netloc or None
 URL_PREFIX = server_url.path.lstrip("/") or ""
-if SERVER_NAME.endswith(":80"):
+if SERVER_NAME and SERVER_NAME.endswith(":80"):
     SERVER_NAME = SERVER_NAME[:-3]
 
 DEFAULT_TIMEZONE = env("DEFAULT_TIMEZONE", "Australia/Sydney")
@@ -70,6 +67,8 @@ INSTALLED_APPS = [
     "aap.subscriber_transmit_references",
     "apps.languages",
 ]
+
+MODULES.append("planning")
 
 RENDITIONS = {
     "picture": {
@@ -106,18 +105,12 @@ ODBC_TEST_CONNECTION_STRING = env(
 
 DEFAULT_SOURCE_VALUE_FOR_MANUAL_ARTICLES = "AAP"
 # Defines default value for Priority to be set for manually created articles
-DEFAULT_PRIORITY_VALUE_FOR_MANUAL_ARTICLES = int(
-    env("DEFAULT_PRIORITY_VALUE_FOR_MANUAL_ARTICLES", 6)
-)
+DEFAULT_PRIORITY_VALUE_FOR_MANUAL_ARTICLES = int(env("DEFAULT_PRIORITY_VALUE_FOR_MANUAL_ARTICLES", 6))
 
 # Defines default value for Urgency to be set for manually created articles
-DEFAULT_URGENCY_VALUE_FOR_MANUAL_ARTICLES = int(
-    env("DEFAULT_URGENCY_VALUE_FOR_MANUAL_ARTICLES", 0)
-)
+DEFAULT_URGENCY_VALUE_FOR_MANUAL_ARTICLES = int(env("DEFAULT_URGENCY_VALUE_FOR_MANUAL_ARTICLES", 0))
 DEFAULT_GENRE_VALUE_FOR_MANUAL_ARTICLES = [{"qcode": "Article", "name": "Article"}]
-RESET_PRIORITY_VALUE_FOR_UPDATE_ARTICLES = json.loads(
-    env("RESET_PRIORITY_VALUE_FOR_UPDATE_ARTICLES", "True").lower()
-)
+RESET_PRIORITY_VALUE_FOR_UPDATE_ARTICLES = json.loads(env("RESET_PRIORITY_VALUE_FOR_UPDATE_ARTICLES", "True").lower())
 
 #: Defines default qcodes (comma separated) for category for ingested and auto published articles
 DEFAULT_CATEGORY_QCODES_FOR_AUTO_PUBLISHED_ARTICLES = "a"
@@ -151,9 +144,7 @@ CONTENT_EXPIRY_MINUTES = int(env("CONTENT_EXPIRY_MINUTES", 3 * 24 * 60))
 AAP_MM_SEARCH_MEDIA_TYPES = ["image"]
 
 # The URL endpoint for the images API
-AAP_MM_SEARCH_URL = env(
-    "AAP_MM_SEARCH_URL", "https://photos-api-prod.aap.com.au/api/v3"
-)
+AAP_MM_SEARCH_URL = env("AAP_MM_SEARCH_URL", "https://photos-api-prod.aap.com.au/api/v3")
 # Partial URL for the video preview
 AAP_MM_CDN_URL = env("AAP_MM_CDN_URL", "https://photos-cdn.aap.com.au/Preview.mp4")
 
@@ -161,9 +152,7 @@ AAP_MM_CDN_URL = env("AAP_MM_CDN_URL", "https://photos-cdn.aap.com.au/Preview.mp
 COPY_METADATA_FROM_PARENT = env("COPY_METADATA_FROM_PARENT", True)
 
 #: The number of minutes before published content items are purged (3 days)
-PUBLISHED_CONTENT_EXPIRY_MINUTES = int(
-    env("PUBLISHED_CONTENT_EXPIRY_MINUTES", 3 * 24 * 60)
-)
+PUBLISHED_CONTENT_EXPIRY_MINUTES = int(env("PUBLISHED_CONTENT_EXPIRY_MINUTES", 3 * 24 * 60))
 
 # Enable/Disable Content API Publishing
 CONTENTAPI_ENABLED = json.loads(env("CONTENTAPI_ENABLED", "False").lower())
@@ -207,19 +196,13 @@ MAX_EXPIRY_QUERY_LIMIT = int(env("MAX_EXPIRY_QUERY_LIMIT", 1000))
 #: INGEST_ARTICLES_TTL
 DAYS_TO_KEEP = int(env("DAYS_TO_KEEP", "3"))
 
-with open(
-    os.path.join(os.path.dirname(__file__), "picture-profile.json")
-) as profile_json:
+with open(os.path.join(os.path.dirname(__file__), "picture-profile.json")) as profile_json:
     picture_profile = json.load(profile_json)
 
-with open(
-    os.path.join(os.path.dirname(__file__), "media-profile.json")
-) as profile_json:
+with open(os.path.join(os.path.dirname(__file__), "media-profile.json")) as profile_json:
     media_profile = json.load(profile_json)
 
-with open(
-    os.path.join(os.path.dirname(__file__), "composite-profile.json")
-) as profile_json:
+with open(os.path.join(os.path.dirname(__file__), "composite-profile.json")) as profile_json:
     composite_profile = json.load(profile_json)
 
 EDITOR = {
@@ -258,12 +241,8 @@ GOOGLE_LOGIN = strtobool(env("GOOGLE_LOGIN", "false"))
 MAX_MULTI_DAY_EVENT_DURATION = int(env("MAX_MULTI_DAY_EVENT_DURATION", 7))
 
 # Highcharts Export Server - default settings
-ANALYTICS_ENABLE_SCHEDULED_REPORTS = strtobool(
-    env("ANALYTICS_ENABLE_SCHEDULED_REPORTS", "true")
-)
-ANALYTICS_ENABLE_ARCHIVE_STATS = strtobool(
-    env("ANALYTICS_ENABLE_ARCHIVE_STATS", "true")
-)
+ANALYTICS_ENABLE_SCHEDULED_REPORTS = strtobool(env("ANALYTICS_ENABLE_SCHEDULED_REPORTS", "true"))
+ANALYTICS_ENABLE_ARCHIVE_STATS = strtobool(env("ANALYTICS_ENABLE_ARCHIVE_STATS", "true"))
 HIGHCHARTS_SERVER_HOST = env("HIGHCHARTS_SERVER_HOST", "localhost")
 HIGHCHARTS_SERVER_PORT = env("HIGHCHARTS_SERVER_PORT", "6060")
 HIGHCHARTS_SERVER_WORKERS = env("HIGHCHARTS_SERVER_WORKERS", None)
@@ -278,22 +257,14 @@ START_OF_WEEK = int(env("START_OF_WEEK", 0))
 
 WATERMARK_IMAGE = env("WATERMARK_IMAGE", "templates/watermark.png")
 
-PLANNING_AUTO_ASSIGN_TO_WORKFLOW = strtobool(
-    env("PLANNING_AUTO_ASSIGN_TO_WORKFLOW", "true")
-)
+PLANNING_AUTO_ASSIGN_TO_WORKFLOW = strtobool(env("PLANNING_AUTO_ASSIGN_TO_WORKFLOW", "true"))
 
 LONG_EVENT_DURATION_THRESHOLD = int(env("LONG_EVENT_DURATION_THRESHOLD", 4))
 
-PLANNING_CHECK_FOR_ASSIGNMENT_ON_PUBLISH = strtobool(
-    env("PLANNING_CHECK_FOR_ASSIGNMENT_ON_PUBLISH", "true")
-)
-PLANNING_CHECK_FOR_ASSIGNMENT_ON_SEND = strtobool(
-    env("PLANNING_CHECK_FOR_ASSIGNMENT_ON_SEND", "true")
-)
+PLANNING_CHECK_FOR_ASSIGNMENT_ON_PUBLISH = strtobool(env("PLANNING_CHECK_FOR_ASSIGNMENT_ON_PUBLISH", "true"))
+PLANNING_CHECK_FOR_ASSIGNMENT_ON_SEND = strtobool(env("PLANNING_CHECK_FOR_ASSIGNMENT_ON_SEND", "true"))
 
-PLANNING_LINK_UPDATES_TO_COVERAGES = strtobool(
-    env("PLANNING_LINK_UPDATES_TO_COVERAGES", "true")
-)
+PLANNING_LINK_UPDATES_TO_COVERAGES = strtobool(env("PLANNING_LINK_UPDATES_TO_COVERAGES", "true"))
 
 PLANNING_FULFIL_ON_PUBLISH_FOR_DESKS = env(
     "PLANNING_FULFIL_ON_PUBLISH_FOR_DESKS",
@@ -305,9 +276,7 @@ PLANNING_FULFIL_ON_PUBLISH_FOR_DESKS = env(
     "57b0f07ea5398f41862b951e",  # Court Production
 )
 
-PLANNING_EVENT_TEMPLATES_ENABLED = strtobool(
-    env("PLANNING_EVENT_TEMPLATES_ENABLED", "false")
-)
+PLANNING_EVENT_TEMPLATES_ENABLED = strtobool(env("PLANNING_EVENT_TEMPLATES_ENABLED", "false"))
 
 WORLDVIEW_TARGET_SUBSCRIBERS = env(
     "WORLDVIEW_TARGET_SUBSCRIBERS",
@@ -315,12 +284,8 @@ WORLDVIEW_TARGET_SUBSCRIBERS = env(
     "5becd97b66f3e17e4e3ae4cc",  # System - Marketplace Test (UAT)
 )
 
-PLANNING_ALLOW_SCHEDULED_UPDATES = strtobool(
-    env("PLANNING_ALLOW_SCHEDULED_UPDATES", "true")
-)
-PLANNING_USE_XMP_FOR_PIC_ASSIGNMENTS = strtobool(
-    env("PLANNING_USE_XMP_FOR_PIC_ASSIGNMENTS", "true")
-)
+PLANNING_ALLOW_SCHEDULED_UPDATES = strtobool(env("PLANNING_ALLOW_SCHEDULED_UPDATES", "true"))
+PLANNING_USE_XMP_FOR_PIC_ASSIGNMENTS = strtobool(env("PLANNING_USE_XMP_FOR_PIC_ASSIGNMENTS", "true"))
 PLANNING_XMP_ASSIGNMENT_MAPPING = {
     "xpath": "//x:xmpmeta/rdf:RDF/rdf:Description",
     "namespaces": {
@@ -331,9 +296,7 @@ PLANNING_XMP_ASSIGNMENT_MAPPING = {
     "atribute_key": "{http://ns.adobe.com/photoshop/1.0/}TransmissionReference",
 }
 
-PLANNING_USE_XMP_FOR_PIC_SLUGLINE = strtobool(
-    env("PLANNING_USE_XMP_FOR_PIC_SLUGLINE", "true")
-)
+PLANNING_USE_XMP_FOR_PIC_SLUGLINE = strtobool(env("PLANNING_USE_XMP_FOR_PIC_SLUGLINE", "true"))
 PLANNING_XMP_SLUGLINE_MAPPING = {
     "xpath": "//x:xmpmeta/rdf:RDF/rdf:Description/dc:title/rdf:Alt/rdf:li",
     "namespaces": {

@@ -24,54 +24,55 @@ def _yonhap_derive_dateline(item, **kwargs):
     :return:
     """
     try:
-        html = item.get('body_html')
+        html = item.get("body_html")
         if html:
-            parsed = sd_etree.parse_html(html, content='xml')
-            pars = parsed.xpath('//p')
+            parsed = sd_etree.parse_html(html, content="xml")
+            pars = parsed.xpath("//p")
             for par in pars:
                 if not par.text:
                     continue
-                city, source, the_rest = par.text.partition(' (Yonhap) -- ')
+                city, source, the_rest = par.text.partition(" (Yonhap) -- ")
                 if source:
                     # sometimes the city is followed by a comma and either a date or a state
-                    city = city.split(',')[0]
+                    city = city.split(",")[0]
                     if any(char.isdigit() for char in city):
                         return
-                    set_dateline(item, city, 'Yonhap')
+                    set_dateline(item, city, "Yonhap")
                     break
 
         return item
-    except:
-        logging.exception('Yonhap dateline macro exception')
+    except Exception:
+        logging.exception("Yonhap dateline macro exception")
 
 
 def yonhap_format(item, **kwargs):
     try:
-        html = item.get('body_html')
+        html = item.get("body_html")
         # Article must be from Yonhap
-        if '(Yonhap)' not in html:
+        if "(Yonhap)" not in html:
             return item
-        item['source'] = 'Yonhap'
+        item["source"] = "Yonhap"
 
         if html:
-            parsed = sd_etree.parse_html(html, content='xml')
-            pars = parsed.xpath('//body')
+            parsed = sd_etree.parse_html(html, content="xml")
+            pars = parsed.xpath("//body")
             if len(pars) == 1:
-                pars[0].tag = 'p'
+                pars[0].tag = "p"
                 content = etree.tostring(pars[0], encoding="unicode")
-                item['body_html'] = content.replace('&#13;\n   ', '</p><p>').replace('&#13;\n', '').replace('<br/>',
-                                                                                                            ' ')
+                item["body_html"] = (
+                    content.replace("&#13;\n   ", "</p><p>").replace("&#13;\n", "").replace("<br/>", " ")
+                )
                 _yonhap_derive_dateline(item)
 
     except Exception as ex:
-        logging.exception('Exception in yonhap format macro: ', ex)
+        logging.exception("Exception in yonhap format macro: ", ex)
         raise ex
 
     return item
 
 
-name = 'Format YONHAP stories'
-label = 'YONHAP format'
+name = "Format YONHAP stories"
+label = "YONHAP format"
 callback = yonhap_format
-access_type = 'frontend'
-action_type = 'direct'
+access_type = "frontend"
+action_type = "direct"

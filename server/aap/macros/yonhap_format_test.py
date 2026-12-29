@@ -33,50 +33,45 @@ class yonhapTestCase(TestCase):
             "format": "HTML",
             "ingest_provider": "57203c7fca6a9341bedb3fb9",
             "urgency": 3,
-            "genre": [
-                {
-                    "name": "Article",
-                    "qcode": "Article"
-                }
-            ],
+            "genre": [{"name": "Article", "qcode": "Article"}],
             "source": "AAP",
             "pubstatus": "usable",
             "unique_name": "#3542601",
             "body_html": "<div>&#13;\n<body>&#13;\nS. Korean defense chief orders anti-hacking measures<br/>"
-                         "&#13;\n   SEOUL, Oct. 12 (Yonhap) -- South Korean Defense Minister Song Young-moo<br/>"
-                         "&#13;\nhas ordered the military to take measures to fend off North Korea's<br/>"
-                         "&#13;\nhacking attempts, his ministry said Thursday.<br/>"
-                         "&#13;\n   The move came amid public criticism of the defense authorities over<br/>"
-                         "&#13;\na fresh allegation that the North's hackers stole a vast cache of classified<br/>"
-                         "&#13;\nmilitary documents in 2016.<br/>"
-                         "&#13;\n   The leaked data includes a South Korea-U.S. wartime operational<br/>"
-                         "&#13;\nplan and a \"decapitation\" scheme to remove the Kim Jong-un leadership<br/>"
-                         "&#13;\nin the communist nation, according to Rep. Lee Cheol-hee of the ruling<br/>"
-                         "&#13;\nDemocratic Party.<br/>&#13;\n<br/>&#13;\n<br/>&#13;\n<br/>"
-                         "&#13;\n   There have been a number of reports on the North's cyber threats,<br/>"
-                         "&#13;\nincluding its hacking into the South's military database, which was<br/>"
-                         "&#13;\nmade public in September last year. But the scale of the hacking had<br/>"
-                         "&#13;\nremained undisclosed.<br/>"
-                         "&#13;\n   Song and other ministry officials neither confirmed nor denied Lee's<br/>"
-                         "&#13;\nclaim.<br/>"
-                         "&#13;\n   The minister pointed out the cited hacking case occurred under the<br/>"
-                         "&#13;\nprevious administration of Park Geun-hye.<br/>"
-                         "&#13;\n   \"Nonetheless, related measures that have been taken stop short of<br/>"
-                         "&#13;\nthe people's expectations,\" he said.<br/>"
-                         "&#13;\n   He instructed the military to closely review what has been done<br/>"
-                         "&#13;\nand find ways to beef up cybersecurity.<br/>"
-                         "&#13;\n   lcd@yna.co.kr<br/>"
-                         "&#13;\n(END)"
-                         "&#13;\n</body>"
-                         "&#13;\n<br/><br/><p>(Yonhap)"
-                         "&#13;\n</p></div>",
+            "&#13;\n   SEOUL, Oct. 12 (Yonhap) -- South Korean Defense Minister Song Young-moo<br/>"
+            "&#13;\nhas ordered the military to take measures to fend off North Korea's<br/>"
+            "&#13;\nhacking attempts, his ministry said Thursday.<br/>"
+            "&#13;\n   The move came amid public criticism of the defense authorities over<br/>"
+            "&#13;\na fresh allegation that the North's hackers stole a vast cache of classified<br/>"
+            "&#13;\nmilitary documents in 2016.<br/>"
+            "&#13;\n   The leaked data includes a South Korea-U.S. wartime operational<br/>"
+            '&#13;\nplan and a "decapitation" scheme to remove the Kim Jong-un leadership<br/>'
+            "&#13;\nin the communist nation, according to Rep. Lee Cheol-hee of the ruling<br/>"
+            "&#13;\nDemocratic Party.<br/>&#13;\n<br/>&#13;\n<br/>&#13;\n<br/>"
+            "&#13;\n   There have been a number of reports on the North's cyber threats,<br/>"
+            "&#13;\nincluding its hacking into the South's military database, which was<br/>"
+            "&#13;\nmade public in September last year. But the scale of the hacking had<br/>"
+            "&#13;\nremained undisclosed.<br/>"
+            "&#13;\n   Song and other ministry officials neither confirmed nor denied Lee's<br/>"
+            "&#13;\nclaim.<br/>"
+            "&#13;\n   The minister pointed out the cited hacking case occurred under the<br/>"
+            "&#13;\nprevious administration of Park Geun-hye.<br/>"
+            '&#13;\n   "Nonetheless, related measures that have been taken stop short of<br/>'
+            "&#13;\nthe people's expectations,\" he said.<br/>"
+            "&#13;\n   He instructed the military to closely review what has been done<br/>"
+            "&#13;\nand find ways to beef up cybersecurity.<br/>"
+            "&#13;\n   lcd@yna.co.kr<br/>"
+            "&#13;\n(END)"
+            "&#13;\n</body>"
+            "&#13;\n<br/><br/><p>(Yonhap)"
+            "&#13;\n</p></div>",
             "priority": 6,
             "ingest_provider_sequence": "1548",
             "operation": "create",
             "state": "ingested",
-            "original_creator": ""
+            "original_creator": "",
         }
-        item['firstcreated'] = datetime.datetime(2015, 10, 26, 11, 45, 19, 0)
+        item["firstcreated"] = datetime.datetime(2015, 10, 26, 11, 45, 19, 0)
         res = yonhap_format(item)
-        self.assertEqual(item['dateline']['located']['city'], 'Seoul')
-        self.assertTrue(res['body_html'].startswith('<p>S. Korean defense chief orders anti-hacking measures'))
+        self.assertEqual(item["dateline"]["located"]["city"], "Seoul")
+        self.assertTrue(res["body_html"].startswith("<p>S. Korean defense chief orders anti-hacking measures"))

@@ -15,10 +15,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-REASON_PREFIX = 'AAP has become aware that the story may potentially expose AAP ' \
-                'and those who publish the story to the risk of'
-KILL_SUFFIX = 'This kill/takedown is mandatory, and no further use can be made of the story'
-TAKEDOWN_SUFFIX = 'This takedown is mandatory, and no further use can be made of the story'
+REASON_PREFIX = (
+    "AAP has become aware that the story may potentially expose AAP " "and those who publish the story to the risk of"
+)
+KILL_SUFFIX = "This kill/takedown is mandatory, and no further use can be made of the story"
+TAKEDOWN_SUFFIX = "This takedown is mandatory, and no further use can be made of the story"
 
 
 def extract_kill_reason_from_html(html, is_kill):
@@ -34,13 +35,13 @@ def extract_kill_reason_from_html(html, is_kill):
     """
     try:
         # Create a new tree that we will use to construct the reason nodes
-        root = etree.Element('div')
+        root = etree.Element("div")
 
         # A flag to indicate if we're to add the current child node to our reason tree
         adding_nodes = False
-        for child in parse_html(html, content='html'):
+        for child in parse_html(html, content="html"):
             # Obtain the text from our child nodes (including sub-child nodes)
-            child_text = ''.join(child.itertext())
+            child_text = "".join(child.itertext())
 
             if not adding_nodes and REASON_PREFIX in child_text:
                 # This child node contains the reason prefix (and we haven't found it already)
@@ -60,7 +61,7 @@ def extract_kill_reason_from_html(html, is_kill):
                 # Remove the last sub-child if it only contains a line break
                 if len(child) > 0:
                     last_child = child[-1]
-                    if etree.tostring(last_child) == b'<p><br/></p>':
+                    if etree.tostring(last_child) == b"<p><br/></p>":
                         child.remove(last_child)
 
                 # Then add this child node to our reason tree
@@ -73,7 +74,7 @@ def extract_kill_reason_from_html(html, is_kill):
             return html
 
         # Our reason tree was populated, convert the tree to a string and return it
-        return to_string(root, method='html', remove_root_div=num_children == 1)
+        return to_string(root, method="html", remove_root_div=num_children == 1)
     except Exception as e:
         logger.exception(e)
         return html

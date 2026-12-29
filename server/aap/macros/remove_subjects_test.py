@@ -17,35 +17,14 @@ class RemoveSubjectsTests(TestCase):
         item = {
             "_id": "tag:localhost:2017:77b03a97-df04-446e-a112-94941f1bb12c",
             "subject": [
-                {
-                    "name": "lifestyle and leisure",
-                    "qcode": "10000000"
-                },
-                {
-                    "name": "politics",
-                    "qcode": "11000000"
-                },
-                {
-                    "name": "diplomacy",
-                    "qcode": "11002000"
-                },
-                {
-                    "name": "human rights",
-                    "qcode": "11007000"
-                },
-                {
-                    "name": "immigration",
-                    "qcode": "14003002"
-                },
-                {
-                    "name": "social issue",
-                    "qcode": "14000000"
-                },
-                {
-                    "name": "demographics",
-                    "qcode": "14003000"
-                }
-            ]
+                {"name": "lifestyle and leisure", "qcode": "10000000"},
+                {"name": "politics", "qcode": "11000000"},
+                {"name": "diplomacy", "qcode": "11002000"},
+                {"name": "human rights", "qcode": "11007000"},
+                {"name": "immigration", "qcode": "14003002"},
+                {"name": "social issue", "qcode": "14000000"},
+                {"name": "demographics", "qcode": "14003000"},
+            ],
         }
         remove_subjects(item)
-        self.assertEqual(item['subject'], [])
+        self.assertEqual(item["subject"], [])

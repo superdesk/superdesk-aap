@@ -25,15 +25,15 @@ from superdesk.text_utils import get_text_word_count, get_text
 from aap.publish.formatters.field_mappers.locator_mapper import LocatorMapper
 from superdesk.errors import StopDuplication, DocumentError
 from superdesk.editor_utils import remove_all_embeds
-from superdesk import config
 from superdesk import get_resource_service
+from superdesk.core import get_config
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-def _get_profile_id(label):
-    profile = get_resource_service("content_types").find_one(req=None, label=label)
+async def _get_profile_id(label):
+    profile = await get_resource_service("content_types").find_one_async(req=None, label=label)
     if profile:
         return str(profile["_id"])
     return None
@@ -42,7 +42,7 @@ def _get_profile_id(label):
 BROADCAST_PROFILE = "Broadcast Story"
 
 
-def broadcast_auto_publish(item, **kwargs):
+async def broadcast_auto_publish(item, **kwargs):
     """Broadcast auto publish macro.
 
     :param item:
@@ -55,9 +55,7 @@ def broadcast_auto_publish(item, **kwargs):
     if item.get("auto_publish", False):
         return
 
-    genre_list = (
-        get_resource_service("vocabularies").find_one(req=None, _id="genre") or {}
-    )
+    genre_list = await get_resource_service("vocabularies").find_one_async(req=None, _id="genre") or {}
     broadcast_genre = [
         {"qcode": genre.get("qcode"), "name": genre.get("name")}
         for genre in genre_list.get("items", [])
@@ -72,7 +70,7 @@ def broadcast_auto_publish(item, **kwargs):
 
     body_text = get_text(item.get("body_html"), lf_on_block=True)
     word_count = get_text_word_count(body_text)
-    max_word_count = config.MIN_BROADCAST_TEXT_WORD_COUNT
+    max_word_count = get_config(int, "MIN_BROADCAST_TEXT_WORD_COUNT")
     item["genre"] = broadcast_genre
 
     # prefixing the slugline with “legal: ” if required
@@ -84,9 +82,7 @@ def broadcast_auto_publish(item, **kwargs):
     if len(item.get("anpa_category", [])):
         # set the headline to text
         item["headline"] = get_text(item.get("headline", ""), content="html")
-        item["headline"] = mapper.get_formatted_headline(
-            item, item.get("anpa_category")[0].get("qcode", "").upper()
-        )
+        item["headline"] = mapper.get_formatted_headline(item, item.get("anpa_category")[0].get("qcode", "").upper())
 
     # Signoff is “RTV” in the story from BOB
     item["sign_off"] = "RTV"
@@ -104,21 +100,15 @@ def broadcast_auto_publish(item, **kwargs):
 
     # BOB sets the takekey to location/city e.g. (SYDNEY)
     item["anpa_take_key"] = (
-        "("
-        + (
-            ((item.get("dateline") or {}).get("located") or {}).get("city", "") or ""
-        ).upper()
-        + ")"
+        "(" + (((item.get("dateline") or {}).get("located") or {}).get("city", "") or "").upper() + ")"
     )
 
-    item["profile"] = _get_profile_id(BROADCAST_PROFILE)
+    item["profile"] = await _get_profile_id(BROADCAST_PROFILE)
 
-    if item[ITEM_STATE] not in {CONTENT_STATE.KILLED, CONTENT_STATE.RECALLED} and not (
-        item.get("flags") or {}
-    ).get("marked_for_legal"):
-        if word_count > max_word_count and not (item.get("flags") or {}).get(
-            "marked_for_legal"
-        ):
+    if item[ITEM_STATE] not in {CONTENT_STATE.KILLED, CONTENT_STATE.RECALLED} and not (item.get("flags") or {}).get(
+        "marked_for_legal"
+    ):
+        if word_count > max_word_count and not (item.get("flags") or {}).get("marked_for_legal"):
             lines = body_text.splitlines()
             new_body_html = []
             for line in lines:
@@ -138,10 +128,8 @@ def broadcast_auto_publish(item, **kwargs):
         return
 
     try:
-        if ("desk" in kwargs and "stage" in kwargs) or (
-            "dest_desk_id" in kwargs and "dest_stage_id" in kwargs
-        ):
-            internal_destination_auto_publish(item)
+        if ("desk" in kwargs and "stage" in kwargs) or ("dest_desk_id" in kwargs and "dest_stage_id" in kwargs):
+            await internal_destination_auto_publish(item)
     except StopDuplication:
         logger.info("macro done item=%s", item.get("_id"))
     except DocumentError as err:

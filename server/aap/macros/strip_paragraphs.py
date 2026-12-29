@@ -18,29 +18,28 @@ logger = logging.getLogger(__name__)
 
 
 def strip_paragraphs(item, **kwargs):
-
     def format_text_content(tag):
         for x in tag.iter():
             if x.text is not None:
-                x.text = to_ascii(x.text.strip()) + (' ' if not x.text.endswith('__##NBSP##__') else '')
+                x.text = to_ascii(x.text.strip()) + (" " if not x.text.endswith("__##NBSP##__") else "")
 
-    content = item.get('body_html', '')
-    content = content.replace('<br>', '<br/>').replace('</br>', '')
-    content = content.replace('</p>', '__##NBSP##__</p>')
+    content = item.get("body_html", "")
+    content = content.replace("<br>", "<br/>").replace("</br>", "")
+    content = content.replace("</p>", "__##NBSP##__</p>")
 
-    parsed = parse_html(content, content='html')
+    parsed = parse_html(content, content="html")
 
-    for tag in parsed.xpath('/div/child::*'):
+    for tag in parsed.xpath("/div/child::*"):
         format_text_content(tag)
 
-    item['body_html'] = '<p>{}</p>'.format(html.escape(''.join(parsed.itertext()))).replace('__##NBSP##__', '&nbsp;')
+    item["body_html"] = "<p>{}</p>".format(html.escape("".join(parsed.itertext()))).replace("__##NBSP##__", "&nbsp;")
     item[FORMAT] = FORMATS.HTML
     return item
 
 
-name = 'strip paragraphs'
-label = 'Strip Paragraphs'
+name = "strip paragraphs"
+label = "Strip Paragraphs"
 callback = strip_paragraphs
-access_type = 'frontend'
-action_type = 'direct'
-group = 'Copytakers'
+access_type = "frontend"
+action_type = "direct"
+group = "Copytakers"

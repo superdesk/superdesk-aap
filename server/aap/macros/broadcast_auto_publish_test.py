@@ -8,16 +8,17 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from copy import deepcopy
 from unittests import AAPTestCase
 from .broadcast_auto_publish import broadcast_auto_publish
+from superdesk import get_resource_service
 
 
 class BroadcastAutoPublishTestCase(AAPTestCase):
-    def setUp(self):
-        self.app.data.insert(
-            "vocabularies",
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await get_resource_service("vocabularies").post_async(
             [
                 {
                     "_id": "genre",
@@ -71,50 +72,44 @@ class BroadcastAutoPublishTestCase(AAPTestCase):
         item["body_html"] = "".join(body_lines)
         return item
 
-    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish")
-    def test_broadcast_copy_state_published(self, internal_dest):
+    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish", new_callable=AsyncMock)
+    async def test_broadcast_copy_state_published(self, internal_dest):
         item = self.get_item()
-        broadcast_auto_publish(item, desk="a", stage="b")
+        await broadcast_auto_publish(item, desk="a", stage="b")
         self.assertNotIn("line-#121#", item["body_html"])
-        self.assertEqual(
-            [{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"]
-        )
-        internal_dest.assert_called_with(item)
+        self.assertEqual([{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"])
+        internal_dest.assert_awaited_with(item)
 
-    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish")
-    def test_broadcast_copy_state_corrected(self, internal_dest):
+    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish", new_callable=AsyncMock)
+    async def test_broadcast_copy_state_corrected(self, internal_dest):
         item = self.get_item()
         item["state"] = "corrected"
 
-        broadcast_auto_publish(item, desk="a", stage="b")
+        await broadcast_auto_publish(item, desk="a", stage="b")
         self.assertNotIn("line-#121#", item["body_html"])
-        self.assertEqual(
-            [{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"]
-        )
-        internal_dest.assert_called_with(item)
+        self.assertEqual([{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"])
+        internal_dest.assert_awaited_with(item)
 
-    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish")
-    def test_broadcast_copy_legal(self, internal_dest):
+    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish", new_callable=AsyncMock)
+    async def test_broadcast_copy_legal(self, internal_dest):
         item = self.get_item()
         item["flags"]["marked_for_legal"] = True
-        broadcast_auto_publish(item, desk=1, stage=2)
+        await broadcast_auto_publish(item, desk=1, stage=2)
         self.assertIn("line-#124#", item["body_html"])
-        self.assertEqual(
-            [{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"]
-        )
-        internal_dest.assert_called_with(item)
+        self.assertEqual([{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"])
+        internal_dest.assert_awaited_with(item)
 
-    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish")
-    def test_broadcast_copy_not_text_item(self, internal_dest):
+    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish", new_callable=AsyncMock)
+    async def test_broadcast_copy_not_text_item(self, internal_dest):
         item = self.get_item()
         item["type"] = "picture"
-        broadcast_auto_publish(item)
+        await broadcast_auto_publish(item)
         self.assertIn("line-#124#", item["body_html"])
         self.assertEqual([{"qcode": "foo", "name": "bar"}], item["genre"])
         self.assertFalse(internal_dest.called)
 
-    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish")
-    def test_broadcast_if_body_html_is_long(self, internal_dest):
+    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish", new_callable=AsyncMock)
+    async def test_broadcast_if_body_html_is_long(self, internal_dest):
         item = self.get_item()
         item["type"] = "text"
         item["body_html"] = (
@@ -153,7 +148,7 @@ class BroadcastAutoPublishTestCase(AAPTestCase):
             "told ABC radio.<br></p><p>\"I'm sure once he sees that he'll see those comments"
             " don't weigh up with what we've actually announced.\"</p>"
         )
-        broadcast_auto_publish(item, desk="a", stage="b")
+        await broadcast_auto_publish(item, desk="a", stage="b")
         self.assertIn(
             item["body_html"],
             "".join(
@@ -173,13 +168,11 @@ class BroadcastAutoPublishTestCase(AAPTestCase):
                 ]
             ),
         )
-        self.assertEqual(
-            [{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"]
-        )
-        internal_dest.assert_called_with(item)
+        self.assertEqual([{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"])
+        internal_dest.assert_awaited_with(item)
 
-    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish")
-    def test_broadcast_if_body_html_is_short(self, internal_dest):
+    @patch("aap.macros.broadcast_auto_publish.internal_destination_auto_publish", new_callable=AsyncMock)
+    async def test_broadcast_if_body_html_is_short(self, internal_dest):
         item = self.get_item()
         item["type"] = "text"
         item["body_html"] = (
@@ -192,9 +185,7 @@ class BroadcastAutoPublishTestCase(AAPTestCase):
             "involving strawberries and other fruits.</p>"
         )
         original = deepcopy(item)
-        broadcast_auto_publish(item, desk="a", stage="b")
+        await broadcast_auto_publish(item, desk="a", stage="b")
         self.assertIn(item["body_html"], original["body_html"])
-        self.assertEqual(
-            [{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"]
-        )
-        internal_dest.assert_called_with(item)
+        self.assertEqual([{"name": "Broadcast Script", "qcode": "Broadcast Script"}], item["genre"])
+        internal_dest.assert_awaited_with(item)

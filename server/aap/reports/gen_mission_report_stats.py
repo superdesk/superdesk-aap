@@ -15,27 +15,22 @@ from aap.common import extract_kill_reason_from_html
 
 
 def on_generate_stats(sender, entry, update):
-    if entry.get('operation') not in [OPERATION.KILL, OPERATION.TAKEDOWN]:
+    if entry.get("operation") not in [OPERATION.KILL, OPERATION.TAKEDOWN]:
         return
 
-    update.update({
-        'mission': {
-            'body_html': (entry.get('update') or {}).get('body_html') or ''
-        }
-    })
+    update.update({"mission": {"body_html": (entry.get("update") or {}).get("body_html") or ""}})
 
 
 def on_process_stats(sender, entry, new_timeline, updates, update, stats):
-    if entry.get('operation') not in [OPERATION.KILL, OPERATION.TAKEDOWN]:
+    if entry.get("operation") not in [OPERATION.KILL, OPERATION.TAKEDOWN]:
         return
 
-    if not updates.get('extra'):
-        updates['extra'] = {}
+    if not updates.get("extra"):
+        updates["extra"] = {}
 
-    updates['extra']['mission'] = {
-        'reasons': extract_kill_reason_from_html(
-            update.get('body_html') or '',
-            is_kill=entry.get('operation') == OPERATION.KILL
+    updates["extra"]["mission"] = {
+        "reasons": extract_kill_reason_from_html(
+            update.get("body_html") or "", is_kill=entry.get("operation") == OPERATION.KILL
         )
     }
 

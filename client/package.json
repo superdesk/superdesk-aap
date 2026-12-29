@@ -3,17 +3,13 @@
     "name": "superdesk",
     "license": "GPL-3.0",
     "dependencies": {
-        "superdesk-analytics": "github:superdesk/superdesk-analytics#v2.11.0-rc1",
-        "superdesk-core": "github:superdesk/superdesk-client-core#v2.11.2-rc1",
-        "superdesk-planning": "github:superdesk/superdesk-planning#v2.11.8-rc1"
+        "node-polyfill-webpack-plugin": "^4.1.0",
+        "superdesk-analytics": "github:superdesk/superdesk-analytics#release/3.6",
+        "superdesk-core": "github:superdesk/superdesk-client-core#release/3.6",
+        "superdesk-planning": "github:superdesk/superdesk-planning#release/3.6"
     },
     "devDependencies": {
-        "@superdesk/build-tools": "~1.0.19"
-    },
-    "overrides": {
-        "@types/node": "^20.17.0",
-        "typescript": "^4.9.5",
-        "webpack": "^4.47.0"
+        "@superdesk/build-tools": "^1.2.0"
     },
     "scripts": {
         "build": "npx @superdesk/build-tools build-root-repo ./",

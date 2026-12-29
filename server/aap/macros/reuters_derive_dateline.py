@@ -24,34 +24,35 @@ def reuters_derive_dateline(item, **kwargs):
     :return:
     """
     try:
-        html = item.get('body_html')
+        html = item.get("body_html")
         if html:
-            parsed = parse_html(html, content='xml')
-            pars = parsed.xpath('//p')
+            parsed = parse_html(html, content="xml")
+            pars = parsed.xpath("//p")
             for par in pars:
                 if not par.text:
                     continue
-                city, source, the_rest = par.text.partition(' (Reuters) - ')
+                city, source, the_rest = par.text.partition(" (Reuters) - ")
                 if source:
                     # sometimes the city is followed by a comma and either a date or a state
-                    city = city.split(',')[0]
+                    city = city.split(",")[0]
                     if any(char.isdigit() for char in city):
                         return
 
                     # there is already a dateline that is not Bangalore/BENGALURU don't do anything just return
-                    if 'located' in (item.get('dateline') or {}) and \
-                            item['dateline']['located'].get('city').upper() not in ['BANGALORE', 'BENGALURU']:
+                    if "located" in (item.get("dateline") or {}) and item["dateline"]["located"].get(
+                        "city"
+                    ).upper() not in ["BANGALORE", "BENGALURU"]:
                         return
 
-                    set_dateline(item, city, 'Reuters')
+                    set_dateline(item, city, "Reuters")
                     break
 
         return item
-    except:
-        logging.exception('Reuters dateline macro exception')
+    except Exception:
+        logging.exception("Reuters dateline macro exception")
 
 
-name = 'Reuters derive dateline'
+name = "Reuters derive dateline"
 callback = reuters_derive_dateline
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

@@ -13,34 +13,33 @@ from .remove_breaks_in_pars import remove_breaks
 
 
 class PreserveFormatTestCase(unittest.TestCase):
-
     def test_para_with_one_break(self):
-        text = '<p>A<br>B</p>'
+        text = "<p>A<br>B</p>"
 
-        item = {'body_html': text}
+        item = {"body_html": text}
         remove_breaks(item)
-        self.assertEqual(item['body_html'], '<p>A B</p>')
+        self.assertEqual(item["body_html"], "<p>A B</p>")
 
     def test_para_with_one_break2(self):
-        text = '<p>A B</p><br>C'
+        text = "<p>A B</p><br>C"
 
-        item = {'body_html': text}
+        item = {"body_html": text}
         remove_breaks(item)
-        self.assertEqual(item['body_html'], '<p>A B</p> C')
+        self.assertEqual(item["body_html"], "<p>A B</p> C")
         pass
 
     def test_para_no_html(self):
-        text = 'test test'
+        text = "test test"
 
-        item = {'body_html': text}
+        item = {"body_html": text}
         remove_breaks(item)
-        self.assertEqual(item['body_html'], 'test test')
+        self.assertEqual(item["body_html"], "test test")
         pass
 
     def test_pre_tag(self):
-        text = '<pre>A <br> B</pre>'
+        text = "<pre>A <br> B</pre>"
 
-        item = {'body_html': text}
+        item = {"body_html": text}
         remove_breaks(item)
-        self.assertEqual(item['body_html'], '<pre>A   B</pre>')
+        self.assertEqual(item["body_html"], "<pre>A   B</pre>")
         pass

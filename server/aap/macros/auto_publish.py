@@ -8,11 +8,12 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
-from superdesk import get_resource_service, config
+from superdesk import get_resource_service
+from superdesk.resource_fields import ID_FIELD
 from superdesk.metadata.item import ITEM_STATE, CONTENT_STATE
 
 
-def auto_publish(item, **kwargs):
+async def auto_publish(item, **kwargs):
     """
     Publish the passed item. The macro must be called as an on stage macro as publishing an item that is in transit
     i.e. an incoming or outgoing macro will fail.
@@ -20,13 +21,15 @@ def auto_publish(item, **kwargs):
     :param kwargs:
     :return:
     """
-    get_resource_service('archive_publish').patch(id=item[config.ID_FIELD],
-                                                  updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, 'auto_publish': True})
+    await get_resource_service("archive_publish").patch_async(
+        id=item[ID_FIELD],
+        updates={ITEM_STATE: CONTENT_STATE.PUBLISHED, "auto_publish": True},
+    )
     return item
 
 
-name = 'Auto Publish'
-label = 'Auto Publish'
+name = "Auto Publish"
+label = "Auto Publish"
 callback = auto_publish
-access_type = 'backend'
-action_type = 'direct'
+access_type = "backend"
+action_type = "direct"

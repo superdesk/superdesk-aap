@@ -17,7 +17,7 @@ from superdesk.io.iptc import subject_codes
 
 
 dirname = os.path.dirname(os.path.realpath(__file__))
-data_subject_codes = os.path.join(dirname, 'data', 'aap_subject_codes.json')
+data_subject_codes = os.path.join(dirname, "data", "aap_subject_codes.json")
 aap_subject_codes = load_codes(data_subject_codes)
 
 
@@ -25,6 +25,6 @@ def init_app(app):
     last_modified = datetime(2016, 7, 28)
     app.subjects.register(aap_subject_codes, last_modified)
     # The subject code for illegal immigrants is removed
-    app.subjects.subjects.pop('14003003', None)
+    app.subjects.subjects.pop("14003003", None)
     subject_codes.update(aap_subject_codes)
-    subject_codes.pop('14003003', None)
+    subject_codes.pop("14003003", None)
