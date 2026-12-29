@@ -218,7 +218,7 @@ Feature: Mission Report
         }]}
         """
 
-    @auth @wip
+    @auth
     Scenario: Receive results as higharts configs
         Given "archive_history"
         """
