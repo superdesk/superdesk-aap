@@ -39,5 +39,5 @@ def init_app(app):
 
 
 @celery.task(soft_time_limit=600)
-def fulfill_assignments():
-    FullfillImageAssignments().run()
+async def fulfill_assignments():
+    await FullfillImageAssignments().run()

@@ -10,15 +10,16 @@
 
 from bson.objectid import ObjectId
 from unittest import mock
+from superdesk import get_resource_service
 from unittests import AAPTestCase
 from .fulfill_image_assignments import FullfillImageAssignments
 from superdesk.utc import utcnow
-from eve_elastic.elastic import ElasticCursor
 
 
 class FullfillImageAssignmentsTest(AAPTestCase):
-    def setUp(self):
-        self.app.data.insert('assignments', [
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await get_resource_service('assignments').create_async([
             {
                 "_id": ObjectId("5e1692406bb0d58d639f6996"),
                 "original_creator": "57bcfc5d1d41c82e8401dcc0",
@@ -48,7 +49,7 @@ class FullfillImageAssignmentsTest(AAPTestCase):
                 }
             }
         ])
-        self.app.data.insert('search_providers', [{
+        await get_resource_service('search_providers').create_async([{
             "_id": ObjectId("57439f8b78b25422601f89c4"),
             "search_provider": "aapmm",
             "source": "aapmm",
@@ -59,7 +60,7 @@ class FullfillImageAssignmentsTest(AAPTestCase):
                 "password": ''
             }
         }])
-        self.app.data.insert('users', [{
+        await get_resource_service('users').create_async([{
             '_id': ObjectId('57bcfc5d1d41c82e8401dcc0'),
             'name': 'user1',
             'username': 'user1',
@@ -70,23 +71,76 @@ class FullfillImageAssignmentsTest(AAPTestCase):
 
         self.script = FullfillImageAssignments()
 
-    def mock_find(resource, req, lookup, p):
-        doc = {'fetch_endpoint': 'search_providers_proxy', 'pubstatus': 'usable', 'slugline': 'Fish on a bike',
-               'byline': 'Fred Smith/AAP PHOTOS', '_id': '20200108001362610429',
-               '_type': 'externalsource', 'original_source': 'AAP Image/AAP',
-               'description_text': 'Sydney to the Gong some years ago', 'guid': '20200108001362610429',
-               'type': 'picture', 'firstcreated': utcnow(), 'ednote': 'Not for publication',
-               'source': 'AAP Image', 'headline': 'Fish on a bike', 'versioncreated': utcnow(),
-               'archive_description': 'Sydney to the Gong some years ago'}
-        hits = {'docs': [doc], 'total': 1}
-        return ElasticCursor(docs=hits['docs'], hits={'hits': hits, 'aggregations': None})
+    async def test_get_outstanding_photo_assignments(self):
+        assignments = await self.script._get_outstanding_photo_assignments()
+        self.assertEqual(len(assignments), 1)
 
-    def test_check_complete(self):
-        assignments = self.script._get_outstanding_photo_assignments()
-        self.assertTrue(assignments.count() == 1)
+    async def test_check_complete_uses_async_search_results(self):
+        assignment = {'_id': ObjectId('5e1692406bb0d58d639f6996')}
+        image = {'_id': '20200108001362610429'}
+        cursor = mock.Mock()
+        cursor.count = mock.AsyncMock(return_value=1)
+        cursor.to_list = mock.AsyncMock(return_value=[image])
+        service = mock.Mock()
+        service.get_async = mock.AsyncMock(return_value=cursor)
 
-    @mock.patch('aap_mm.aap_mm_datalayer.AAPMMDatalayer.find', mock_find)
-    def test_run(self):
-        self.script.run()
-        assignments = self.app.data.find('assignments', None, None)[0]
-        self.assertEqual(assignments[0].get('assigned_to').get('state'), 'completed')
+        with mock.patch(
+            'aap.commands.fulfill_image_assignments.superdesk.get_resource_service', return_value=service
+        ), mock.patch('aap.commands.fulfill_image_assignments.get_config', side_effect=['UTC', 'slugline']):
+            complete_assignments = await self.script._check_complete([assignment])
+
+        self.assertEqual(complete_assignments, [{'assignment': assignment, 'image': image}])
+        service.get_async.assert_awaited_once()
+        cursor.count.assert_awaited_once()
+        cursor.to_list.assert_awaited_once_with(length=1)
+
+    async def test_run_updates_completed_assignment(self):
+        assignment = {
+            '_id': ObjectId('5e1692406bb0d58d639f6996'),
+            'assigned_to': {'assignor_desk': '57bcfc5d1d41c82e8401dcc0'},
+        }
+        image = {'_id': '20200108001362610429'}
+
+        def make_cursor(docs):
+            cursor = mock.Mock()
+            cursor.count = mock.AsyncMock(return_value=len(docs))
+            cursor.to_list = mock.AsyncMock(return_value=docs)
+            return cursor
+
+        assignments_service = mock.Mock()
+        assignments_service.get_async = mock.AsyncMock(return_value=make_cursor([assignment]))
+        aapmm_service = mock.Mock()
+        aapmm_service.get_async = mock.AsyncMock(return_value=make_cursor([image]))
+        complete_service = mock.Mock()
+        complete_service.patch_async = mock.AsyncMock()
+        services = {
+            'assignments': assignments_service,
+            'aapmm': aapmm_service,
+            'assignments_complete': complete_service,
+        }
+
+        with mock.patch(
+            'aap.commands.fulfill_image_assignments.superdesk.get_resource_service',
+            side_effect=lambda name: services[name],
+        ), mock.patch(
+            'aap.commands.fulfill_image_assignments.get_config', side_effect=['UTC', 'slugline']
+        ), mock.patch('aap.commands.fulfill_image_assignments.lock', return_value=True), mock.patch(
+            'aap.commands.fulfill_image_assignments.unlock'
+        ) as unlock:
+            await self.script.run()
+
+        complete_service.patch_async.assert_awaited_once_with(
+            assignment['_id'], {'proxy_user': '57bcfc5d1d41c82e8401dcc0'}
+        )
+        unlock.assert_called_once()
+
+    async def test_run_releases_lock_after_error(self):
+        self.script._get_outstanding_photo_assignments = mock.AsyncMock(side_effect=RuntimeError('search failed'))
+
+        with mock.patch('aap.commands.fulfill_image_assignments.lock', return_value=True), mock.patch(
+            'aap.commands.fulfill_image_assignments.unlock'
+        ) as unlock:
+            with self.assertRaisesRegex(RuntimeError, 'search failed'):
+                await self.script.run()
+
+        unlock.assert_called_once()

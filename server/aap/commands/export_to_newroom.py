@@ -9,14 +9,19 @@
 # at https://www.sourcefabric.org/superdesk/license
 import json
 import logging
+import click
 from datetime import timedelta, datetime
 
 import superdesk
 from superdesk.utc import utcnow, get_date
-from eve.utils import ParsedRequest, config
+from eve.utils import ParsedRequest
+from superdesk.resource_fields import ID_FIELD, VERSION
 from superdesk.publish.transmitters.http_push import HTTPPushService
+from superdesk.publish import registered_transmitter_file_providers
 from superdesk.publish.formatters import NINJSFormatter
 from superdesk.utils import json_serialize_datetime_objectId
+from superdesk.commands import cli
+from superdesk.core import get_current_app
 
 logger = logging.getLogger(__name__)
 
@@ -31,32 +36,50 @@ class NewsroomExportFormatter(NINJSFormatter):
         try:
             ninjs = self._transform_to_ninjs(article, subscriber)
             return json.dumps(ninjs, default=json_serialize_datetime_objectId)
-        except:
-            logger.exception('Failed to format the item {}.'.format(article.get(config.ID_FIELD)))
+        except Exception:
+            logger.exception('Failed to format the item {}.'.format(article.get(ID_FIELD)))
 
 
 class NewsroomHTTPPush(HTTPPushService):
-    def transmit(self, queue_item):
+    async def transmit(self, queue_item):
         try:
-            self._transmit(queue_item, None)
+            await self._transmit(queue_item, None)
             logger.info('Successfully transmitted item {}'.format(queue_item.get('item_id')))
-        except:
+        except Exception:
             logger.exception("Failed to transmit the item {}.".format(queue_item.get('item_id')))
 
+    async def _copy_published_media_files(self, item, destination):
+        assets_url = self._get_assets_url(destination)
+        if not (isinstance(assets_url, str) and assets_url.strip()):
+            return
 
-class ExportToNewsroom(superdesk.Command):
-    option_list = [
-        superdesk.Option('--url', '-b', dest='url', required=True),
-        superdesk.Option('--start_date', '-s', dest='start_date', required=False),
-        superdesk.Option('--end_date', '-e', dest='end_date', required=False),
-        superdesk.Option('--page_size', '-p', dest='page_size', required=False),
-    ]
+        media = {}
+        for get_files in registered_transmitter_file_providers:
+            media.update(get_files(self.NAME, item))
+
+        app = get_current_app()
+        for media_id, rendition in media.items():
+            if not await self._media_exists(media_id, destination):
+                binary = await app.media.get_async(media_id, resource=rendition.get("resource", "upload"))
+                await self._transmit_media(binary, destination, exists=False)
+
+
+@cli.command("content:export_to_newsroom")
+@click.option("--url", "-b", "url", required=True)
+@click.option("--start_date", "-s", "start_date", required=False)
+@click.option("--end_date", "-e", "end_date", required=False)
+@click.option("--page_size", "-p", "page_size", required=False)
+async def cli_export_to_newsroom(url, start_date=None, end_date=None, page_size=None):
+    await ExportToNewsroom().run(url, start_date, end_date, page_size)
+
+
+class ExportToNewsroom:
 
     default_page_size = 500
     default_start_date = utcnow() - timedelta(days=180)
     default_end_date = utcnow()
 
-    def run(self, url, start_date=None, end_date=None, page_size=None):
+    async def run(self, url, start_date=None, end_date=None, page_size=None):
         try:
             if start_date:
                 self.default_start_date = get_date(start_date)
@@ -65,34 +88,38 @@ class ExportToNewsroom(superdesk.Command):
             if page_size:
                 self.default_page_size = int(page_size)
 
-            self.export(url)
-        except:
+            await self.export(url)
+        except Exception:
             logger.exception('Failed to run the command.')
 
-    def export(self, url):
+    async def export(self, url):
         try:
             transmitter = NewsroomHTTPPush()
-            for items in self._get_archived_data():
+            async for items in self._get_archived_data():
                 for item in items:
                     logger.info('Format item:{} start time: {}'.format(item.get('item_id'), datetime.now()))
                     queue_item = self._format_item(item, url)
                     logger.info('Format item:{} end time: {}'.format(item.get('item_id'), datetime.now()))
                     logger.info('Transmit item:{} start time: {}'.format(item.get('item_id'), datetime.now()))
-                    transmitter.transmit(queue_item)
+                    await transmitter.transmit(queue_item)
                     logger.info('Transmit item:{} end time: {}'.format(item.get('item_id'), datetime.now()))
-        except:
+        except Exception:
             logger.exception('Failed to export data.')
 
-    def _get_archived_data(self):
+    async def _get_archived_data(self):
         req = self._get_request(self.default_start_date, self.default_end_date)
         service = superdesk.get_resource_service('search')
-        cursor = service.get(req=req, lookup=None)
-        count = cursor.count()
+        cursor = await service.get_async(req=req, lookup=None)
+        count = await cursor.count()
         no_of_pages = 0
         version_created = None
         if count:
             no_of_pages = len(range(0, count, self.default_page_size))
-            version_created = cursor[0]['versioncreated']
+            first_items = await cursor.to_list(length=1)
+            if first_items:
+                version_created = first_items[0]['versioncreated']
+            else:
+                no_of_pages = 0
 
         for page in range(0, no_of_pages):
             logger.info('Fetching archived and published items '
@@ -100,9 +127,8 @@ class ExportToNewsroom(superdesk.Command):
                                                                                  no_of_pages,
                                                                                  version_created))
             req = self._get_request(version_created, self.default_end_date if no_of_pages - 1 == page else None)
-            service = superdesk.get_resource_service('search')
-            cursor = service.get(req=req, lookup=None)
-            items = list(cursor)
+            cursor = await service.get_async(req=req, lookup=None)
+            items = await cursor.to_list()
             if len(items) > 0:
                 version_created = items[len(items) - 1]['versioncreated']
             logger.info('Fetched No. of Items: {} for page: {} of {} '
@@ -113,7 +139,7 @@ class ExportToNewsroom(superdesk.Command):
         queue_item = {
             'formatted_item': NewsroomExportFormatter().format(item, None),
             'item_id': item.get('item_id'),
-            'item_version': item.get(config.version),
+            'item_version': item.get(VERSION),
             'destination': {
                 'name': 'Newsroom Export',
                 'format': 'ninjs',
@@ -177,6 +203,3 @@ class ExportToNewsroom(superdesk.Command):
         req = ParsedRequest()
         req.args = {'source': json.dumps(query), 'repo': 'archived,published'}
         return req
-
-
-superdesk.command('content:export_to_newsroom', ExportToNewsroom())
