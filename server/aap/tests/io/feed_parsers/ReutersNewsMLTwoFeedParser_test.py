@@ -18,14 +18,15 @@ from superdesk.tests import TestCase
 
 
 class BaseNewMLTwoTestCase(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         dirname = os.path.dirname(os.path.realpath(__file__))
         fixture = os.path.normpath(os.path.join(dirname, '../fixtures', self.filename))
         provider = {'name': 'Test'}
         with open(fixture, 'rb') as f:
             self.parser = ReutersNewsMLTwoFeedParser()
             self.xml = ElementTree.parse(f)
-            self.item = self.parser.parse(self.xml.getroot(), provider)
+            self.item = await self.parser.parse(self.xml.getroot(), provider)
 
 
 class ReutersTestCase(BaseNewMLTwoTestCase):

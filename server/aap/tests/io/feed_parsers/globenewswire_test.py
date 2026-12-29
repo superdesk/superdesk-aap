@@ -9,13 +9,14 @@ class GlobeNewsWireNITFTestCase(TestCase):
 
     filename = "202207228604113-en.xml"
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         dirname = os.path.dirname(os.path.realpath(__file__))
         fixture = os.path.normpath(os.path.join(dirname, "../fixtures", self.filename))
         provider = {"name": "Test"}
         with open(fixture) as f:
             self.nitf = f.read()
-            self.item = GlobeNewsWireNITF().parse(etree.fromstring(self.nitf), provider)
+            self.item = await GlobeNewsWireNITF().parse(etree.fromstring(self.nitf), provider)
 
     def test_item(self):
         self.assertEqual(self.item.get("headline"), "Enernet Global selected to build, own and operate hybrid "

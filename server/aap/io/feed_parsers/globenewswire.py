@@ -106,8 +106,8 @@ class GlobeNewsWireNITF(NITFFeedParser):
                 }
             ]}
 
-    def parse(self, xml, provider=None):
-        item = super().parse(xml, provider)
+    async def parse(self, xml, provider=None):
+        item = await super().parse(xml, provider)
         item['anpa_category'] = [{'qcode': 'j'}]
         item['slugline'] = 'GlobeNewswire'
         item['original_source'] = 'Intrado'

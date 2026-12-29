@@ -30,7 +30,7 @@ class BangShowbizParser(NewsMLOneFeedParser):
         utc_dt = local_tz.localize(local_dt, is_dst=None).astimezone(pytz.utc)
         return utc_dt
 
-    def parse(self, xml, provider=None):
+    async def parse(self, xml, provider=None):
         self.provider = provider
         items = []
         self.root = xml
@@ -38,7 +38,7 @@ class BangShowbizParser(NewsMLOneFeedParser):
             item = {}
             try:
                 self.parse_news_identifier(item, newsItem)
-                self.parse_newslines(item, newsItem)
+                await self.parse_newslines(item, newsItem)
                 self.parse_news_management(item, newsItem)
                 item["subject"] = [
                     {
@@ -58,10 +58,10 @@ class BangShowbizParser(NewsMLOneFeedParser):
 
                 items.append(self.populate_fields(item))
             except Exception as ex:
-                raise ParserError.newsmlOneParserError(ex, provider)
+                raise await ParserError.newsmlOneParserError(ex, provider).send_notifications()
         return items
 
-    def parse_newslines(self, item, tree):
+    async def parse_newslines(self, item, tree):
         parsed_el = self.parse_elements(tree.find("NewsComponent/NewsLines"))
         item["headline"] = parsed_el.get("HeadLine", "").strip()
         item["abstract"] = tree.find(

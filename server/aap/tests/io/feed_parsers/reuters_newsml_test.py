@@ -23,18 +23,18 @@ class ReutersNewsmlFeedParserTestCase(TestCase):
         self.fixture = os.path.normpath(os.path.join(dirname, '../fixtures', self.filename))
         self.provider = {'name': 'Reuters', 'feeding_service': 'reuters_http', 'feed_parser': 'reutersnewsml2'}
 
-    def test_parse_reuters_newsml(self):
+    async def test_parse_reuters_newsml(self):
         with open(self.fixture, 'rb') as f:
             parser = ReutersNewsMLTwoFeedParser()
             xml = ElementTree.parse(f)
-            items = parser.parse(xml.getroot(), self.provider)
+            items = await parser.parse(xml.getroot(), self.provider)
             self.assertEqual(items[0]['headline'], 'Pope Francis leaves Peru at end of Latin American trip')
             self.assertEqual(items[0]['place'], [])
 
-    def test_parse_newsml(self):
+    async def test_parse_newsml(self):
         with open(self.fixture, 'rb') as f:
             parser = NewsMLTwoFeedParser()
             xml = ElementTree.parse(f)
-            items = parser.parse(xml.getroot(), self.provider)
+            items = await parser.parse(xml.getroot(), self.provider)
             self.assertEqual(items[0]['headline'], 'Pope Francis leaves Peru at end of Latin American trip')
             self.assertEqual(items[0]['place'], [{'name': 'Euro Zone'}])
