@@ -173,7 +173,7 @@
             "nullable": false,
             "type": "string",
             "required": true,
-            "maxlength" : 42,
+            "maxlength" : 55,
             "minlength" : 0
         },
         "description_text": {
